@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>DOM - Growing and Shrinking Circle</title>
+
+  <style>
+
+    /* Page */
+    body {
+      margin: 0;
+      min-height: 100vh;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background: #111;
+      color: white;
+
+      font-family: Arial, sans-serif;
+    }
+
+    /* Main container */
+    .container {
+      width: 90%;
+      max-width: 700px;
+
+      text-align: center;
+    }
+
+    /* Circle area */
+    #stage {
+      height: 350px;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background: #222;
+
+      border: 2px solid #00ffff;
+
+      border-radius: 15px;
+
+      margin: 25px 0;
+    }
+
+    /* Circle */
+    #circle {
+      width: 100px;
+      height: 100px;
+
+      background: #00ffff;
+
+      border-radius: 50%;
+
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+
+      /* Smooth size animation */
+      transition: width 0.4s ease,
+                  height 0.4s ease;
+    }
+
+    /* Buttons */
+    button {
+      padding: 12px 22px;
+
+      margin: 5px;
+
+      border: none;
+
+      border-radius: 8px;
+
+      background: #00ffff;
+
+      color: #111;
+
+      font-size: 16px;
+
+      font-weight: bold;
+
+      cursor: pointer;
+    }
+
+    /* Button hover */
+    button:hover {
+      background: white;
+    }
+
+    /* Size display */
+    #sizeDisplay {
+      color: #00ffff;
+      font-weight: bold;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>JavaScript DOM</h1>
+
+    <p>
+      Click the buttons to grow or shrink the circle.
+    </p>
+
+
+    <!-- Circle stage -->
+    <div id="stage">
+
+      <!-- Circle -->
+      <div id="circle"></div>
+
+    </div>
+
+
+    <!-- Current size -->
+    <p>
+      Circle Size:
+      <span id="sizeDisplay">100px</span>
+    </p>
+
+
+    <!-- Control buttons -->
+    <button id="growButton">
+      Grow Circle
+    </button>
+
+    <button id="shrinkButton">
+      Shrink Circle
+    </button>
+
+  </div>
+
+
+  <script>
+
+    // Select the circle.
+    const circle =
+      document.getElementById("circle");
+
+    // Select the grow button.
+    const growButton =
+      document.getElementById("growButton");
+
+    // Select the shrink button.
+    const shrinkButton =
+      document.getElementById("shrinkButton");
+
+    // Select the size display.
+    const sizeDisplay =
+      document.getElementById("sizeDisplay");
+
+
+    // Starting circle size.
+    let size = 100;
+
+
+    // Grow the circle.
+    growButton.addEventListener("click", function () {
+
+      // Increase the size by 20 pixels.
+      size += 20;
+
+      // Prevent the circle from becoming too large.
+      if (size > 280) {
+        size = 280;
+      }
+
+      // Change the circle width.
+      circle.style.width = size + "px";
+
+      // Change the circle height.
+      circle.style.height = size + "px";
+
+      // Update the size display.
+      sizeDisplay.textContent = size + "px";
+
+    });
+
+
+    // Shrink the circle.
+    shrinkButton.addEventListener("click", function () {
+
+      // Decrease the size by 20 pixels.
+      size -= 20;
+
+      // Prevent the circle from becoming too small.
+      if (size < 40) {
+        size = 40;
+      }
+
+      // Change the circle width.
+      circle.style.width = size + "px";
+
+      // Change the circle height.
+      circle.style.height = size + "px";
+
+      // Update the size display.
+      sizeDisplay.textContent = size + "px";
+
+    });
+
+  </script>
+
+</body>
+
+</html>
