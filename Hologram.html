@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<!-- Make the page responsive on phones and desktops -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>JavaScript Hologram</title>
+
+<style>
+
+/* ------------------------------
+   GLOBAL PAGE STYLING
+------------------------------ */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    overflow: hidden;
+
+    /* Dark futuristic background */
+    background:
+        radial-gradient(circle at center, #062d35 0%, #02090d 45%, #000 100%);
+
+    color: #00ffff;
+
+    font-family:
+        "Courier New",
+        monospace;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Main application container */
+
+#app {
+    width: 100%;
+    height: 100vh;
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ------------------------------
+   TITLE
+------------------------------ */
+
+.title {
+    position: absolute;
+    top: 30px;
+
+    text-align: center;
+
+    letter-spacing: 6px;
+
+    text-shadow:
+        0 0 5px #00ffff,
+        0 0 15px #00ffff,
+        0 0 30px #00ffff;
+
+    animation: flicker 3s infinite;
+}
+
+.title h1 {
+    font-size: clamp(25px, 5vw, 60px);
+}
+
+.title p {
+    margin-top: 8px;
+    font-size: 12px;
+    letter-spacing: 4px;
+    opacity: 0.7;
+}
+
+/* ------------------------------
+   HOLOGRAM AREA
+------------------------------ */
+
+.hologram-container {
+    width: min(600px, 90vw);
+    height: min(600px, 70vh);
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    perspective: 1000px;
+}
+
+/* ------------------------------
+   HOLOGRAM BEAM
+------------------------------ */
+
+.beam {
+    position: absolute;
+
+    width: 300px;
+    height: 420px;
+
+    bottom: 40px;
+
+    background:
+        linear-gradient(
+            to top,
+            rgba(0, 255, 255, 0.15),
+            rgba(0, 255, 255, 0.03),
+            transparent
+        );
+
+    clip-path: polygon(
+        30% 100%,
+        70% 100%,
+        100% 0%,
+        0% 0%
+    );
+
+    filter: blur(2px);
+
+    animation: beamPulse 2s infinite alternate;
+}
+
+/* ------------------------------
+   HOLOGRAM FIGURE
+------------------------------ */
+
+.hologram {
+    width: 220px;
+    height: 300px;
+
+    position: relative;
+
+    transform-style: preserve-3d;
+
+    animation:
+        float 3s ease-in-out infinite,
+        rotateHologram 10s linear infinite;
+
+    filter:
+        drop-shadow(0 0 8px #00ffff)
+        drop-shadow(0 0 20px #00ffff);
+
+    opacity: 0.85;
+}
+
+/* Head */
+
+.head {
+    position: absolute;
+
+    width: 70px;
+    height: 70px;
+
+    border: 3px solid #00ffff;
+
+    border-radius: 50%;
+
+    left: 75px;
+    top: 10px;
+
+    box-shadow:
+        inset 0 0 20px rgba(0,255,255,.3),
+        0 0 20px #00ffff;
+}
+
+/* Neck */
+
+.neck {
+    position: absolute;
+
+    width: 30px;
+    height: 35px;
+
+    border-left: 3px solid #00ffff;
+    border-right: 3px solid #00ffff;
+
+    left: 95px;
+    top: 78px;
+}
+
+/* Body */
+
+.body {
+    position: absolute;
+
+    width: 110px;
+    height: 150px;
+
+    left: 55px;
+    top: 105px;
+
+    border:
+        3px solid #00ffff;
+
+    border-radius:
+        45% 45% 15% 15%;
+
+    box-shadow:
+        inset 0 0 30px rgba(0,255,255,.15),
+        0 0 20px #00ffff;
+}
+
+/* Left arm */
+
+.arm-left {
+    position: absolute;
+
+    width: 30px;
+    height: 130px;
+
+    left: 28px;
+    top: 115px;
+
+    border:
+        3px solid #00ffff;
+
+    border-radius: 30px;
+
+    transform:
+        rotate(12deg);
+}
+
+/* Right arm */
+
+.arm-right {
+    position: absolute;
+
+    width: 30px;
+    height: 130px;
+
+    right: 28px;
+    top: 115px;
+
+    border:
+        3px solid #00ffff;
+
+    border-radius: 30px;
+
+    transform:
+        rotate(-12deg);
+}
+
+/* Left leg */
+
+.leg-left {
+    position: absolute;
+
+    width: 35px;
+    height: 100px;
+
+    left: 65px;
+    top: 245px;
+
+    border:
+        3px solid #00ffff;
+
+    border-radius: 20px;
+}
+
+/* Right leg */
+
+.leg-right {
+    position: absolute;
+
+    width: 35px;
+    height: 100px;
+
+    right: 65px;
+    top: 245px;
+
+    border:
+        3px solid #00ffff;
+
+    border-radius: 20px;
+}
+
+/* ------------------------------
+   HOLOGRAM SCANLINES
+------------------------------ */
+
+.scanlines {
+    position: absolute;
+
+    width: 260px;
+    height: 360px;
+
+    pointer-events: none;
+
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0px,
+            transparent 5px,
+            rgba(0,255,255,.15) 6px,
+            transparent 7px
+        );
+
+    animation: scanMove 1.5s linear infinite;
+
+    mix-blend-mode: screen;
+}
+
+/* ------------------------------
+   HOLOGRAM GLITCH
+------------------------------ */
+
+.glitch {
+    position: absolute;
+
+    width: 250px;
+    height: 360px;
+
+    pointer-events: none;
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            rgba(0,255,255,.1) 2px,
+            transparent 4px
+        );
+
+    animation: glitch 0.2s infinite;
+}
+
+/* ------------------------------
+   ROTATING RINGS
+------------------------------ */
+
+.ring {
+    position: absolute;
+
+    border:
+        2px solid rgba(0,255,255,.7);
+
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 10px #00ffff;
+
+    transform-style: preserve-3d;
+}
+
+/* Top ring */
+
+.ring-top {
+    width: 180px;
+    height: 50px;
+
+    top: 20px;
+    left: 50%;
+
+    transform:
+        translateX(-50%)
+        rotateX(70deg);
+
+    animation: ringRotate 3s linear infinite;
+}
+
+/* Middle ring */
+
+.ring-middle {
+    width: 240px;
+    height: 70px;
+
+    top: 170px;
+    left: 50%;
+
+    transform:
+        translateX(-50%)
+        rotateX(70deg);
+
+    animation: ringRotate 5s linear infinite reverse;
+}
+
+/* Bottom ring */
+
+.ring-bottom {
+    width: 300px;
+    height: 80px;
+
+    bottom: 20px;
+    left: 50%;
+
+    transform:
+        translateX(-50%)
+        rotateX(70deg);
+
+    animation: ringRotate 4s linear infinite;
+}
+
+/* ------------------------------
+   PARTICLES
+------------------------------ */
+
+.particle {
+    position: absolute;
+
+    width: 4px;
+    height: 4px;
+
+    border-radius: 50%;
+
+    background: #00ffff;
+
+    box-shadow:
+        0 0 10px #00ffff;
+
+    pointer-events: none;
+}
+
+/* ------------------------------
+   CONTROL PANEL
+------------------------------ */
+
+.controls {
+    position: absolute;
+
+    bottom: 25px;
+
+    display: flex;
+
+    gap: 10px;
+
+    flex-wrap: wrap;
+
+    justify-content: center;
+}
+
+button {
+    padding: 10px 18px;
+
+    background: rgba(0,255,255,.05);
+
+    border:
+        1px solid #00ffff;
+
+    color: #00ffff;
+
+    font-family: monospace;
+
+    cursor: pointer;
+
+    text-transform: uppercase;
+
+    transition:
+        .2s;
+}
+
+button:hover {
+    background: #00ffff;
+
+    color: #001015;
+
+    box-shadow:
+        0 0 15px #00ffff,
+        0 0 30px #00ffff;
+}
+
+button.active {
+    background: #00ffff;
+    color: #001015;
+}
+
+/* ------------------------------
+   STATUS PANEL
+------------------------------ */
+
+.status {
+    position: absolute;
+
+    top: 25px;
+    right: 25px;
+
+    font-size: 11px;
+
+    text-align: right;
+
+    line-height: 1.8;
+
+    opacity: .7;
+}
+
+/* ------------------------------
+   ANIMATIONS
+------------------------------ */
+
+@keyframes float {
+
+    0%,100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+@keyframes rotateHologram {
+
+    from {
+        rotate: y 0deg;
+    }
+
+    to {
+        rotate: y 360deg;
+    }
+}
+
+@keyframes beamPulse {
+
+    from {
+        opacity: .3;
+        transform: scaleX(.8);
+    }
+
+    to {
+        opacity: .8;
+        transform: scaleX(1.1);
+    }
+}
+
+@keyframes scanMove {
+
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 0 20px;
+    }
+}
+
+@keyframes glitch {
+
+    0% {
+        transform: translateX(0);
+        opacity: .2;
+    }
+
+    25% {
+        transform: translateX(4px);
+        opacity: .5;
+    }
+
+    50% {
+        transform: translateX(-4px);
+        opacity: .1;
+    }
+
+    75% {
+        transform: translateX(2px);
+        opacity: .4;
+    }
+
+    100% {
+        transform: translateX(0);
+        opacity: .2;
+    }
+}
+
+@keyframes ringRotate {
+
+    from {
+        transform:
+            translateX(-50%)
+            rotateX(70deg)
+            rotateZ(0deg);
+    }
+
+    to {
+        transform:
+            translateX(-50%)
+            rotateX(70deg)
+            rotateZ(360deg);
+    }
+}
+
+@keyframes flicker {
+
+    0%, 18%, 22%, 63%, 64%, 65%, 100% {
+        opacity: 1;
+    }
+
+    20%, 62% {
+        opacity: .5;
+    }
+}
+
+/* Mobile adjustments */
+
+@media (max-width: 600px) {
+
+    .hologram {
+        transform: scale(.75);
+    }
+
+    .status {
+        display: none;
+    }
+
+    .controls {
+        bottom: 10px;
+    }
+
+    button {
+        padding: 8px 12px;
+        font-size: 10px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+    <!-- TITLE -->
+
+    <div class="title">
+
+        <h1>HOLOGRAM</h1>
+
+        <p>JAVASCRIPT PROJECTION SYSTEM</p>
+
+    </div>
+
+    <!-- SYSTEM STATUS -->
+
+    <div class="status">
+
+        SYSTEM: ONLINE<br>
+        PROJECTOR: ACTIVE<br>
+        SIGNAL: 98.7%<br>
+        HOLOGRAPHIC MODE: 3D
+
+    </div>
+
+    <!-- HOLOGRAM STAGE -->
+
+    <div class="hologram-container">
+
+        <!-- Holographic light beam -->
+
+        <div class="beam"></div>
+
+        <!-- Rotating holographic rings -->
+
+        <div class="ring ring-top"></div>
+
+        <div class="ring ring-middle"></div>
+
+        <div class="ring ring-bottom"></div>
+
+        <!-- Holographic person -->
+
+        <div class="hologram" id="hologram">
+
+            <!-- Head -->
+
+            <div class="head"></div>
+
+            <!-- Neck -->
+
+            <div class="neck"></div>
+
+            <!-- Body -->
+
+            <div class="body"></div>
+
+            <!-- Arms -->
+
+            <div class="arm-left"></div>
+
+            <div class="arm-right"></div>
+
+            <!-- Legs -->
+
+            <div class="leg-left"></div>
+
+            <div class="leg-right"></div>
+
+        </div>
+
+        <!-- Scanline overlay -->
+
+        <div class="scanlines"></div>
+
+        <!-- Glitch overlay -->
+
+        <div class="glitch"></div>
+
+    </div>
+
+    <!-- CONTROLS -->
+
+    <div class="controls">
+
+        <button id="power">
+            Power
+        </button>
+
+        <button id="glitchButton">
+            Glitch
+        </button>
+
+        <button id="scanButton">
+            Scanlines
+        </button>
+
+        <button id="rotateButton">
+            Rotate
+        </button>
+
+        <button id="particlesButton">
+            Particles
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* ------------------------------------------------
+   JAVASCRIPT HOLOGRAM ENGINE
+------------------------------------------------ */
+
+// Find the hologram element.
+const hologram = document.getElementById("hologram");
+
+// Find the holographic stage.
+const stage = document.querySelector(".hologram-container");
+
+// Find the scanline element.
+const scanlines = document.querySelector(".scanlines");
+
+// Find the glitch element.
+const glitch = document.querySelector(".glitch");
+
+// Find the power button.
+const powerButton = document.getElementById("power");
+
+// Find the glitch button.
+const glitchButton = document.getElementById("glitchButton");
+
+// Find the scanline button.
+const scanButton = document.getElementById("scanButton");
+
+// Find the rotation button.
+const rotateButton = document.getElementById("rotateButton");
+
+// Find the particles button.
+const particlesButton = document.getElementById("particlesButton");
+
+// Keep track of hologram power.
+let powerOn = true;
+
+// Keep track of particles.
+let particlesOn = true;
+
+// Keep track of rotation.
+let rotationOn = true;
+
+// Keep track of scanlines.
+let scanlinesOn = true;
+
+// Keep track of glitch effect.
+let glitchOn = true;
+
+
+/* ------------------------------------------------
+   CREATE PARTICLES
+------------------------------------------------ */
+
+// Create 80 holographic particles.
+for (let i = 0; i < 80; i++) {
+
+    // Create a new div.
+    const particle = document.createElement("div");
+
+    // Give the particle its CSS class.
+    particle.className = "particle";
+
+    // Generate a random horizontal position.
+    particle.style.left =
+        Math.random() * 100 + "%";
+
+    // Generate a random vertical position.
+    particle.style.top =
+        Math.random() * 100 + "%";
+
+    // Give each particle a random size.
+    const size =
+        Math.random() * 4 + 2;
+
+    // Apply the size.
+    particle.style.width = size + "px";
+    particle.style.height = size + "px";
+
+    // Store a random animation duration.
+    particle.dataset.speed =
+        Math.random() * 3 + 2;
+
+    // Add particle to the stage.
+    stage.appendChild(particle);
+}
+
+
+/* ------------------------------------------------
+   ANIMATE PARTICLES
+------------------------------------------------ */
+
+// Get every particle.
+const particles =
+    document.querySelectorAll(".particle");
+
+// Animate every particle.
+function animateParticles() {
+
+    // Loop through particles.
+    particles.forEach((particle) => {
+
+        // Get the current Y position.
+        let y =
+            parseFloat(particle.style.top);
+
+        // Move the particle upward.
+        y -= 0.15;
+
+        // If particle leaves the screen...
+        if (y < 0) {
+
+            // Put it back at the bottom.
+            y = 100;
+
+        }
+
+        // Update the particle position.
+        particle.style.top = y + "%";
+
+    });
+
+    // Continue animation.
+    requestAnimationFrame(animateParticles);
+}
+
+// Start particle animation.
+animateParticles();
+
+
+/* ------------------------------------------------
+   POWER BUTTON
+------------------------------------------------ */
+
+// Listen for a power button click.
+powerButton.addEventListener("click", () => {
+
+    // Reverse power state.
+    powerOn = !powerOn;
+
+    // If power is on...
+    if (powerOn) {
+
+        // Make hologram visible.
+        hologram.style.opacity = "0.85";
+
+        // Make beam visible.
+        document.querySelector(".beam").style.opacity = "1";
+
+        // Update button text.
+        powerButton.textContent = "Power";
+
+        // Add active styling.
+        powerButton.classList.add("active");
+
+    } else {
+
+        // Hide hologram.
+        hologram.style.opacity = "0";
+
+        // Hide beam.
+        document.querySelector(".beam").style.opacity = "0";
+
+        // Update button text.
+        powerButton.textContent = "Power Off";
+
+        // Remove active styling.
+        powerButton.classList.remove("active");
+
+    }
+
+});
+
+
+/* ------------------------------------------------
+   GLITCH CONTROL
+------------------------------------------------ */
+
+// Listen for glitch button.
+glitchButton.addEventListener("click", () => {
+
+    // Reverse glitch state.
+    glitchOn = !glitchOn;
+
+    // Show or hide glitch overlay.
+    glitch.style.display =
+        glitchOn ? "block" : "none";
+
+    // Update button state.
+    glitchButton.classList.toggle(
+        "active",
+        glitchOn
+    );
+
+});
+
+
+/* ------------------------------------------------
+   SCANLINE CONTROL
+------------------------------------------------ */
+
+// Listen for scanline button.
+scanButton.addEventListener("click", () => {
+
+    // Reverse scanline state.
+    scanlinesOn = !scanlinesOn;
+
+    // Show or hide scanlines.
+    scanlines.style.display =
+        scanlinesOn ? "block" : "none";
+
+    // Update button.
+    scanButton.classList.toggle(
+        "active",
+        scanlinesOn
+    );
+
+});
+
+
+/* ------------------------------------------------
+   ROTATION CONTROL
+------------------------------------------------ */
+
+// Listen for rotation button.
+rotateButton.addEventListener("click", () => {
+
+    // Reverse rotation state.
+    rotationOn = !rotationOn;
+
+    // Pause or resume hologram animation.
+    hologram.style.animationPlayState =
+        rotationOn ? "running" : "paused";
+
+    // Update button state.
+    rotateButton.classList.toggle(
+        "active",
+        rotationOn
+    );
+
+});
+
+
+/* ------------------------------------------------
+   PARTICLE CONTROL
+------------------------------------------------ */
+
+// Listen for particle button.
+particlesButton.addEventListener("click", () => {
+
+    // Reverse particle state.
+    particlesOn = !particlesOn;
+
+    // Loop through all particles.
+    particles.forEach((particle) => {
+
+        // Show or hide each particle.
+        particle.style.display =
+            particlesOn ? "block" : "none";
+
+    });
+
+    // Update button state.
+    particlesButton.classList.toggle(
+        "active",
+        particlesOn
+    );
+
+});
+
+
+/* ------------------------------------------------
+   MOUSE INTERACTION
+------------------------------------------------ */
+
+// Detect mouse movement over the stage.
+stage.addEventListener("mousemove", (event) => {
+
+    // Get the stage dimensions.
+    const rect =
+        stage.getBoundingClientRect();
+
+    // Calculate mouse X position.
+    const mouseX =
+        event.clientX - rect.left;
+
+    // Calculate mouse Y position.
+    const mouseY =
+        event.clientY - rect.top;
+
+    // Convert mouse X into a rotation value.
+    const rotateY =
+        ((mouseX / rect.width) - 0.5) * 20;
+
+    // Convert mouse Y into a rotation value.
+    const rotateX =
+        ((mouseY / rect.height) - 0.5) * -20;
+
+    // Apply interactive rotation.
+    hologram.style.transform =
+        `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+});
+
+
+/* ------------------------------------------------
+   MOUSE LEAVE
+------------------------------------------------ */
+
+// When mouse leaves the stage...
+stage.addEventListener("mouseleave", () => {
+
+    // Return hologram to normal orientation.
+    hologram.style.transform =
+        "rotateX(0deg) rotateY(0deg)";
+
+});
+
+
+/* ------------------------------------------------
+   STARTUP
+------------------------------------------------ */
+
+// Mark important controls as active.
+powerButton.classList.add("active");
+
+glitchButton.classList.add("active");
+
+scanButton.classList.add("active");
+
+rotateButton.classList.add("active");
+
+particlesButton.classList.add("active");
+
+</script>
+
+</body>
+</html>
