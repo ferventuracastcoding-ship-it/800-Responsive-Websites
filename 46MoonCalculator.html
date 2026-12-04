@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moon Calculator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    font-family: Arial, sans-serif;
+    color: white;
+    background:
+        linear-gradient(rgba(3,8,20,.75), rgba(3,8,20,.88)),
+        url("https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1600");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(white 1px, transparent 1px),
+        radial-gradient(#a9d5ff 1px, transparent 1px);
+    background-size: 90px 90px, 140px 140px;
+    background-position: 0 0, 45px 60px;
+    opacity: .35;
+}
+
+.calculator {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 390px;
+    padding: 23px;
+    border: 1px solid #8ba6c7;
+    border-radius: 25px;
+    background: linear-gradient(145deg, #182b43, #070f1c);
+    box-shadow: 0 0 35px #6c9fdb55, 0 25px 60px #000b;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.moon {
+    font-size: 43px;
+    filter: drop-shadow(0 0 12px #c8ddff);
+    animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+    50% { transform: translateY(-7px); }
+}
+
+.header h1 {
+    color: #d7e7ff;
+    font-size: 23px;
+    letter-spacing: 3px;
+    margin-top: 5px;
+}
+
+.header p {
+    color: #8ea8c9;
+    font-size: 11px;
+    margin-top: 6px;
+    letter-spacing: 2px;
+}
+
+.display {
+    background: linear-gradient(135deg, #091421, #142b43);
+    border: 1px solid #607c9e;
+    border-radius: 13px;
+    padding: 18px 15px;
+    margin-bottom: 17px;
+    text-align: right;
+    box-shadow: inset 0 0 15px #0008;
+    overflow: hidden;
+}
+
+#previous {
+    min-height: 22px;
+    color: #8ea8c9;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+#result {
+    width: 100%;
+    color: #ffffff;
+    font-size: clamp(30px, 9vw, 39px);
+    font-weight: bold;
+    background: transparent;
+    border: none;
+    outline: none;
+    text-align: right;
+    margin-top: 8px;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    height: 65px;
+    border: 1px solid #526b8a;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #273f5d, #14263b);
+    color: #e8f2ff;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+    box-shadow: 0 4px 8px #0006;
+}
+
+button:hover {
+    background: linear-gradient(145deg, #496b96, #294768);
+    transform: translateY(-3px);
+    box-shadow: 0 0 15px #8bbaff66;
+}
+
+button:active {
+    transform: scale(.94);
+}
+
+.operator {
+    color: #b9d8ff;
+    background: linear-gradient(145deg, #345879, #1a354f);
+}
+
+.clear {
+    color: #ffb5b5;
+    background: linear-gradient(145deg, #743d4c, #462333);
+}
+
+.equal {
+    color: #07111e;
+    background: linear-gradient(145deg, #c4e2ff, #6699cb);
+}
+
+.equal:hover {
+    background: #e0efff;
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+.history {
+    margin-top: 22px;
+    padding: 13px;
+    background: #0b1929;
+    border: 1px solid #405a78;
+    border-radius: 12px;
+}
+
+.history h3 {
+    font-size: 13px;
+    color: #b9d8ff;
+    margin-bottom: 9px;
+    letter-spacing: 1px;
+}
+
+#historyList {
+    max-height: 95px;
+    overflow-y: auto;
+    font-size: 12px;
+    color: #a7bdd9;
+    line-height: 1.8;
+}
+
+.history button {
+    height: auto;
+    padding: 7px 12px;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.footer {
+    color: #7189a8;
+    font-size: 10px;
+    text-align: center;
+    margin-top: 17px;
+    letter-spacing: 2px;
+}
+
+@media(max-width:420px) {
+    .calculator { padding: 16px; }
+    button { height: 59px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<main class="calculator">
+
+    <div class="header">
+        <div class="moon">🌕</div>
+        <h1>MOON CALCULATOR</h1>
+        <p>LUNAR MATHEMATICS SYSTEM</p>
+    </div>
+
+    <div class="display">
+        <div id="previous">Ready for launch...</div>
+        <input id="result" value="0" readonly aria-label="Calculator display">
+    </div>
+
+    <div class="buttons">
+        <button class="clear" onclick="clearAll()">AC</button>
+        <button class="operator" onclick="deleteLast()">DEL</button>
+        <button class="operator" onclick="append('%')">%</button>
+        <button class="operator" onclick="append('/')">÷</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="operator" onclick="append('*')">×</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="operator" onclick="append('-')">−</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="operator" onclick="append('+')">+</button>
+
+        <button class="zero" onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+    </div>
+
+    <div class="history">
+        <h3>🌙 CALCULATION HISTORY</h3>
+        <div id="historyList">No calculations yet.</div>
+        <button class="operator" onclick="clearHistory()">Clear History</button>
+    </div>
+
+    <div class="footer">
+        EARTH ORBITAL SYSTEM • MOON BASE 001
+    </div>
+
+</main>
+
+<script>
+let expression = "";
+let history = [];
+
+const result = document.getElementById("result");
+const previous = document.getElementById("previous");
+
+// UPDATE DISPLAY
+function updateDisplay() {
+    result.value = expression || "0";
+}
+
+// ADD NUMBER OR OPERATOR
+function append(value) {
+    const operators = ["+", "-", "*", "/", "%"];
+    const last = expression.slice(-1);
+
+    if (operators.includes(value)) {
+        if (!expression && value !== "-") return;
+
+        if (operators.includes(last)) {
+            expression = expression.slice(0, -1);
+        }
+
+        expression += value;
+    } else if (value === ".") {
+        const currentNumber = expression.split(/[+\-*/%]/).pop();
+
+        if (currentNumber.includes(".")) return;
+
+        expression += currentNumber === "" ? "0." : ".";
+    } else {
+        expression += value;
+    }
+
+    previous.textContent = "Entering lunar calculation...";
+    updateDisplay();
+}
+
+// CLEAR EVERYTHING
+function clearAll() {
+    expression = "";
+    result.value = "0";
+    previous.textContent = "Calculator reset.";
+}
+
+// DELETE LAST CHARACTER
+function deleteLast() {
+    expression = expression.slice(0, -1);
+    updateDisplay();
+}
+
+// SAFE CALCULATION
+function calculate() {
+    if (!expression) return;
+
+    try {
+        // Only allow numbers and mathematical operators.
+        if (!/^[0-9+\-*/%.() ]+$/.test(expression)) {
+            throw new Error("Invalid expression");
+        }
+
+        // Evaluate the validated mathematical expression.
+        const answer = Function(
+            '"use strict"; return (' + expression + ')'
+        )();
+
+        if (typeof answer !== "number" || !Number.isFinite(answer)) {
+            throw new Error("Invalid result");
+        }
+
+        const formatted = Number(answer.toPrecision(12));
+
+        const entry = expression + " = " + formatted;
+
+        previous.textContent = expression + " =";
+        result.value = formatted;
+
+        history.unshift(entry);
+
+        if (history.length > 10) {
+            history.pop();
+        }
+
+        renderHistory();
+
+        expression = String(formatted);
+
+    } catch (error) {
+        previous.textContent = "⚠ Invalid calculation";
+        expression = "";
+        result.value = "Error";
+    }
+}
+
+// DISPLAY HISTORY
+function renderHistory() {
+    const list = document.getElementById("historyList");
+
+    list.innerHTML = "";
+
+    if (history.length === 0) {
+        list.textContent = "No calculations yet.";
+        return;
+    }
+
+    history.forEach(item => {
+        const div = document.createElement("div");
+        div.textContent = "🌑 " + item;
+        list.appendChild(div);
+    });
+}
+
+// CLEAR HISTORY
+function clearHistory() {
+    history = [];
+    renderHistory();
+}
+
+// KEYBOARD SUPPORT
+document.addEventListener("keydown", function(event) {
+    if (/^[0-9.]$/.test(event.key)) {
+        append(event.key);
+    } else if (["+", "-", "*", "/", "%"].includes(event.key)) {
+        append(event.key);
+    } else if (event.key === "Enter" || event.key === "=") {
+        event.preventDefault();
+        calculate();
+    } else if (event.key === "Backspace") {
+        deleteLast();
+    } else if (event.key === "Escape") {
+        clearAll();
+    }
+});
+</script>
+
+</body>
+</html>
