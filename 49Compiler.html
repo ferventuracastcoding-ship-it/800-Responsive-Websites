@@ -1,0 +1,787 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moon JavaScript Compiler</title>
+
+<style>
+/* GLOBAL */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Consolas, monospace;
+    background: #080f20;
+    color: #dceaff;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* SPACE BACKGROUND */
+.space {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+        radial-gradient(circle at 80% 15%, #263c61 0, transparent 25%),
+        radial-gradient(circle at 15% 80%, #172e50 0, transparent 30%),
+        linear-gradient(145deg, #050916, #101d36, #050916);
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(2px 2px at 10% 20%, white 50%, transparent),
+        radial-gradient(2px 2px at 40% 70%, white 50%, transparent),
+        radial-gradient(1px 1px at 70% 30%, white 50%, transparent),
+        radial-gradient(2px 2px at 90% 80%, white 50%, transparent),
+        radial-gradient(1px 1px at 55% 10%, white 50%, transparent);
+    background-size: 250px 250px;
+    opacity: .6;
+}
+
+/* HEADER */
+header {
+    padding: 22px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 1px solid #344b70;
+    background: rgba(5, 12, 27, .85);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.moon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 25%, #fff 0%, #d6e3ed 25%, #8295a9 70%, #34465c 100%);
+    box-shadow: 0 0 20px #a9d6ff, 0 0 45px #527eae;
+    position: relative;
+    animation: moonFloat 4s ease-in-out infinite;
+}
+
+.moon::before,
+.moon::after {
+    content: "";
+    position: absolute;
+    background: #75899e;
+    border-radius: 50%;
+    opacity: .45;
+}
+
+.moon::before {
+    width: 12px;
+    height: 12px;
+    top: 12px;
+    left: 25px;
+}
+
+.moon::after {
+    width: 8px;
+    height: 8px;
+    bottom: 12px;
+    left: 13px;
+}
+
+@keyframes moonFloat {
+    50% { transform: translateY(-7px); }
+}
+
+.brand h1 {
+    font-size: 21px;
+    letter-spacing: 2px;
+}
+
+.brand p {
+    color: #91abc9;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.status {
+    color: #78e6bd;
+    font-size: 12px;
+}
+
+/* MAIN */
+.container {
+    width: 92%;
+    max-width: 1450px;
+    margin: 28px auto;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.toolbar h2 {
+    font-size: 17px;
+    letter-spacing: 1px;
+}
+
+button, select {
+    font-family: inherit;
+    border: 1px solid #54759c;
+    background: #152945;
+    color: #dceaff;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover, select:hover {
+    background: #24466e;
+    box-shadow: 0 0 12px #3f80c4;
+}
+
+button.run {
+    background: #176c65;
+    border-color: #52d6b7;
+    color: white;
+}
+
+button.run:hover {
+    background: #218d7d;
+}
+
+button.clear {
+    border-color: #a76d78;
+}
+
+/* EDITOR GRID */
+.workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.panel {
+    border: 1px solid #354e71;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(10, 21, 40, .96);
+    box-shadow: 0 10px 30px #0005;
+}
+
+.panel-header {
+    padding: 13px 16px;
+    background: #172a46;
+    border-bottom: 1px solid #354e71;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.panel-header span:last-child {
+    color: #8ba9cb;
+}
+
+/* CODE EDITOR */
+.editor-area {
+    display: flex;
+    height: 430px;
+    background: #091323;
+    overflow: hidden;
+}
+
+.line-numbers {
+    width: 45px;
+    padding: 16px 10px;
+    text-align: right;
+    color: #5d7899;
+    background: #0d1b30;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow: hidden;
+    user-select: none;
+}
+
+textarea {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    resize: none;
+    border: none;
+    outline: none;
+    padding: 16px;
+    background: transparent;
+    color: #a9e3ff;
+    font-family: Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.65;
+    tab-size: 4;
+    white-space: pre;
+    overflow: auto;
+}
+
+textarea:focus {
+    outline: none;
+}
+
+/* OUTPUT */
+.output-content {
+    height: 430px;
+    padding: 16px;
+    overflow: auto;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.output-line {
+    padding: 4px 0;
+    border-bottom: 1px solid #ffffff0b;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.output-line.log { color: #c4e8ff; }
+.output-line.warn { color: #f5ce78; }
+.output-line.error { color: #ff8888; }
+.output-line.success { color: #7ce5b9; }
+
+.empty {
+    color: #627d9e;
+    font-style: italic;
+}
+
+/* BOTTOM PANELS */
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.info {
+    padding: 17px;
+    color: #a8bfdc;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.info strong {
+    color: #d7eaff;
+}
+
+.info code {
+    color: #85d9ff;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #7188a7;
+    font-size: 11px;
+}
+
+@media(max-width: 850px) {
+    .workspace, .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .brand h1 {
+        font-size: 15px;
+    }
+
+    .editor-area, .output-content {
+        height: 350px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="space"></div>
+<div class="stars"></div>
+
+<header>
+    <div class="brand">
+        <div class="moon"></div>
+        <div>
+            <h1>MOON JS COMPILER</h1>
+            <p>LUNAR JAVASCRIPT DEVELOPMENT SYSTEM</p>
+        </div>
+    </div>
+    <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main class="container">
+
+    <div class="toolbar">
+        <h2>MISSION CONTROL / CODE LAB</h2>
+
+        <div>
+            <select id="examples">
+                <option value="">Load Example</option>
+                <option value="hello">Hello Moon</option>
+                <option value="variables">Variables</option>
+                <option value="loops">For Loop</option>
+                <option value="functions">Functions</option>
+                <option value="arrays">Arrays</option>
+                <option value="objects">Objects</option>
+                <option value="fibonacci">Fibonacci</option>
+                <option value="hash">Hash Table</option>
+            </select>
+
+            <button class="run" id="runBtn">▶ RUN CODE</button>
+            <button class="clear" id="clearBtn">CLEAR</button>
+        </div>
+    </div>
+
+    <div class="workspace">
+
+        <!-- CODE EDITOR -->
+        <section class="panel">
+            <div class="panel-header">
+                <span>◈ JAVASCRIPT EDITOR</span>
+                <span>main.js</span>
+            </div>
+
+            <div class="editor-area">
+                <div class="line-numbers" id="lineNumbers">1</div>
+
+                <textarea id="code" spellcheck="false">// Welcome to Moon JS Compiler!
+
+console.log("Hello, Moon!");
+console.log("Initializing lunar mission...");
+
+const distance = 384400;
+const speed = 1000;
+
+const travelTime = distance / speed;
+
+console.log("Moon distance:", distance, "km");
+console.log("Estimated travel time:", travelTime, "hours");
+
+function lunarMission(name) {
+    return "Welcome to the Moon, " + name + "!";
+}
+
+console.log(lunarMission("Explorer")); 
+</textarea>
+            </div>
+        </section>
+
+        <!-- OUTPUT CONSOLE -->
+        <section class="panel">
+            <div class="panel-header">
+                <span>◈ CONSOLE OUTPUT</span>
+                <span id="consoleStatus">READY</span>
+            </div>
+
+            <div class="output-content" id="output">
+                <div class="empty">
+                    Waiting for JavaScript execution...
+                    <br><br>
+                    Click RUN CODE to launch your program.
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="bottom-grid">
+
+        <section class="panel">
+            <div class="panel-header">
+                <span>MISSION INFORMATION</span>
+                <span>01 / EDITOR</span>
+            </div>
+
+            <div class="info">
+                <strong>Moon JavaScript Compiler</strong><br>
+                Write JavaScript code in the editor and execute it
+                inside an isolated browser frame.
+
+                <br><br>
+                <strong>Supported features:</strong><br>
+                • Variables and constants<br>
+                • Functions and arrow functions<br>
+                • Arrays and objects<br>
+                • Loops and conditions<br>
+                • Console logging<br>
+                • Runtime error reporting
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <span>KEYBOARD SHORTCUTS</span>
+                <span>02 / CONTROLS</span>
+            </div>
+
+            <div class="info">
+                <strong>CTRL + ENTER</strong> — Run JavaScript<br>
+                <strong>CTRL + L</strong> — Clear console<br>
+                <strong>TAB</strong> — Insert indentation<br>
+                <strong>RUN CODE</strong> — Execute program<br>
+                <strong>CLEAR</strong> — Reset editor and console
+                <br><br>
+                <strong>Execution:</strong> Browser JavaScript
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    MOON JS COMPILER • LUNAR DEVELOPMENT DIVISION • 2026
+</footer>
+
+<!-- SANDBOXED JAVASCRIPT EXECUTION -->
+<iframe id="runner"
+    sandbox="allow-scripts"
+    style="display:none">
+</iframe>
+
+<script>
+// EDITOR ELEMENTS
+const codeEditor = document.getElementById("code");
+const lineNumbers = document.getElementById("lineNumbers");
+const output = document.getElementById("output");
+const runner = document.getElementById("runner");
+const consoleStatus = document.getElementById("consoleStatus");
+
+// UPDATE LINE NUMBERS
+function updateLines() {
+    const count = codeEditor.value.split("\n").length;
+
+    lineNumbers.textContent = Array.from(
+        { length: count },
+        (_, i) => i + 1
+    ).join("\n");
+}
+
+// SYNCHRONIZE EDITOR SCROLL
+codeEditor.addEventListener("scroll", () => {
+    lineNumbers.scrollTop = codeEditor.scrollTop;
+});
+
+codeEditor.addEventListener("input", updateLines);
+
+updateLines();
+
+// ADD CONSOLE MESSAGE
+function addOutput(message, type = "log") {
+    const line = document.createElement("div");
+
+    line.className = "output-line " + type;
+    line.textContent = message;
+
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+}
+
+// CLEAR CONSOLE
+function clearConsole() {
+    output.innerHTML = "";
+}
+
+// RUN JAVASCRIPT
+function runCode() {
+    const sourceCode = codeEditor.value;
+
+    clearConsole();
+
+    consoleStatus.textContent = "EXECUTING...";
+    addOutput("Launching lunar JavaScript program...", "success");
+
+    // Replace the old frame to reset its execution environment.
+    runner.removeAttribute("srcdoc");
+
+    // Listen for messages from the sandbox.
+    const runId = Date.now() + Math.random();
+
+    function receiveMessage(event) {
+        if (event.source !== runner.contentWindow) return;
+
+        const data = event.data;
+
+        if (!data || data.runId !== runId) return;
+
+        if (data.type === "finished") {
+            consoleStatus.textContent = "EXECUTION COMPLETE";
+            addOutput("Program execution finished.", "success");
+            window.removeEventListener("message", receiveMessage);
+        }
+
+        if (data.type === "log") {
+            addOutput(data.message, "log");
+        }
+
+        if (data.type === "warn") {
+            addOutput("WARNING: " + data.message, "warn");
+        }
+
+        if (data.type === "error") {
+            addOutput("ERROR: " + data.message, "error");
+            consoleStatus.textContent = "ERROR";
+        }
+    }
+
+    window.addEventListener("message", receiveMessage);
+
+    // Create an isolated JavaScript environment.
+    runner.srcdoc = `
+        <!DOCTYPE html>
+        <html>
+        <body>
+        <script>
+        const runId = ${JSON.stringify(runId)};
+
+        function send(type, message) {
+            parent.postMessage({
+                runId: runId,
+                type: type,
+                message: String(message)
+            }, "*");
+        }
+
+        function formatValue(value) {
+            if (typeof value === "string") return value;
+
+            if (typeof value === "undefined") {
+                return "undefined";
+            }
+
+            try {
+                return JSON.stringify(value, null, 2) ?? String(value);
+            } catch (error) {
+                return String(value);
+            }
+        }
+
+        // Capture console methods.
+        console.log = (...args) => {
+            send("log", args.map(formatValue).join(" "));
+        };
+
+        console.warn = (...args) => {
+            send("warn", args.map(formatValue).join(" "));
+        };
+
+        console.error = (...args) => {
+            send("error", args.map(formatValue).join(" "));
+        };
+
+        // Capture uncaught runtime errors.
+        window.onerror = function(message, url, line, column) {
+            send("error", message + " (line " + line + ")");
+        };
+
+        // Receive and execute user code.
+        window.addEventListener("message", function(event) {
+            if (!event.data || event.data.runId !== runId) return;
+
+            try {
+                const execute = new Function(event.data.code);
+                execute();
+
+            } catch (error) {
+                send("error", error.name + ": " + error.message);
+            }
+
+            send("finished", "complete");
+        });
+
+        <\/script>
+        </body>
+        </html>
+    `;
+
+    // Wait for the sandbox to load before sending code.
+    runner.onload = function() {
+        runner.contentWindow.postMessage({
+            runId: runId,
+            code: sourceCode
+        }, "*");
+    };
+}
+
+// RUN BUTTON
+document.getElementById("runBtn").addEventListener("click", runCode);
+
+// CLEAR BUTTON
+document.getElementById("clearBtn").addEventListener("click", () => {
+    codeEditor.value = "";
+    clearConsole();
+    updateLines();
+    consoleStatus.textContent = "READY";
+});
+
+// KEYBOARD SHORTCUTS
+document.addEventListener("keydown", event => {
+
+    // CTRL + ENTER runs code.
+    if (event.ctrlKey && event.key === "Enter") {
+        event.preventDefault();
+        runCode();
+    }
+
+    // CTRL + L clears console.
+    if (event.ctrlKey && event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        clearConsole();
+        consoleStatus.textContent = "READY";
+    }
+});
+
+// TAB INDENTATION
+codeEditor.addEventListener("keydown", event => {
+    if (event.key === "Tab") {
+        event.preventDefault();
+
+        const start = codeEditor.selectionStart;
+        const end = codeEditor.selectionEnd;
+
+        codeEditor.setRangeText(
+            "    ",
+            start,
+            end,
+            "end"
+        );
+
+        updateLines();
+    }
+});
+
+// EXAMPLE PROGRAMS
+const examples = {
+
+    hello: `// HELLO MOON
+console.log("Hello, Moon!");
+console.log("Welcome to lunar development!");`,
+
+    variables: `// MOON VARIABLES
+const planet = "Moon";
+let temperature = -20;
+let gravity = 1.62;
+
+console.log("Planet:", planet);
+console.log("Temperature:", temperature);
+console.log("Gravity:", gravity);`,
+
+    loops: `// LUNAR EXPLORATION LOOP
+for (let i = 1; i <= 10; i++) {
+    console.log("Lunar station:", i);
+}`,
+
+    functions: `// LUNAR FUNCTIONS
+function calculateDistance(speed, hours) {
+    return speed * hours;
+}
+
+const distance = calculateDistance(1000, 24);
+
+console.log("Distance traveled:", distance, "km");`,
+
+    arrays: `// MOON ROVER ARRAY
+const rovers = [
+    "Lunar Rover 01",
+    "Lunar Rover 02",
+    "Lunar Rover 03",
+    "Lunar Rover 04"
+];
+
+rovers.forEach((rover, index) => {
+    console.log(index + 1, rover);
+});
+
+console.log("Total rovers:", rovers.length);`,
+
+    objects: `// MOON OBJECT
+const moon = {
+    name: "Moon",
+    gravity: 1.62,
+    diameter: 3474,
+    atmosphere: "Very thin"
+};
+
+console.log("Planet information:");
+console.log(moon);
+console.log("Gravity:", moon.gravity);`,
+
+    fibonacci: `// FIBONACCI ALGORITHM
+function fibonacci(n) {
+    const sequence = [0, 1];
+
+    for (let i = 2; i < n; i++) {
+        sequence[i] = sequence[i - 1] + sequence[i - 2];
+    }
+
+    return sequence.slice(0, n);
+}
+
+console.log("Fibonacci:", fibonacci(15));`,
+
+    hash: `// SIMPLE HASH TABLE
+class HashTable {
+    constructor() {
+        this.table = {};
+    }
+
+    set(key, value) {
+        this.table[key] = value;
+    }
+
+    get(key) {
+        return this.table[key];
+    }
+
+    delete(key) {
+        delete this.table[key];
+    }
+}
+
+const missions = new HashTable();
+
+missions.set("Moon", "Lunar Mission");
+missions.set("Mars", "Mars Mission");
+
+console.log("Moon:", missions.get("Moon"));
+console.log("Mars:", missions.get("Mars"));`
+};
+
+// LOAD EXAMPLE
+document.getElementById("examples").addEventListener("change", event => {
+    const selected = event.target.value;
+
+    if (examples[selected]) {
+        codeEditor.value = examples[selected];
+        updateLines();
+        clearConsole();
+        consoleStatus.textContent = "READY";
+    }
+
+    event.target.value = "";
+});
+</script>
+
+</body>
+</html>
