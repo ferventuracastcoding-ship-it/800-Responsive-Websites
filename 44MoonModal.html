@@ -1,0 +1,555 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moon Orbit Expedition</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    color: white;
+    background:
+        linear-gradient(rgba(2,5,20,.45),rgba(2,5,20,.8)),
+        url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2000&q=85");
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.landing {
+    text-align: center;
+    max-width: 800px;
+}
+
+.landing h1 {
+    font-size: clamp(38px,7vw,75px);
+    color: #ffda79;
+    text-shadow: 0 0 25px #e9ae36;
+    letter-spacing: 4px;
+}
+
+.landing p {
+    margin: 20px 0 30px;
+    color: #d6d9e7;
+    letter-spacing: 2px;
+}
+
+.open-modal {
+    padding: 17px 35px;
+    border: 1px solid #ffe29a;
+    border-radius: 6px;
+    background: linear-gradient(120deg,#ffe9a6,#c28b25);
+    color: #201600;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 30px #e4b64c66;
+    transition: .3s;
+}
+
+.open-modal:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 35px #ffcf58;
+}
+
+/* MODAL BACKGROUND */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    backdrop-filter: blur(9px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 10;
+}
+
+.overlay.active {
+    display: flex;
+}
+
+/* GOLD MODAL */
+
+.modal {
+    width: 100%;
+    max-width: 540px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 32px;
+    position: relative;
+    border-radius: 15px;
+    border: 2px solid #e8bd58;
+    background: linear-gradient(145deg,#30240e,#100f12);
+    box-shadow:
+        0 0 25px #d6a33877,
+        inset 0 0 25px #e9b94b19;
+    animation: enter .4s ease;
+}
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: scale(.85) translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.close {
+    position: absolute;
+    right: 17px;
+    top: 12px;
+    color: #ffda79;
+    background: none;
+    border: none;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.modal-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.moon-icon {
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+
+.modal-header h2 {
+    color: #ffda79;
+    font-size: 27px;
+    letter-spacing: 2px;
+}
+
+.modal-header p {
+    font-size: 11px;
+    color: #c7b68d;
+    margin-top: 9px;
+    letter-spacing: 2px;
+}
+
+/* FLIGHT INFORMATION */
+
+.flight {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 10px;
+    border-top: 1px solid #8e702f;
+    border-bottom: 1px solid #8e702f;
+    margin-bottom: 20px;
+}
+
+.flight-place {
+    text-align: center;
+}
+
+.flight-place h3 {
+    color: #ffdb83;
+    font-size: 17px;
+}
+
+.flight-place span {
+    display: block;
+    font-size: 11px;
+    color: #aaa;
+    margin-top: 5px;
+}
+
+.flight-path {
+    color: #e7b94c;
+    text-align: center;
+    font-size: 23px;
+}
+
+.flight-path small {
+    display: block;
+    font-size: 9px;
+    color: #c5b78e;
+}
+
+/* TICKET OPTIONS */
+
+.ticket {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: #ffffff08;
+    border: 1px solid #8c6a2d;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.ticket:hover,
+.ticket.selected {
+    border-color: #ffdc78;
+    background: #e8b94c19;
+    box-shadow: 0 0 12px #e8b94c33;
+}
+
+.ticket h3 {
+    color: #ffda79;
+    font-size: 15px;
+}
+
+.ticket p {
+    color: #b7ae9a;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.ticket strong {
+    color: #ffe3a1;
+    font-size: 19px;
+    white-space: nowrap;
+}
+
+/* FORM */
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    color: #f5d58a;
+    font-size: 13px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border-radius: 5px;
+    background: #17130e;
+    color: white;
+    border: 1px solid #98742f;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #ffe18c;
+    box-shadow: 0 0 10px #d5a53e55;
+}
+
+.book {
+    width: 100%;
+    margin-top: 23px;
+    padding: 15px;
+    border: none;
+    border-radius: 5px;
+    background: linear-gradient(100deg,#ffe7a0,#c28b22);
+    color: #211700;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.book:hover {
+    box-shadow: 0 0 20px #ffcf58;
+    transform: translateY(-2px);
+}
+
+.info {
+    text-align: center;
+    color: #96865f;
+    font-size: 10px;
+    margin-top: 20px;
+}
+
+/* CONFIRMATION */
+
+.confirmation {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+}
+
+.confirmation .rocket {
+    font-size: 55px;
+}
+
+.confirmation h2 {
+    color: #ffda79;
+    margin: 15px 0;
+}
+
+.confirmation p {
+    color: #d4c6a5;
+    line-height: 1.8;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LANDING PAGE -->
+
+<div class="landing">
+    <h1>MOON ORBIT</h1>
+    <p>EARTH TO LUNAR ORBIT EXPEDITION</p>
+
+    <button class="open-modal" onclick="openModal()">
+        🌙 EXPLORE MOON ORBIT TICKETS
+    </button>
+</div>
+
+<!-- MODAL -->
+
+<div class="overlay" id="overlay">
+
+    <div class="modal">
+
+        <button class="close" onclick="closeModal()">×</button>
+
+        <div id="booking">
+
+            <div class="modal-header">
+                <div class="moon-icon">🌕</div>
+                <h2>MOON ORBIT TICKETS</h2>
+                <p>INTERPLANETARY TRAVEL TERMINAL</p>
+            </div>
+
+            <!-- FLIGHT ROUTE -->
+
+            <div class="flight">
+
+                <div class="flight-place">
+                    <h3>🌍 EARTH</h3>
+                    <span>Departure</span>
+                </div>
+
+                <div class="flight-path">
+                    ⟶
+                    <small>MOON ORBIT</small>
+                </div>
+
+                <div class="flight-place">
+                    <h3>🌕 MOON</h3>
+                    <span>Destination</span>
+                </div>
+
+            </div>
+
+            <!-- TICKETS -->
+
+            <div class="ticket selected"
+                 onclick="selectTicket(this,'Economy Orbit',50000)">
+                <div>
+                    <h3>🚀 Economy Orbit</h3>
+                    <p>Standard lunar orbital experience</p>
+                </div>
+                <strong>$50K</strong>
+            </div>
+
+            <div class="ticket"
+                 onclick="selectTicket(this,'Business Orbit',125000)">
+                <div>
+                    <h3>⭐ Business Orbit</h3>
+                    <p>Premium panoramic observation cabin</p>
+                </div>
+                <strong>$125K</strong>
+            </div>
+
+            <div class="ticket"
+                 onclick="selectTicket(this,'Luxury Orbit',250000)">
+                <div>
+                    <h3>👑 Luxury Orbit</h3>
+                    <p>Private lunar observation suite</p>
+                </div>
+                <strong>$250K</strong>
+            </div>
+
+            <!-- PASSENGER FORM -->
+
+            <form id="bookingForm">
+
+                <label>Passenger Full Name</label>
+                <input type="text" id="name"
+                       placeholder="Enter passenger name" required>
+
+                <label>Email Address</label>
+                <input type="email" id="email"
+                       placeholder="Enter email address" required>
+
+                <label>Number of Passengers</label>
+                <select id="passengers">
+                    <option value="1">1 Passenger</option>
+                    <option value="2">2 Passengers</option>
+                    <option value="3">3 Passengers</option>
+                    <option value="4">4 Passengers</option>
+                    <option value="5">5 Passengers</option>
+                </select>
+
+                <label>Departure Date</label>
+                <input type="date" id="date" required>
+
+                <label>Orbital Experience</label>
+                <select id="experience">
+                    <option>One Lunar Orbit</option>
+                    <option>Three Lunar Orbits</option>
+                    <option>Full-Day Lunar Orbit</option>
+                </select>
+
+                <h3 style="color:#ffda79;margin-top:20px">
+                    Total: <span id="total">$50,000</span>
+                </h3>
+
+                <button class="book" type="submit">
+                    RESERVE MOON ORBIT TICKET →
+                </button>
+
+            </form>
+
+            <div class="info">
+                EARTH DEPARTURE TERMINAL • LUNAR ORBIT PROGRAM
+            </div>
+
+        </div>
+
+        <!-- CONFIRMATION -->
+
+        <div class="confirmation" id="confirmation">
+            <div class="rocket">🚀</div>
+            <h2>ORBIT RESERVED!</h2>
+            <p id="result"></p>
+
+            <button class="book" onclick="closeModal()">
+                CLOSE TERMINAL
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+// Selected ticket information
+let selectedTicket = "Economy Orbit";
+let ticketPrice = 50000;
+
+// Open modal
+function openModal() {
+    document.getElementById("overlay")
+        .classList.add("active");
+}
+
+// Close modal
+function closeModal() {
+    document.getElementById("overlay")
+        .classList.remove("active");
+}
+
+// Select ticket class
+function selectTicket(element, name, price) {
+
+    document.querySelectorAll(".ticket")
+        .forEach(ticket => ticket.classList.remove("selected"));
+
+    element.classList.add("selected");
+
+    selectedTicket = name;
+    ticketPrice = price;
+
+    calculateTotal();
+}
+
+// Calculate ticket price
+function calculateTotal() {
+
+    const passengers = Number(
+        document.getElementById("passengers").value
+    );
+
+    const total = ticketPrice * passengers;
+
+    document.getElementById("total").textContent =
+        "$" + total.toLocaleString("en-US");
+}
+
+// Update total when passenger count changes
+document.getElementById("passengers")
+    .addEventListener("change", calculateTotal);
+
+// Escape user text before inserting HTML
+function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+// Process booking
+document.getElementById("bookingForm")
+    .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const passengers = Number(
+            document.getElementById("passengers").value
+        );
+        const date = document.getElementById("date").value;
+        const experience = document.getElementById("experience").value;
+
+        const total = ticketPrice * passengers;
+
+        // Display booking confirmation
+        document.getElementById("result").innerHTML = `
+            Welcome aboard, <strong>${escapeHTML(name)}</strong>!<br><br>
+
+            Destination: Lunar Orbit 🌕<br>
+            Ticket: ${escapeHTML(selectedTicket)}<br>
+            Passengers: ${passengers}<br>
+            Experience: ${escapeHTML(experience)}<br>
+            Departure: ${escapeHTML(date)}<br>
+            Total: $${total.toLocaleString("en-US")}<br><br>
+
+            Your simulated lunar orbital reservation
+            has been recorded.
+        `;
+
+        document.getElementById("booking").style.display = "none";
+
+        document.getElementById("confirmation").style.display = "block";
+    });
+
+// Close when clicking outside modal
+document.getElementById("overlay")
+    .addEventListener("click", function(event) {
+        if (event.target === this) closeModal();
+    });
+
+// Close with Escape
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") closeModal();
+});
+
+</script>
+
+</body>
+</html>
