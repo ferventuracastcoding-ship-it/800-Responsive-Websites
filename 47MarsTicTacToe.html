@@ -1,0 +1,892 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moon vs Mars AI Tic Tac Toe</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    padding: 25px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    color: white;
+    background:
+        radial-gradient(ellipse at 20% 20%, #233c66, transparent 40%),
+        radial-gradient(ellipse at 85% 80%, #642b26, transparent 40%),
+        #070b16;
+    overflow-x: hidden;
+}
+
+/* STAR BACKGROUND */
+
+.stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(white 1px, transparent 1px),
+        radial-gradient(#8bbfff 1px, transparent 1px);
+    background-size: 75px 75px, 120px 120px;
+    background-position: 0 0, 40px 35px;
+    opacity: .35;
+}
+
+/* MAIN GAME */
+
+.game {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 720px;
+    padding: 25px;
+    background: linear-gradient(145deg, #17253b, #0a101e);
+    border: 1px solid #587497;
+    border-radius: 22px;
+    box-shadow: 0 0 45px #000a, 0 0 35px #6296d422;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #e0edff;
+    font-size: clamp(25px, 5vw, 39px);
+    letter-spacing: 2px;
+}
+
+header p {
+    margin-top: 9px;
+    color: #8faacb;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+/* PLANET CREATION */
+
+.battle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.planet-card {
+    padding: 20px 10px;
+    text-align: center;
+    background: #101c2e;
+    border: 1px solid #405775;
+    border-radius: 15px;
+    transition: .3s;
+}
+
+.planet-card.active {
+    border-color: #fff;
+    box-shadow: 0 0 20px #ffffff33;
+    transform: translateY(-3px);
+}
+
+.planet-card h2 {
+    margin-top: 14px;
+    font-size: 18px;
+}
+
+.planet-card p {
+    color: #a9bad0;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+/* MOON CSS IMAGE */
+
+.planet {
+    position: relative;
+    width: 95px;
+    height: 95px;
+    margin: 0 auto;
+    border-radius: 50%;
+    overflow: hidden;
+    animation: float 4s ease-in-out infinite;
+}
+
+.moon {
+    background:
+        radial-gradient(circle at 25% 25%, #737d8b 0 5%, transparent 6%),
+        radial-gradient(circle at 65% 35%, #8a929d 0 9%, transparent 10%),
+        radial-gradient(circle at 40% 70%, #727b88 0 7%, transparent 8%),
+        radial-gradient(circle at 75% 75%, #a1a8b1 0 5%, transparent 6%),
+        radial-gradient(circle at 30% 55%, #8c949e 0 4%, transparent 5%),
+        radial-gradient(circle at 60% 60%, #707986 0 12%, transparent 13%),
+        linear-gradient(135deg, #f3f5f8, #aeb8c5 55%, #687687);
+    box-shadow:
+        inset -14px -12px 22px #29354599,
+        inset 8px 7px 17px #ffffffaa,
+        0 0 30px #b9d9ff88;
+}
+
+/* MARS CSS IMAGE */
+
+.mars {
+    background:
+        radial-gradient(circle at 28% 35%, #702c20 0 7%, transparent 8%),
+        radial-gradient(circle at 65% 25%, #9e4028 0 10%, transparent 11%),
+        radial-gradient(circle at 55% 65%, #712b20 0 12%, transparent 13%),
+        radial-gradient(circle at 25% 75%, #bc6743 0 6%, transparent 7%),
+        radial-gradient(circle at 75% 75%, #a24b32 0 8%, transparent 9%),
+        linear-gradient(135deg, #ffb184, #d65c37 50%, #792c25);
+    box-shadow:
+        inset -15px -12px 23px #39130f99,
+        inset 8px 7px 15px #ffd1a366,
+        0 0 30px #ff744b88;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-9px) rotate(5deg); }
+}
+
+/* STATUS */
+
+.status {
+    padding: 15px;
+    text-align: center;
+    background: #0b1526;
+    border: 1px solid #425b7d;
+    border-radius: 10px;
+    color: #d9eaff;
+    margin-bottom: 20px;
+    min-height: 49px;
+    line-height: 1.5;
+}
+
+/* BOARD */
+
+.board {
+    width: min(100%, 420px);
+    aspect-ratio: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: auto;
+}
+
+.cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    background: linear-gradient(145deg, #233954, #111e31);
+    border: 2px solid #506d90;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: .25s;
+    overflow: hidden;
+}
+
+.cell:hover:empty {
+    border-color: #d6eaff;
+    background: #304d70;
+    box-shadow: 0 0 15px #8bbfff44;
+    transform: scale(1.025);
+}
+
+.cell:disabled {
+    cursor: default;
+}
+
+/* PLANET MARKERS */
+
+.cell .planet {
+    width: 72%;
+    height: 72%;
+    max-width: 90px;
+    max-height: 90px;
+    animation: appear .45s ease-out;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: scale(.1) rotate(-90deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+.cell.winner {
+    border-color: #d9f8b0;
+    background: #314c38;
+    box-shadow: 0 0 22px #9be67d66;
+    animation: winnerGlow .8s infinite alternate;
+}
+
+@keyframes winnerGlow {
+    to { transform: scale(1.04); }
+}
+
+/* SCORES */
+
+.scores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.score-box {
+    text-align: center;
+    padding: 14px 5px;
+    background: #101c2d;
+    border: 1px solid #435c7b;
+    border-radius: 10px;
+}
+
+.score-box small {
+    color: #9bb2d0;
+    font-size: 11px;
+}
+
+.score-box strong {
+    display: block;
+    font-size: 27px;
+    margin-top: 6px;
+}
+
+.moon-score { color: #c4e2ff; }
+.mars-score { color: #ff9778; }
+.draw-score { color: #e4cf9c; }
+
+/* CONTROLS */
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 23px;
+}
+
+button.action {
+    padding: 13px 19px;
+    color: white;
+    font-weight: bold;
+    background: linear-gradient(135deg, #487eaf, #213f65);
+    border: 1px solid #9bcaff;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button.action:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.2);
+}
+
+button.reset {
+    background: linear-gradient(135deg, #994c3a, #542a28);
+    border-color: #f4a18b;
+}
+
+.info {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #91a8c4;
+    line-height: 1.9;
+}
+
+footer {
+    text-align: center;
+    color: #627c9d;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 22px;
+}
+
+@media(max-width:450px) {
+    .game { padding: 15px; }
+    .planet { width: 75px; height: 75px; }
+    .board { gap: 7px; }
+    .cell { border-radius: 9px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<main class="game">
+
+<header>
+    <h1>🌕 MOON vs MARS 🔴</h1>
+    <p>INTERPLANETARY AI TIC-TAC-TOE BATTLE</p>
+</header>
+
+<!-- PLANET PLAYERS -->
+
+<section class="battle">
+
+    <div class="planet-card active" id="moonCard">
+        <div class="planet moon"></div>
+        <h2>MOON</h2>
+        <p>YOU • HUMAN PLAYER</p>
+    </div>
+
+    <div class="planet-card" id="marsCard">
+        <div class="planet mars"></div>
+        <h2>MARS</h2>
+        <p>COMPUTER • AI PLAYER</p>
+    </div>
+
+</section>
+
+<!-- GAME STATUS -->
+
+<div class="status" id="status">
+    🌕 Your turn! Place the Moon on the board.
+</div>
+
+<!-- GAME BOARD -->
+
+<section class="board" id="board">
+
+    <button class="cell" data-index="0" aria-label="Board position 1"></button>
+    <button class="cell" data-index="1" aria-label="Board position 2"></button>
+    <button class="cell" data-index="2" aria-label="Board position 3"></button>
+
+    <button class="cell" data-index="3" aria-label="Board position 4"></button>
+    <button class="cell" data-index="4" aria-label="Board position 5"></button>
+    <button class="cell" data-index="5" aria-label="Board position 6"></button>
+
+    <button class="cell" data-index="6" aria-label="Board position 7"></button>
+    <button class="cell" data-index="7" aria-label="Board position 8"></button>
+    <button class="cell" data-index="8" aria-label="Board position 9"></button>
+
+</section>
+
+<!-- SCOREBOARD -->
+
+<section class="scores">
+
+    <div class="score-box">
+        <small>🌕 MOON WINS</small>
+        <strong class="moon-score" id="moonScore">0</strong>
+    </div>
+
+    <div class="score-box">
+        <small>🌌 DRAWS</small>
+        <strong class="draw-score" id="drawScore">0</strong>
+    </div>
+
+    <div class="score-box">
+        <small>🔴 MARS WINS</small>
+        <strong class="mars-score" id="marsScore">0</strong>
+    </div>
+
+</section>
+
+<!-- GAME BUTTONS -->
+
+<div class="controls">
+    <button class="action" onclick="newGame()">↻ New Battle</button>
+    <button class="action reset" onclick="resetScores()">Reset Scores</button>
+</div>
+
+<div class="info">
+    🌕 Moon = Human Player<br>
+    🔴 Mars = Artificial Intelligence<br>
+    AI ENGINE: MINIMAX ALGORITHM
+</div>
+
+<footer>
+    LUNAR BASE 001 • MARS COLONY 002
+</footer>
+
+</main>
+
+<script>
+
+// ====================================
+// GAME VARIABLES
+// ====================================
+
+let board = Array(9).fill("");
+let gameActive = true;
+let aiThinking = false;
+
+let moonWins = 0;
+let marsWins = 0;
+let draws = 0;
+
+const cells = document.querySelectorAll(".cell");
+
+const status = document.getElementById("status");
+
+const winPatterns = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6]
+];
+
+// ====================================
+// CREATE PLANET HTML
+// ====================================
+
+function createPlanet(player) {
+
+    const planet = document.createElement("div");
+
+    planet.className = player === "X"
+        ? "planet moon"
+        : "planet mars";
+
+    return planet;
+}
+
+// ====================================
+// CHECK WINNER
+// ====================================
+
+function checkWinner(state) {
+
+    for (const pattern of winPatterns) {
+
+        const [a, b, c] = pattern;
+
+        if (
+            state[a] &&
+            state[a] === state[b] &&
+            state[b] === state[c]
+        ) {
+
+            return {
+                winner: state[a],
+                pattern: pattern
+            };
+
+        }
+
+    }
+
+    return null;
+}
+
+// ====================================
+// CHECK DRAW
+// ====================================
+
+function isDraw(state) {
+
+    return state.every(value => value !== "");
+
+}
+
+// ====================================
+// PLAYER MOON MOVE
+// ====================================
+
+function playerMove(index) {
+
+    if (!gameActive || aiThinking) return;
+
+    if (board[index] !== "") return;
+
+    // Human player always controls Moon.
+    board[index] = "X";
+
+    renderBoard();
+
+    const result = checkWinner(board);
+
+    if (result) {
+        finishGame("X", result.pattern);
+        return;
+    }
+
+    if (isDraw(board)) {
+        finishDraw();
+        return;
+    }
+
+    // Activate Mars AI.
+    aiThinking = true;
+
+    status.textContent =
+        "🔴 Mars is analyzing the board...";
+
+    updatePlayerCards();
+
+    renderBoard();
+
+    // AI automatically plays after a short delay.
+    setTimeout(aiMove, 650);
+
+}
+
+// ====================================
+// MINIMAX ALGORITHM
+// ====================================
+
+function minimax(state, depth, maximizing) {
+
+    const result = checkWinner(state);
+
+    // Mars wins.
+    if (result && result.winner === "O") {
+        return 10 - depth;
+    }
+
+    // Moon wins.
+    if (result && result.winner === "X") {
+        return depth - 10;
+    }
+
+    // No winner.
+    if (isDraw(state)) {
+        return 0;
+    }
+
+    if (maximizing) {
+
+        let bestScore = -Infinity;
+
+        for (let i = 0; i < 9; i++) {
+
+            if (state[i] === "") {
+
+                state[i] = "O";
+
+                const score = minimax(
+                    state,
+                    depth + 1,
+                    false
+                );
+
+                state[i] = "";
+
+                bestScore = Math.max(bestScore, score);
+
+            }
+
+        }
+
+        return bestScore;
+
+    } else {
+
+        let bestScore = Infinity;
+
+        for (let i = 0; i < 9; i++) {
+
+            if (state[i] === "") {
+
+                state[i] = "X";
+
+                const score = minimax(
+                    state,
+                    depth + 1,
+                    true
+                );
+
+                state[i] = "";
+
+                bestScore = Math.min(bestScore, score);
+
+            }
+
+        }
+
+        return bestScore;
+
+    }
+
+}
+
+// ====================================
+// FIND BEST MARS MOVE
+// ====================================
+
+function findBestMove() {
+
+    let bestScore = -Infinity;
+    let bestMove = -1;
+
+    for (let i = 0; i < 9; i++) {
+
+        if (board[i] === "") {
+
+            board[i] = "O";
+
+            const score = minimax(
+                board,
+                0,
+                false
+            );
+
+            board[i] = "";
+
+            if (score > bestScore) {
+
+                bestScore = score;
+                bestMove = i;
+
+            }
+
+        }
+
+    }
+
+    return bestMove;
+
+}
+
+// ====================================
+// MARS AI TURN
+// ====================================
+
+function aiMove() {
+
+    if (!gameActive) {
+        aiThinking = false;
+        return;
+    }
+
+    const move = findBestMove();
+
+    if (move !== -1) {
+
+        board[move] = "O";
+
+    }
+
+    aiThinking = false;
+
+    renderBoard();
+
+    const result = checkWinner(board);
+
+    if (result) {
+
+        finishGame("O", result.pattern);
+        return;
+
+    }
+
+    if (isDraw(board)) {
+
+        finishDraw();
+        return;
+
+    }
+
+    status.textContent =
+        "🌕 Your turn! Place another Moon.";
+
+    updatePlayerCards();
+
+    renderBoard();
+
+}
+
+// ====================================
+// DISPLAY BOARD
+// ====================================
+
+function renderBoard() {
+
+    cells.forEach((cell, index) => {
+
+        cell.innerHTML = "";
+
+        cell.classList.remove("winner");
+
+        if (board[index] !== "") {
+
+            const planet = createPlanet(board[index]);
+
+            cell.appendChild(planet);
+
+        }
+
+        // Only the human can click empty squares.
+        cell.disabled =
+            !gameActive ||
+            aiThinking ||
+            board[index] !== "";
+
+    });
+
+}
+
+// ====================================
+// PLAYER CARD HIGHLIGHT
+// ====================================
+
+function updatePlayerCards() {
+
+    document.getElementById("moonCard")
+        .classList.toggle("active", gameActive && !aiThinking);
+
+    document.getElementById("marsCard")
+        .classList.toggle("active", gameActive && aiThinking);
+
+}
+
+// ====================================
+// FINISH GAME
+// ====================================
+
+function finishGame(winner, pattern) {
+
+    gameActive = false;
+    aiThinking = false;
+
+    pattern.forEach(index => {
+
+        cells[index].classList.add("winner");
+
+    });
+
+    if (winner === "X") {
+
+        moonWins++;
+
+        status.textContent =
+            "🌕 MOON VICTORY! You defeated Mars!";
+
+    } else {
+
+        marsWins++;
+
+        status.textContent =
+            "🔴 MARS VICTORY! The AI won the battle!";
+
+    }
+
+    updateScores();
+    updatePlayerCards();
+    renderBoard();
+
+}
+
+// ====================================
+// DRAW
+// ====================================
+
+function finishDraw() {
+
+    gameActive = false;
+    aiThinking = false;
+
+    draws++;
+
+    status.textContent =
+        "🌌 DRAW! The planets are evenly matched.";
+
+    updateScores();
+    updatePlayerCards();
+    renderBoard();
+
+}
+
+// ====================================
+// UPDATE SCOREBOARD
+// ====================================
+
+function updateScores() {
+
+    document.getElementById("moonScore").textContent =
+        moonWins;
+
+    document.getElementById("marsScore").textContent =
+        marsWins;
+
+    document.getElementById("drawScore").textContent =
+        draws;
+
+}
+
+// ====================================
+// NEW GAME
+// ====================================
+
+function newGame() {
+
+    board = Array(9).fill("");
+
+    gameActive = true;
+    aiThinking = false;
+
+    status.textContent =
+        "🌕 New battle! You control the Moon. Make your move.";
+
+    updatePlayerCards();
+    renderBoard();
+
+}
+
+// ====================================
+// RESET SCORES
+// ====================================
+
+function resetScores() {
+
+    moonWins = 0;
+    marsWins = 0;
+    draws = 0;
+
+    updateScores();
+    newGame();
+
+    status.textContent =
+        "🚀 Championship reset! Begin a new battle.";
+
+}
+
+// ====================================
+// CONNECT BOARD TO HUMAN PLAYER
+// ====================================
+
+cells.forEach((cell, index) => {
+
+    cell.addEventListener("click", () => {
+
+        playerMove(index);
+
+    });
+
+});
+
+// ====================================
+// INITIALIZE GAME
+// ====================================
+
+updateScores();
+updatePlayerCards();
+renderBoard();
+
+</script>
+
+</body>
+</html>
