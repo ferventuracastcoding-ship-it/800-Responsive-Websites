@@ -1,0 +1,606 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moon AI Chatbot</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background:
+        radial-gradient(circle at 15% 15%, #243d65, transparent 35%),
+        radial-gradient(circle at 85% 85%, #25435a, transparent 35%),
+        #070c18;
+    color: white;
+}
+
+.chatbot {
+    width: 100%;
+    max-width: 650px;
+    height: 700px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    background: #101b2c;
+    border: 1px solid #587ca5;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 35px #6caaff33, 0 20px 60px #000a;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    background: linear-gradient(135deg, #1d3553, #101c30);
+    border-bottom: 1px solid #466587;
+}
+
+.avatar {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 25%, #fff 0 4%, transparent 5%),
+        radial-gradient(circle at 65% 65%, #718197 0 10%, transparent 11%),
+        radial-gradient(circle at 30% 65%, #7c899b 0 8%, transparent 9%),
+        linear-gradient(135deg, #e5efff, #72849d);
+    box-shadow: inset -9px -8px 15px #24344999,
+                0 0 18px #a4d3ff88;
+    animation: float 4s infinite ease-in-out;
+}
+
+@keyframes float {
+    50% { transform: translateY(-5px); }
+}
+
+.header h1 {
+    font-size: 19px;
+    color: #e4f1ff;
+}
+
+.header p {
+    margin-top: 5px;
+    color: #91b2d6;
+    font-size: 12px;
+}
+
+.online {
+    margin-left: auto;
+    font-size: 11px;
+    color: #83e5ae;
+}
+
+.online::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #5de69a;
+    border-radius: 50%;
+    margin-right: 5px;
+    box-shadow: 0 0 8px #5de69a;
+}
+
+/* CHAT MESSAGES */
+
+.messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    scroll-behavior: smooth;
+}
+
+.message {
+    display: flex;
+    gap: 9px;
+    max-width: 90%;
+    animation: appear .3s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.message.bot {
+    align-self: flex-start;
+}
+
+.message-avatar {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #2b4868;
+    font-size: 16px;
+}
+
+.bubble {
+    padding: 12px 15px;
+    border-radius: 13px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.bot .bubble {
+    background: #203550;
+    border: 1px solid #405d7d;
+    color: #e0ecfa;
+    border-top-left-radius: 3px;
+}
+
+.user .bubble {
+    background: linear-gradient(135deg, #376da4, #28517f);
+    color: white;
+    border-top-right-radius: 3px;
+}
+
+.time {
+    display: block;
+    font-size: 10px;
+    color: #8ea7c2;
+    margin-top: 6px;
+}
+
+/* TYPING ANIMATION */
+
+.typing {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 12px;
+    background: #203550;
+    border-radius: 10px;
+    width: fit-content;
+    margin: 0 20px 12px;
+}
+
+.typing span {
+    width: 7px;
+    height: 7px;
+    background: #b7d9ff;
+    border-radius: 50%;
+    animation: bounce .6s infinite alternate;
+}
+
+.typing span:nth-child(2) {
+    animation-delay: .2s;
+}
+
+.typing span:nth-child(3) {
+    animation-delay: .4s;
+}
+
+@keyframes bounce {
+    to { transform: translateY(-6px); opacity: .4; }
+}
+
+/* SUGGESTIONS */
+
+.suggestions {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 15px;
+    border-top: 1px solid #334d6c;
+}
+
+.suggestions button {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    color: #cce5ff;
+    background: #1d3450;
+    border: 1px solid #496c91;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.suggestions button:hover {
+    background: #315c88;
+}
+
+/* INPUT AREA */
+
+.input-area {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    background: #0b1524;
+    border-top: 1px solid #3a5575;
+}
+
+.input-area input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    background: #192b40;
+    border: 1px solid #527092;
+    border-radius: 10px;
+    outline: none;
+    color: white;
+    font-size: 14px;
+}
+
+.input-area input:focus {
+    border-color: #a6d3ff;
+    box-shadow: 0 0 10px #8bbdff33;
+}
+
+.send {
+    width: 53px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6aa9e6, #315c96);
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.send:hover {
+    filter: brightness(1.2);
+}
+
+.footer {
+    text-align: center;
+    padding: 10px;
+    color: #657f9f;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+@media(max-width:500px) {
+    .chatbot {
+        height: 90vh;
+        border-radius: 13px;
+    }
+
+    .messages {
+        padding: 13px;
+    }
+
+    .message {
+        max-width: 96%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="chatbot">
+
+    <!-- CHAT HEADER -->
+    <header class="header">
+        <div class="avatar"></div>
+
+        <div>
+            <h1>MOON AI ASSISTANT</h1>
+            <p>Lunar Mission Intelligence System</p>
+        </div>
+
+        <div class="online">ONLINE</div>
+    </header>
+
+    <!-- CHAT HISTORY -->
+    <section class="messages" id="messages">
+
+        <div class="message bot">
+            <div class="message-avatar">🌕</div>
+
+            <div class="bubble">
+                Hello, explorer! I'm Moon AI. 🚀
+
+                <br><br>
+
+                I can help you with JavaScript, programming,
+                algorithms, space exploration, and more.
+
+                <span class="time">Moon AI • Just now</span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- TYPING INDICATOR -->
+    <div class="typing" id="typing">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <!-- SUGGESTED QUESTIONS -->
+    <div class="suggestions">
+        <button onclick="suggest('What is JavaScript?')">JavaScript</button>
+        <button onclick="suggest('Explain hash tables')">Hash Tables</button>
+        <button onclick="suggest('Tell me about Mars')">Mars</button>
+        <button onclick="suggest('What is an algorithm?')">Algorithms</button>
+    </div>
+
+    <!-- MESSAGE INPUT -->
+    <form class="input-area" id="chatForm">
+        <input
+            type="text"
+            id="userInput"
+            placeholder="Ask Moon AI anything..."
+            autocomplete="off"
+            required
+        >
+
+        <button class="send" type="submit">➤</button>
+    </form>
+
+    <footer class="footer">
+        MOON BASE 001 • ARTIFICIAL INTELLIGENCE
+    </footer>
+
+</main>
+
+<script>
+
+// =====================================
+// DOM ELEMENTS
+// =====================================
+
+const messages = document.getElementById("messages");
+const input = document.getElementById("userInput");
+const typing = document.getElementById("typing");
+const form = document.getElementById("chatForm");
+
+// =====================================
+// CHATBOT KNOWLEDGE BASE
+// =====================================
+
+const knowledge = [
+
+    {
+        keywords: ["hello", "hi", "hey"],
+        response: "Hello, astronaut! Welcome aboard Moon Base 001. How can I help you today? 🌕"
+    },
+
+    {
+        keywords: ["javascript", "js"],
+        response: "JavaScript is a programming language used to build interactive websites and applications. It supports functions, objects, arrays, asynchronous programming, and much more."
+    },
+
+    {
+        keywords: ["hash table", "hashtable"],
+        response: "A hash table is a data structure that stores key-value pairs. It uses a hash function to calculate an index. Common collision techniques include separate chaining, linear probing, quadratic probing, and double hashing."
+    },
+
+    {
+        keywords: ["algorithm", "algorithms"],
+        response: "An algorithm is a step-by-step procedure for solving a problem. Examples include binary search, merge sort, BFS, DFS, and Dijkstra's shortest path algorithm."
+    },
+
+    {
+        keywords: ["linked list", "linkedlist"],
+        response: "A linked list is a data structure made of nodes. Each node stores data and a reference to another node. Common types are singly linked lists, doubly linked lists, and circular linked lists."
+    },
+
+    {
+        keywords: ["mars"],
+        response: "Mars is the fourth planet from the Sun. It is known as the Red Planet because iron minerals in its soil give it a reddish appearance. 🚀"
+    },
+
+    {
+        keywords: ["moon"],
+        response: "The Moon is Earth's natural satellite. Its surface contains craters, mountains, plains, and ancient geological features. 🌕"
+    },
+
+    {
+        keywords: ["html", "css"],
+        response: "HTML provides the structure of a webpage, CSS controls its appearance, and JavaScript adds interactivity. Together they form the foundation of front-end web development."
+    },
+
+    {
+        keywords: ["python"],
+        response: "Python is a popular programming language used for automation, data science, artificial intelligence, machine learning, and game development."
+    },
+
+    {
+        keywords: ["node", "node.js"],
+        response: "Node.js is a JavaScript runtime built on the V8 engine. It lets developers use JavaScript outside the browser, including servers, APIs, and command-line applications."
+    },
+
+    {
+        keywords: ["ai", "artificial intelligence"],
+        response: "Artificial intelligence is technology designed to perform tasks that normally require human intelligence, such as recognizing patterns, understanding language, and making predictions."
+    },
+
+    {
+        keywords: ["thank"],
+        response: "You're welcome, explorer! Keep learning and exploring. 🚀"
+    },
+
+    {
+        keywords: ["who are you", "your name"],
+        response: "I am Moon AI, your virtual programming and space exploration assistant."
+    },
+
+    {
+        keywords: ["help"],
+        response: "I can answer basic questions about JavaScript, HTML, CSS, Python, data structures, algorithms, AI, the Moon, and Mars. Try asking me about one of those topics!"
+    }
+];
+
+// =====================================
+// GET CHATBOT RESPONSE
+// =====================================
+
+function getResponse(question) {
+
+    const text = question.toLowerCase().trim();
+
+    for (const item of knowledge) {
+
+        for (const keyword of item.keywords) {
+
+            if (text.includes(keyword)) {
+                return item.response;
+            }
+
+        }
+
+    }
+
+    return "Interesting question, astronaut! My current knowledge base does not contain a specific answer. Try asking about JavaScript, algorithms, hash tables, Python, the Moon, or Mars.";
+}
+
+// =====================================
+// GET CURRENT TIME
+// =====================================
+
+function getTime() {
+
+    return new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+}
+
+// =====================================
+// DISPLAY MESSAGE
+// =====================================
+
+function addMessage(text, sender) {
+
+    const message = document.createElement("div");
+
+    message.className = "message " + sender;
+
+    const avatar = document.createElement("div");
+
+    avatar.className = "message-avatar";
+
+    avatar.textContent = sender === "bot" ? "🌕" : "👨‍🚀";
+
+    const bubble = document.createElement("div");
+
+    bubble.className = "bubble";
+
+    // textContent prevents user messages from being interpreted as HTML.
+    bubble.textContent = text;
+
+    const time = document.createElement("span");
+
+    time.className = "time";
+
+    time.textContent = getTime();
+
+    bubble.appendChild(time);
+
+    message.appendChild(avatar);
+    message.appendChild(bubble);
+
+    messages.appendChild(message);
+
+    messages.scrollTop = messages.scrollHeight;
+
+}
+
+// =====================================
+// SEND MESSAGE
+// =====================================
+
+function sendMessage(text) {
+
+    const question = text.trim();
+
+    if (!question) return;
+
+    addMessage(question, "user");
+
+    input.value = "";
+
+    typing.style.display = "flex";
+
+    messages.scrollTop = messages.scrollHeight;
+
+    // Simulated chatbot thinking delay.
+    setTimeout(() => {
+
+        typing.style.display = "none";
+
+        const response = getResponse(question);
+
+        addMessage(response, "bot");
+
+    }, 900);
+
+}
+
+// =====================================
+// FORM SUBMISSION
+// =====================================
+
+form.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    sendMessage(input.value);
+
+});
+
+// =====================================
+// SUGGESTED PROMPTS
+// =====================================
+
+function suggest(question) {
+
+    input.value = question;
+
+    sendMessage(question);
+
+}
+
+// =====================================
+// ENTER KEY SUPPORT
+// =====================================
+
+input.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+
+        event.preventDefault();
+
+        form.requestSubmit();
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
