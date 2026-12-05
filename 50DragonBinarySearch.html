@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pen</title>
+  </head>
+  <body>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>🐉 Dragon Binary Search Tree Visualizer</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #080808;
+    --panel: #111;
+    --panel2: #181818;
+    --text: #f5f5f5;
+    --accent: #ffcc00;
+    --node: #ff3333;
+    --nodeText: #fff;
+    --line: #777;
+    --glow: #ffcc00;
+}
+
+body {
+    margin: 0;
+    background:
+        radial-gradient(circle at center, #222 0%, #080808 65%);
+    color: var(--text);
+    font-family: "Courier New", monospace;
+    min-height: 100vh;
+}
+
+/* ---------------- HEADER ---------------- */
+
+header {
+    text-align: center;
+    padding: 22px 10px 10px;
+}
+
+header h1 {
+    margin: 0;
+    color: var(--accent);
+    text-shadow: 0 0 15px var(--accent);
+    font-size: clamp(22px, 5vw, 40px);
+}
+
+header p {
+    color: #aaa;
+}
+
+/* ---------------- DRAGON FRAME ---------------- */
+
+.dragon-frame {
+    position: relative;
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 38px;
+}
+
+/* Dragon-like silhouette */
+
+.dragon-frame::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 5px solid var(--accent);
+    border-radius:
+        35% 8% 32% 12%
+        / 15% 30% 12% 30%;
+
+    clip-path: polygon(
+        0% 15%,
+        8% 10%,
+        13% 3%,
+        17% 10%,
+        24% 4%,
+        30% 11%,
+        39% 6%,
+        45% 12%,
+        55% 7%,
+        63% 13%,
+        72% 4%,
+        78% 12%,
+        87% 7%,
+        94% 15%,
+        100% 10%,
+        96% 25%,
+        100% 35%,
+        95% 45%,
+        100% 55%,
+        94% 67%,
+        100% 80%,
+        92% 76%,
+        84% 94%,
+        73% 88%,
+        62% 96%,
+        51% 89%,
+        40% 97%,
+        29% 89%,
+        17% 95%,
+        8% 83%,
+        0% 88%,
+        5% 72%,
+        0% 60%,
+        5% 47%,
+        0% 35%,
+        5% 25%
+    );
+
+    pointer-events: none;
+    filter: drop-shadow(0 0 10px var(--accent));
+}
+
+.dragon-frame::after {
+    content: "🐉";
+    position: absolute;
+    right: 5px;
+    top: -10px;
+    font-size: 60px;
+    filter: drop-shadow(0 0 12px var(--accent));
+}
+
+/* ---------------- DASHBOARD ---------------- */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 18px;
+}
+
+.panel {
+    background: rgba(15,15,15,.92);
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 0 20px rgba(0,0,0,.5);
+}
+
+.panel h2 {
+    color: var(--accent);
+    font-size: 17px;
+}
+
+/* ---------------- CONTROLS ---------------- */
+
+button,
+input,
+select {
+    width: 100%;
+    margin: 5px 0;
+    padding: 10px;
+    border-radius: 7px;
+    border: 1px solid #444;
+    background: #090909;
+    color: white;
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+    font-weight: bold;
+    transition: .2s;
+}
+
+button:hover {
+    background: var(--accent);
+    color: #000;
+    transform: translateY(-2px);
+}
+
+input[type="range"] {
+    accent-color: var(--accent);
+}
+
+/* ---------------- COLOR BUTTONS ---------------- */
+
+.color-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.color-btn {
+    font-size: 12px;
+}
+
+.red {
+    border-color: #f33;
+}
+
+.green {
+    border-color: #0f5;
+}
+
+.black {
+    border-color: #aaa;
+}
+
+.yellow {
+    border-color: #fc0;
+}
+
+/* ---------------- STATS ---------------- */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.stat {
+    background: #0a0a0a;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    color: var(--accent);
+    font-size: 20px;
+}
+
+/* ---------------- TREE ---------------- */
+
+.tree-area {
+    min-height: 680px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #333;
+    border-radius: 12px;
+    background:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 30px 30px;
+}
+
+svg {
+    width: 100%;
+    height: 680px;
+}
+
+/* ---------------- TREE NODES ---------------- */
+
+.node {
+    fill: var(--node);
+    stroke: var(--accent);
+    stroke-width: 3;
+    cursor: pointer;
+    filter: drop-shadow(0 0 7px var(--node));
+    transition: .3s;
+}
+
+.node:hover {
+    stroke-width: 6;
+    filter: drop-shadow(0 0 18px var(--accent));
+}
+
+.node-text {
+    fill: var(--nodeText);
+    font-size: 13px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+    font-weight: bold;
+}
+
+.edge {
+    stroke: var(--line);
+    stroke-width: 3;
+    fill: none;
+}
+
+.edge.active {
+    stroke: var(--accent);
+    stroke-width: 6;
+    filter: drop-shadow(0 0 8px var(--accent));
+}
+
+/* ---------------- ANIMATION ---------------- */
+
+.node.pulse {
+    animation: pulse .8s infinite alternate;
+}
+
+@keyframes pulse {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.25);
+    }
+}
+
+.edge-flow {
+    stroke-dasharray: 10 8;
+    animation: flow .5s linear infinite;
+}
+
+@keyframes flow {
+    to {
+        stroke-dashoffset: -18;
+    }
+}
+
+/* ---------------- LOG ---------------- */
+
+.log {
+    height: 160px;
+    overflow-y: auto;
+    background: #050505;
+    border: 1px solid #333;
+    padding: 10px;
+    font-size: 12px;
+}
+
+.log div {
+    margin-bottom: 5px;
+}
+
+/* ---------------- EXPLANATION ---------------- */
+
+.lesson {
+    margin-top: 15px;
+    background: #0b0b0b;
+    border-left: 4px solid var(--accent);
+    padding: 15px;
+    line-height: 1.6;
+}
+
+/* ---------------- RESPONSIVE ---------------- */
+
+@media(max-width: 850px) {
+
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .dragon-frame {
+        padding: 15px;
+    }
+
+    .tree-area,
+    svg {
+        height: 560px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🐉 DRAGON BINARY SEARCH TREE</h1>
+    <p>10 branches LEFT • 2 branches RIGHT • Interactive Algorithm Lab</p>
+</header>
+
+<div class="dragon-frame">
+
+<div class="dashboard">
+
+<!-- ================= CONTROLS ================= -->
+
+<section class="panel">
+
+<h2>⚙ TREE CONTROLS</h2>
+
+<input
+    id="valueInput"
+    type="number"
+    placeholder="Enter node value"
+>
+
+<button onclick="insertValue()">➕ INSERT</button>
+
+<button onclick="searchValue()">🔎 SEARCH</button>
+
+<button onclick="deleteValue()">❌ DELETE</button>
+
+<button onclick="randomizeTree()">🎲 RANDOMIZE</button>
+
+<button onclick="resetTree()">♻ RESET</button>
+
+<h2>🎨 COLOR</h2>
+
+<div class="color-grid">
+
+<button class="color-btn red"
+onclick="setColor('#ff3333','#ff3333')">
+RED
+</button>
+
+<button class="color-btn green"
+onclick="setColor('#00ff66','#00ff66')">
+GREEN
+</button>
+
+<button class="color-btn black"
+onclick="setColor('#222','#ffffff')">
+BLACK
+</button>
+
+<button class="color-btn yellow"
+onclick="setColor('#ffcc00','#ffcc00')">
+YELLOW
+</button>
+
+</div>
+
+<h2>📚 STACK SIZE</h2>
+
+<input
+    id="stackSlider"
+    type="range"
+    min="1"
+    max="20"
+    value="10"
+    oninput="updateStackSize()"
+>
+
+<div>
+Stack Size:
+<strong id="stackValue">10</strong>
+</div>
+
+<h2>🎬 ANIMATION</h2>
+
+<button onclick="animateTraversal('inorder')">
+INORDER
+</button>
+
+<button onclick="animateTraversal('preorder')">
+PREORDER
+</button>
+
+<button onclick="animateTraversal('postorder')">
+POSTORDER
+</button>
+
+<button onclick="animateSearchPath()">
+PATH ANIMATION
+</button>
+
+</section>
+
+
+<!-- ================= MAIN VISUALIZER ================= -->
+
+<section class="panel">
+
+<div class="stats">
+
+<div class="stat">
+<strong id="nodeCount">12</strong>
+Nodes
+</div>
+
+<div class="stat">
+<strong id="leftCount">10</strong>
+Left
+</div>
+
+<div class="stat">
+<strong id="rightCount">2</strong>
+Right
+</div>
+
+<div class="stat">
+<strong id="heightCount">0</strong>
+Height
+</div>
+
+</div>
+
+<div class="tree-area">
+
+<svg id="treeSVG"
+viewBox="0 0 1000 680"
+preserveAspectRatio="xMidYMid meet">
+
+<g id="edges"></g>
+<g id="nodes"></g>
+
+</svg>
+
+</div>
+
+<div class="lesson">
+
+<strong>🧠 HOW A BINARY SEARCH TREE WORKS</strong>
+
+<br><br>
+
+For every node:
+
+<br>
+
+<strong>LEFT → smaller values</strong>
+
+<br>
+
+<strong>RIGHT → larger values</strong>
+
+<br><br>
+
+Example:
+
+<pre>
+             50
+           /    \
+         30      70
+        /  \    /  \
+      20   40  60   80
+</pre>
+
+The search algorithm compares the target
+with the current node.
+
+<br><br>
+
+If target &lt; node → move LEFT.
+
+<br>
+
+If target &gt; node → move RIGHT.
+
+<br>
+
+If target === node → FOUND!
+
+</div>
+
+<h2>📜 Algorithm Log</h2>
+
+<div class="log" id="log"></div>
+
+</section>
+
+</div>
+</div>
+
+
+<script>
+
+/* =====================================================
+   BINARY SEARCH TREE
+===================================================== */
+
+class TreeNode {
+
+    constructor(value) {
+
+        this.value = value;
+
+        this.left = null;
+
+        this.right = null;
+
+        this.id = "node-" + value + "-" +
+            Math.random().toString(16).slice(2);
+
+    }
+}
+
+
+class BinarySearchTree {
+
+    constructor() {
+
+        this.root = null;
+
+    }
+
+    insert(value) {
+
+        const newNode = new TreeNode(value);
+
+        if (!this.root) {
+
+            this.root = newNode;
+
+            return newNode;
+        }
+
+        let current = this.root;
+
+        while (true) {
+
+            if (value < current.value) {
+
+                if (!current.left) {
+
+                    current.left = newNode;
+
+                    return newNode;
+                }
+
+                current = current.left;
+
+            } else if (value > current.value) {
+
+                if (!current.right) {
+
+                    current.right = newNode;
+
+                    return newNode;
+                }
+
+                current = current.right;
+
+            } else {
+
+                return null;
+            }
+        }
+    }
+
+    search(value) {
+
+        let current = this.root;
+
+        const path = [];
+
+        while (current) {
+
+            path.push(current);
+
+            if (value === current.value) {
+
+                return {
+                    node: current,
+                    path
+                };
+            }
+
+            current =
+                value < current.value
+                    ? current.left
+                    : current.right;
+        }
+
+        return {
+            node: null,
+            path
+        };
+    }
+
+    inorder(node = this.root, result = []) {
+
+        if (!node) return result;
+
+        this.inorder(node.left, result);
+
+        result.push(node);
+
+        this.inorder(node.right, result);
+
+        return result;
+    }
+
+    preorder(node = this.root, result = []) {
+
+        if (!node) return result;
+
+        result.push(node);
+
+        this.preorder(node.left, result);
+
+        this.preorder(node.right, result);
+
+        return result;
+    }
+
+    postorder(node = this.root, result = []) {
+
+        if (!node) return result;
+
+        this.postorder(node.left, result);
+
+        this.postorder(node.right, result);
+
+        result.push(node);
+
+        return result;
+    }
+
+    height(node = this.root) {
+
+        if (!node) return 0;
+
+        return 1 +
+            Math.max(
+                this.height(node.left),
+                this.height(node.right)
+            );
+    }
+
+    delete(value) {
+
+        this.root = this.deleteNode(
+            this.root,
+            value
+        );
+    }
+
+    deleteNode(node, value) {
+
+        if (!node) return null;
+
+        if (value < node.value) {
+
+            node.left =
+                this.deleteNode(
+                    node.left,
+                    value
+                );
+
+        } else if (value > node.value) {
+
+            node.right =
+                this.deleteNode(
+                    node.right,
+                    value
+                );
+
+        } else {
+
+            if (!node.left)
+                return node.right;
+
+            if (!node.right)
+                return node.left;
+
+            let successor = node.right;
+
+            while (successor.left)
+                successor = successor.left;
+
+            node.value = successor.value;
+
+            node.right =
+                this.deleteNode(
+                    node.right,
+                    successor.value
+                );
+        }
+
+        return node;
+    }
+}
+
+
+/* =====================================================
+   INITIAL TREE
+   10 LEFT
+   2 RIGHT
+===================================================== */
+
+const bst = new BinarySearchTree();
+
+const initialValues = [
+
+    /* LEFT SIDE */
+    40,
+    30,
+    20,
+    10,
+    5,
+    15,
+    25,
+    35,
+    32,
+    37,
+
+    /* ROOT */
+    50,
+
+    /* RIGHT SIDE */
+    60,
+    70
+];
+
+initialValues.forEach(
+    value => bst.insert(value)
+);
+
+
+/* =====================================================
+   VISUALIZER
+===================================================== */
+
+const svg = document.getElementById("treeSVG");
+
+const edgesGroup =
+    document.getElementById("edges");
+
+const nodesGroup =
+    document.getElementById("nodes");
+
+let positions = new Map();
+
+
+function renderTree() {
+
+    edgesGroup.innerHTML = "";
+
+    nodesGroup.innerHTML = "";
+
+    positions.clear();
+
+    if (!bst.root) return;
+
+    const nodes = [];
+
+    collectNodes(
+        bst.root,
+        0,
+        0,
+        nodes
+    );
+
+    const maxDepth =
+        Math.max(...nodes.map(n => n.depth));
+
+    nodes.forEach(n => {
+
+        const spacing =
+            900 /
+            Math.pow(2, n.depth + 1);
+
+        const x =
+            500 +
+            (n.side *
+            spacing *
+            (maxDepth + 1));
+
+        const y =
+            70 + n.depth * 90;
+
+        positions.set(
+            n.node.id,
+            { x, y }
+        );
+    });
+
+    /* Better horizontal layout */
+    assignCoordinates(
+        bst.root,
+        500,
+        70,
+        430
+    );
+
+    drawEdges(bst.root);
+
+    drawNodes(bst.root);
+
+    updateStats();
+}
+
+
+function collectNodes(
+    node,
+    depth,
+    side,
+    result
+) {
+
+    if (!node) return;
+
+    result.push({
+        node,
+        depth,
+        side
+    });
+
+    collectNodes(
+        node.left,
+        depth + 1,
+        -1,
+        result
+    );
+
+    collectNodes(
+        node.right,
+        depth + 1,
+        1,
+        result
+    );
+}
+
+
+/*
+   Recursive coordinate assignment.
+*/
+
+function assignCoordinates(
+    node,
+    x,
+    y,
+    offset
+) {
+
+    if (!node) return;
+
+    positions.set(
+        node.id,
+        { x, y }
+    );
+
+    assignCoordinates(
+        node.left,
+        x - offset,
+        y + 90,
+        offset * .52
+    );
+
+    assignCoordinates(
+        node.right,
+        x + offset,
+        y + 90,
+        offset * .52
+    );
+}
+
+
+function drawEdges(node) {
+
+    if (!node) return;
+
+    const parent =
+        positions.get(node.id);
+
+    if (node.left) {
+
+        const child =
+            positions.get(node.left.id);
+
+        createEdge(
+            parent,
+            child
+        );
+
+        drawEdges(node.left);
+    }
+
+    if (node.right) {
+
+        const child =
+            positions.get(node.right.id);
+
+        createEdge(
+            parent,
+            child
+        );
+
+        drawEdges(node.right);
+    }
+}
+
+
+function createEdge(a, b) {
+
+    const line =
+        document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "line"
+        );
+
+    line.setAttribute(
+        "x1",
+        a.x
+    );
+
+    line.setAttribute(
+        "y1",
+        a.y
+    );
+
+    line.setAttribute(
+        "x2",
+        b.x
+    );
+
+    line.setAttribute(
+        "y2",
+        b.y
+    );
+
+    line.classList.add("edge");
+
+    edgesGroup.appendChild(line);
+}
+
+
+function drawNodes(node) {
+
+    if (!node) return;
+
+    const p =
+        positions.get(node.id);
+
+    const circle =
+        document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "circle"
+        );
+
+    circle.setAttribute(
+        "cx",
+        p.x
+    );
+
+    circle.setAttribute(
+        "cy",
+        p.y
+    );
+
+    circle.setAttribute(
+        "r",
+        27
+    );
+
+    circle.classList.add("node");
+
+    circle.dataset.id =
+        node.id;
+
+    circle.addEventListener(
+        "click",
+        () => {
+
+            log(
+                `Clicked node ${node.value}`
+            );
+
+            pulseNode(node);
+        }
+    );
+
+    nodesGroup.appendChild(circle);
+
+
+    const text =
+        document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "text"
+        );
+
+    text.setAttribute(
+        "x",
+        p.x
+    );
+
+    text.setAttribute(
+        "y",
+        p.y
+    );
+
+    text.classList.add(
+        "node-text"
+    );
+
+    text.textContent =
+        node.value;
+
+    nodesGroup.appendChild(text);
+
+
+    drawNodes(node.left);
+
+    drawNodes(node.right);
+}
+
+
+/* =====================================================
+   NODE ANIMATION
+===================================================== */
+
+function pulseNode(node) {
+
+    const element =
+        document.querySelector(
+            `[data-id="${node.id}"]`
+        );
+
+    if (!element) return;
+
+    element.classList.add(
+        "pulse"
+    );
+
+    setTimeout(() => {
+
+        element.classList.remove(
+            "pulse"
+        );
+
+    }, 1000);
+}
+
+
+async function animateNodes(nodes) {
+
+    for (const node of nodes) {
+
+        pulseNode(node);
+
+        log(
+            `Visiting node: ${node.value}`
+        );
+
+        await sleep(650);
+    }
+}
+
+
+function animateTraversal(type) {
+
+    let nodes;
+
+    if (type === "inorder")
+        nodes = bst.inorder();
+
+    if (type === "preorder")
+        nodes = bst.preorder();
+
+    if (type === "postorder")
+        nodes = bst.postorder();
+
+    log(
+        `${type.toUpperCase()} traversal started`
+    );
+
+    animateNodes(nodes);
+}
+
+
+function animateSearchPath() {
+
+    const input =
+        document.getElementById(
+            "valueInput"
+        );
+
+    const value =
+        Number(input.value);
+
+    if (!value) return;
+
+    const result =
+        bst.search(value);
+
+    animateNodes(
+        result.path
+    );
+}
+
+
+/* =====================================================
+   CONTROLS
+===================================================== */
+
+function insertValue() {
+
+    const input =
+        document.getElementById(
+            "valueInput"
+        );
+
+    const value =
+        Number(input.value);
+
+    if (!Number.isFinite(value)) {
+
+        log("Enter a valid number.");
+
+        return;
+    }
+
+    const result =
+        bst.insert(value);
+
+    if (!result) {
+
+        log(
+            `${value} already exists.`
+        );
+
+        return;
+    }
+
+    log(
+        `Inserted ${value}`
+    );
+
+    renderTree();
+
+    pulseNode(result);
+}
+
+
+function searchValue() {
+
+    const value =
+        Number(
+            document.getElementById(
+                "valueInput"
+            ).value
+        );
+
+    const result =
+        bst.search(value);
+
+    if (result.node) {
+
+        log(
+            `FOUND ${value} after ${result.path.length} comparisons.`
+        );
+
+        animateNodes(
+            result.path
+        );
+
+    } else {
+
+        log(
+            `${value} was NOT found.`
+        );
+
+        animateNodes(
+            result.path
+        );
+    }
+}
+
+
+function deleteValue() {
+
+    const value =
+        Number(
+            document.getElementById(
+                "valueInput"
+            ).value
+        );
+
+    const result =
+        bst.search(value);
+
+    if (!result.node) {
+
+        log(
+            `Cannot delete ${value}: not found.`
+        );
+
+        return;
+    }
+
+    bst.delete(value);
+
+    log(
+        `Deleted ${value}`
+    );
+
+    renderTree();
+}
+
+
+function resetTree() {
+
+    bst.root = null;
+
+    initialValues.forEach(
+        value => bst.insert(value)
+    );
+
+    log(
+        "Tree reset to 10-left / 2-right configuration."
+    );
+
+    renderTree();
+}
+
+
+function randomizeTree() {
+
+    bst.root = null;
+
+    const values =
+        [];
+
+    while (values.length < 13) {
+
+        const value =
+            Math.floor(
+                Math.random() * 90
+            ) + 5;
+
+        if (!values.includes(value))
+            values.push(value);
+    }
+
+    values.forEach(
+        value => bst.insert(value)
+    );
+
+    log(
+        "Generated randomized BST."
+    );
+
+    renderTree();
+}
+
+
+/* =====================================================
+   COLOR VISUALIZER
+===================================================== */
+
+function setColor(
+    nodeColor,
+    glowColor
+) {
+
+    document.documentElement.style
+        .setProperty(
+            "--node",
+            nodeColor
+        );
+
+    document.documentElement.style
+        .setProperty(
+            "--glow",
+            glowColor
+        );
+
+    document.documentElement.style
+        .setProperty(
+            "--accent",
+            glowColor
+        );
+
+    log(
+        `Color theme changed.`
+    );
+}
+
+
+/* =====================================================
+   STACK SIZE
+===================================================== */
+function updateStackSize() {
+    const value =
+        document.getElementById(
+            "stackSlider"
+        ).value;
+
+    document.getElementById(
+        "stackValue"
+    ).textContent =
+        value;
+
+    log(
+        `Stack animation size: ${value}`
+    );
+}
+/* =====================================================
+   STATISTICS
+===================================================== */
+function updateStats() {
+    const all =
+        bst.inorder();
+    const root =
+        bst.root;
+    let left = 0;
+    let right = 0;
+    if (root) {
+        left =
+            countNodes(root.left);
+        right =
+            countNodes(root.right);
+    }
+
+    document.getElementById(
+        "nodeCount"
+    ).textContent =
+        all.length;
+
+    document.getElementById(
+        "leftCount"
+    ).textContent =
+        left;
+
+    document.getElementById(
+        "rightCount"
+    ).textContent =
+        right;
+
+    document.getElementById(
+        "heightCount"
+    ).textContent =
+        bst.height();
+}
+function countNodes(node) {
+    if (!node) return 0;
+    return 1 +
+        countNodes(node.left) +
+        countNodes(node.right);
+}
+/* =====================================================
+   LOGGING
+===================================================== */
+function log(message) {
+
+    const container =
+        document.getElementById(
+            "log"
+        );
+
+    const line =
+        document.createElement(
+            "div"
+        );
+
+    line.textContent =
+        "▸ " + message;
+
+    container.prepend(line);
+}
+function sleep(ms) {
+
+    return new Promise(
+        resolve =>
+            setTimeout(resolve, ms)
+    );
+}
+/* =====================================================
+   START
+===================================================== */
+renderTree();
+log(
+    "Dragon BST initialized."
+);
+log(
+    "10 nodes are positioned in the left subtree."
+);
+log(
+    "2 nodes are positioned in the right subtree."
+);
+</script>
+
+</body>
+</html>
