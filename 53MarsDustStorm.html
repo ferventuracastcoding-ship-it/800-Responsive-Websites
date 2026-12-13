@@ -1,0 +1,1204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mars Dust Storm Visualizer</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #17191d;
+    font-family: Consolas, monospace;
+    color: #eee;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+/* =========================
+   MAIN VISUALIZER
+========================= */
+
+.scene {
+    position: relative;
+    height: 100vh;
+    min-height: 600px;
+    overflow: hidden;
+    background:
+        linear-gradient(
+            180deg,
+            #252b31 0%,
+            #5b3731 25%,
+            #a94e30 53%,
+            #c66b3c 75%,
+            #743a28 100%
+        );
+    isolation: isolate;
+}
+
+/* ATMOSPHERIC GLOW */
+
+.sun-glow {
+    position: absolute;
+    width: 550px;
+    height: 300px;
+    left: 10%;
+    top: 15%;
+    background: radial-gradient(
+        ellipse,
+        rgba(255,151,73,.5),
+        rgba(204,78,36,.15) 45%,
+        transparent 75%
+    );
+    filter: blur(35px);
+}
+
+/* DISTANT HORIZON */
+
+.horizon {
+    position: absolute;
+    bottom: 33%;
+    width: 100%;
+    height: 230px;
+    background: #603a30;
+    clip-path: polygon(
+        0 80%, 10% 55%, 22% 72%,
+        35% 35%, 48% 69%, 60% 38%,
+        73% 68%, 85% 42%, 100% 73%,
+        100% 100%, 0 100%
+    );
+}
+
+.horizon.second {
+    bottom: 35%;
+    background: #8d4c37;
+    opacity: .7;
+    transform: scaleX(1.3);
+}
+
+/* =========================
+   MASSIVE DUST CLOUDS
+========================= */
+
+.storm-clouds {
+    position: absolute;
+    inset: 10% -20%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.storm-cloud {
+    position: absolute;
+    width: 650px;
+    height: 190px;
+    border-radius: 50%;
+    background:
+        radial-gradient(
+            ellipse,
+            rgba(222,117,62,.75),
+            rgba(148,67,43,.65) 40%,
+            rgba(72,45,39,.4) 70%,
+            transparent 80%
+        );
+    filter: blur(25px);
+    animation: cloudTravel 13s linear infinite;
+}
+
+.storm-cloud::before,
+.storm-cloud::after {
+    content: "";
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+    filter: blur(12px);
+}
+
+.storm-cloud::before {
+    width: 350px;
+    height: 210px;
+    left: 90px;
+    top: -90px;
+}
+
+.storm-cloud::after {
+    width: 390px;
+    height: 230px;
+    right: 50px;
+    top: -100px;
+}
+
+.storm-cloud.c1 {
+    top: 15%;
+    left: -50%;
+}
+
+.storm-cloud.c2 {
+    top: 40%;
+    left: 20%;
+    animation-duration: 17s;
+    animation-delay: -5s;
+}
+
+.storm-cloud.c3 {
+    top: 5%;
+    left: 70%;
+    animation-duration: 21s;
+    animation-delay: -9s;
+}
+
+.storm-cloud.c4 {
+    top: 55%;
+    left: 65%;
+    animation-duration: 15s;
+    animation-delay: -3s;
+}
+
+@keyframes cloudTravel {
+    from {
+        transform: translateX(-10%) scale(1);
+    }
+    to {
+        transform: translateX(35%) scale(1.3);
+    }
+}
+
+/* =========================
+   DUST PARTICLES
+========================= */
+
+.particle-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.dust-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: #ffc08b;
+    box-shadow: 0 0 7px #ff9856;
+    animation: flyDust var(--duration) linear infinite;
+    animation-delay: var(--delay);
+    opacity: var(--opacity);
+}
+
+@keyframes flyDust {
+    0% {
+        transform: translate3d(-15vw, 0, 0) scale(.4);
+    }
+    50% {
+        transform: translate3d(45vw, var(--drift), 0) scale(1);
+    }
+    100% {
+        transform: translate3d(120vw, 0, 0) scale(.5);
+    }
+}
+
+/* =========================
+   MARTIAN GROUND
+========================= */
+
+.ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 37%;
+    z-index: 5;
+    background:
+        radial-gradient(
+            ellipse at 20% 15%,
+            #d37b4b,
+            transparent 40%
+        ),
+        radial-gradient(
+            ellipse at 80% 10%,
+            #a85432,
+            transparent 45%
+        ),
+        linear-gradient(
+            180deg,
+            #a45434,
+            #773a27 65%,
+            #49271f
+        );
+    clip-path: polygon(
+        0 13%, 12% 4%, 26% 15%,
+        40% 8%, 56% 17%, 71% 7%,
+        85% 13%, 100% 4%,
+        100% 100%, 0 100%
+    );
+}
+
+/* MOVING SURFACE TEXTURE */
+
+.surface {
+    position: absolute;
+    z-index: 6;
+    bottom: 0;
+    height: 34%;
+    width: 200%;
+    background: repeating-linear-gradient(
+        175deg,
+        transparent 0px,
+        transparent 23px,
+        rgba(54,25,18,.3) 24px,
+        rgba(224,130,76,.2) 28px,
+        transparent 35px
+    );
+    animation: groundMove 8s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes groundMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+/* ROCKS */
+
+.rock {
+    position: absolute;
+    bottom: 5%;
+    z-index: 7;
+    background: linear-gradient(135deg,#a65e3d,#46261d);
+    border-radius: 45% 50% 15% 20%;
+    box-shadow: inset -12px -10px 15px #321c18;
+}
+
+.rock.r1 {
+    width: 120px;
+    height: 55px;
+    left: 8%;
+}
+
+.rock.r2 {
+    width: 80px;
+    height: 40px;
+    left: 32%;
+    bottom: 12%;
+}
+
+.rock.r3 {
+    width: 145px;
+    height: 60px;
+    right: 5%;
+    bottom: 7%;
+}
+
+/* =========================
+   ROVER
+========================= */
+
+.rover {
+    position: absolute;
+    bottom: 23%;
+    left: 27%;
+    width: 150px;
+    height: 125px;
+    z-index: 10;
+    animation: roverBounce 2s ease-in-out infinite alternate;
+}
+
+@keyframes roverBounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-2px); }
+}
+
+/* ROVER BODY */
+
+.rover-body {
+    position: absolute;
+    bottom: 34px;
+    left: 25px;
+    width: 105px;
+    height: 42px;
+    background: linear-gradient(
+        180deg,
+        #d6b77b,
+        #8d7550,
+        #3e3930
+    );
+    border: 3px solid #3c3830;
+    border-radius: 7px;
+    box-shadow: inset 0 5px 8px #f0d49a;
+}
+
+.rover-top {
+    position: absolute;
+    bottom: 76px;
+    left: 62px;
+    width: 32px;
+    height: 20px;
+    background: #d3c09a;
+    border: 2px solid #403b32;
+}
+
+.rover-camera {
+    position: absolute;
+    bottom: 95px;
+    left: 72px;
+    width: 13px;
+    height: 30px;
+    background: #55534d;
+}
+
+.rover-camera::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: -4px;
+    width: 20px;
+    height: 12px;
+    background: #252c2c;
+    border: 2px solid #c4b38b;
+    border-radius: 4px;
+}
+
+/* SOLAR PANELS */
+
+.solar-panel {
+    position: absolute;
+    bottom: 50px;
+    left: -7px;
+    width: 35px;
+    height: 25px;
+    background: repeating-linear-gradient(
+        90deg,
+        #192c46 0px,
+        #192c46 5px,
+        #64809b 6px,
+        #192c46 8px
+    );
+    border: 2px solid #c0ad7d;
+    transform: skewY(-10deg);
+}
+
+/* ROVER WHEELS */
+
+.wheel {
+    position: absolute;
+    bottom: 9px;
+    width: 28px;
+    height: 28px;
+    background: radial-gradient(circle,#888 15%,#242424 20%,#101010 65%);
+    border: 4px solid #292929;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #777;
+    animation: wheelRotate 2s linear infinite;
+}
+
+.wheel.w1 { left: 25px; }
+.wheel.w2 { left: 70px; }
+.wheel.w3 { left: 115px; }
+
+@keyframes wheelRotate {
+    to { transform: rotate(360deg); }
+}
+
+/* =========================
+   MINI HELICOPTER
+========================= */
+
+.helicopter {
+    position: absolute;
+    bottom: 26%;
+    left: 60%;
+    width: 90px;
+    height: 100px;
+    z-index: 11;
+    animation: helicopterShake 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes helicopterShake {
+    from { transform: translateY(0) rotate(-1deg); }
+    to { transform: translateY(-3px) rotate(1deg); }
+}
+
+/* HELICOPTER BODY */
+
+.heli-body {
+    position: absolute;
+    top: 39px;
+    left: 25px;
+    width: 40px;
+    height: 22px;
+    border-radius: 50% 50% 45% 45%;
+    background: linear-gradient(90deg,#ded1ad,#80765e,#d6c5a0);
+    border: 2px solid #39382e;
+}
+
+.heli-head {
+    position: absolute;
+    top: 37px;
+    left: 38px;
+    width: 14px;
+    height: 15px;
+    border-radius: 50%;
+    background: #5a5140;
+}
+
+.heli-tail {
+    position: absolute;
+    top: 45px;
+    left: 61px;
+    width: 26px;
+    height: 5px;
+    background: #aaa087;
+    transform: rotate(-8deg);
+}
+
+.tail-rotor {
+    position: absolute;
+    top: 34px;
+    left: 85px;
+    width: 3px;
+    height: 25px;
+    background: #262626;
+    animation: tailSpin .15s linear infinite;
+}
+
+@keyframes tailSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* LANDING SKIDS */
+
+.skid {
+    position: absolute;
+    top: 64px;
+    left: 27px;
+    width: 38px;
+    height: 14px;
+    border-bottom: 3px solid #292929;
+    border-left: 2px solid #292929;
+    border-right: 2px solid #292929;
+    border-radius: 0 0 8px 8px;
+}
+
+/* MAIN ROTORS */
+
+.rotor-pole {
+    position: absolute;
+    top: 20px;
+    left: 44px;
+    height: 19px;
+    width: 3px;
+    background: #272727;
+}
+
+.rotor {
+    position: absolute;
+    top: 17px;
+    left: -3px;
+    width: 94px;
+    height: 4px;
+    background: rgba(30,30,30,.8);
+    transform-origin: center;
+    animation: rotorSpin .045s linear infinite;
+}
+
+@keyframes rotorSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* =========================
+   STORM EFFECT
+========================= */
+
+.storm-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+    background: rgba(190,82,37,.0);
+    transition: background 1s;
+}
+
+.scene.intense .storm-overlay {
+    background: rgba(185,76,38,.22);
+}
+
+.scene.blinding .storm-overlay {
+    background: rgba(209,114,67,.5);
+}
+
+/* =========================
+   HUD
+========================= */
+
+.hud {
+    position: absolute;
+    z-index: 20;
+    top: 18px;
+    left: 20px;
+    color: white;
+    line-height: 1.8;
+    text-shadow: 0 2px 5px #222;
+}
+
+.hud h1 {
+    color: #ffbc83;
+    font-size: 21px;
+    letter-spacing: 2px;
+}
+
+.hud p {
+    font-size: 11px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    background: #9b3e29;
+    border: 1px solid #e89b67;
+    color: white;
+}
+
+/* =========================
+   CONTROL PANEL
+========================= */
+
+.control-panel {
+    position: absolute;
+    z-index: 25;
+    right: 15px;
+    top: 15px;
+    width: 240px;
+    background: rgba(30,28,27,.9);
+    border: 1px solid #b76a45;
+    padding: 13px;
+    box-shadow: 0 5px 20px #211714;
+}
+
+.control-panel h3 {
+    font-size: 13px;
+    color: #ffbc83;
+    border-bottom: 1px solid #86523b;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+.control-panel label {
+    display: block;
+    font-size: 11px;
+    margin: 12px 0 5px;
+    color: #e8c5ac;
+}
+
+.control-panel input[type=range] {
+    width: 100%;
+    accent-color: #db7948;
+}
+
+.control-panel button {
+    width: 100%;
+    padding: 9px;
+    margin: 4px 0;
+    background: linear-gradient(#d68a5b,#753a27);
+    color: white;
+    border: 1px solid #e4a071;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.control-panel button:hover {
+    background: #e18d5c;
+}
+
+.value {
+    color: #ffc17d;
+    float: right;
+}
+
+/* =========================
+   BOTTOM STATUS BAR
+========================= */
+
+.status-bar {
+    position: absolute;
+    bottom: 0;
+    z-index: 30;
+    width: 100%;
+    background: rgba(25,20,18,.92);
+    padding: 9px 15px;
+    color: #e7ae83;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:700px) {
+    .control-panel {
+        top: auto;
+        bottom: 45px;
+        right: 8px;
+        width: 190px;
+    }
+
+    .hud h1 {
+        font-size: 15px;
+    }
+
+    .rover {
+        left: 8%;
+        transform: scale(.8);
+        transform-origin: bottom left;
+    }
+
+    .helicopter {
+        left: 48%;
+    }
+
+    .status-bar {
+        font-size: 9px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene" id="scene">
+
+    <!-- SUNLIGHT -->
+
+    <div class="sun-glow"></div>
+
+    <!-- DISTANT TERRAIN -->
+
+    <div class="horizon second"></div>
+    <div class="horizon"></div>
+
+    <!-- CLOUD LAYERS -->
+
+    <div class="storm-clouds">
+        <div class="storm-cloud c1"></div>
+        <div class="storm-cloud c2"></div>
+        <div class="storm-cloud c3"></div>
+        <div class="storm-cloud c4"></div>
+    </div>
+
+    <!-- GROUND -->
+
+    <div class="ground"></div>
+    <div class="surface"></div>
+
+    <div class="rock r1"></div>
+    <div class="rock r2"></div>
+    <div class="rock r3"></div>
+
+    <!-- DYNAMIC DUST -->
+
+    <div class="particle-layer" id="particleLayer"></div>
+
+    <!-- ROVER -->
+
+    <div class="rover">
+
+        <div class="rover-camera"></div>
+        <div class="rover-top"></div>
+        <div class="rover-body"></div>
+        <div class="solar-panel"></div>
+
+        <div class="wheel w1"></div>
+        <div class="wheel w2"></div>
+        <div class="wheel w3"></div>
+
+    </div>
+
+    <!-- HELICOPTER -->
+
+    <div class="helicopter">
+
+        <div class="rotor-pole"></div>
+        <div class="rotor"></div>
+
+        <div class="heli-head"></div>
+        <div class="heli-body"></div>
+        <div class="heli-tail"></div>
+        <div class="tail-rotor"></div>
+        <div class="skid"></div>
+
+    </div>
+
+    <!-- ATMOSPHERIC FILTER -->
+
+    <div class="storm-overlay" id="stormOverlay"></div>
+
+    <!-- HUD -->
+
+    <div class="hud">
+
+        <h1>MARS DUST STORM LAB</h1>
+
+        <p>MISSION: ATMOSPHERIC RESEARCH</p>
+        <p>LOCATION: MARS SURFACE</p>
+        <p>ROVER: EXPLORATION UNIT 01</p>
+        <p>HELICOPTER: FLIGHT UNIT 01</p>
+
+        <p>
+            STORM:
+            <span class="badge" id="stormStatus">MODERATE</span>
+        </p>
+
+        <p id="windStatus">WIND: 45 KM/H</p>
+        <p id="visibilityStatus">VISIBILITY: 8 KM</p>
+
+    </div>
+
+    <!-- CONTROLS -->
+
+    <div class="control-panel">
+
+        <h3>⚙ STORM CONTROL CENTER</h3>
+
+        <label>
+            DUST INTENSITY
+            <span class="value" id="intensityValue">65%</span>
+        </label>
+
+        <input
+            type="range"
+            id="intensity"
+            min="0"
+            max="100"
+            value="65"
+        >
+
+        <label>
+            WIND SPEED
+            <span class="value" id="windValue">45 km/h</span>
+        </label>
+
+        <input
+            type="range"
+            id="wind"
+            min="0"
+            max="200"
+            value="45"
+        >
+
+        <label>
+            PARTICLE COUNT
+            <span class="value" id="particleValue">180</span>
+        </label>
+
+        <input
+            type="range"
+            id="particleCount"
+            min="30"
+            max="400"
+            value="180"
+        >
+
+        <button onclick="startStorm()">
+            🌪 ACTIVATE STORM
+        </button>
+
+        <button onclick="maximumStorm()">
+            ⚠ EXTREME DUST STORM
+        </button>
+
+        <button onclick="calmStorm()">
+            ☀ CALM ATMOSPHERE
+        </button>
+
+        <button onclick="togglePause()">
+            ⏸ PAUSE / RESUME
+        </button>
+
+        <button onclick="resetStorm()">
+            ↻ RESET SIMULATION
+        </button>
+
+    </div>
+
+    <!-- BOTTOM STATUS -->
+
+    <div class="status-bar">
+
+        <span id="systemStatus">SYSTEM: ONLINE</span>
+
+        <span>MARS ATMOSPHERE SIMULATOR</span>
+
+        <span id="particleStatus">PARTICLES: 180</span>
+
+    </div>
+
+</div>
+
+<script>
+
+// ========================================
+// MARS DUST STORM VISUALIZER
+// ========================================
+
+const scene = document.getElementById("scene");
+
+const particleLayer =
+    document.getElementById("particleLayer");
+
+const intensityInput =
+    document.getElementById("intensity");
+
+const windInput =
+    document.getElementById("wind");
+
+const countInput =
+    document.getElementById("particleCount");
+
+let paused = false;
+
+let intensity = 65;
+
+let windSpeed = 45;
+
+let particleCount = 180;
+
+// ========================================
+// GENERATE DUST PARTICLES
+// ========================================
+
+function generateDust(count) {
+
+    particleLayer.innerHTML = "";
+
+    for (let i = 0; i < count; i++) {
+
+        const particle = document.createElement("div");
+
+        particle.className = "dust-particle";
+
+        const size = Math.random() * 5 + 1;
+
+        const duration =
+            Math.random() * 5 + 3;
+
+        const delay =
+            Math.random() * -12;
+
+        const opacity =
+            Math.random() * 0.7 + 0.2;
+
+        const drift =
+            (Math.random() * 150 - 75) + "px";
+
+        particle.style.width = size + "px";
+
+        particle.style.height = size + "px";
+
+        particle.style.left =
+            Math.random() * 100 + "%";
+
+        particle.style.top =
+            Math.random() * 100 + "%";
+
+        particle.style.setProperty(
+            "--duration",
+            duration + "s"
+        );
+
+        particle.style.setProperty(
+            "--delay",
+            delay + "s"
+        );
+
+        particle.style.setProperty(
+            "--opacity",
+            opacity
+        );
+
+        particle.style.setProperty(
+            "--drift",
+            drift
+        );
+
+        particleLayer.appendChild(particle);
+
+    }
+
+    document.getElementById("particleStatus").textContent =
+        "PARTICLES: " + count;
+
+}
+
+// ========================================
+// UPDATE STORM
+// ========================================
+
+function updateStorm() {
+
+    intensity = Number(intensityInput.value);
+
+    windSpeed = Number(windInput.value);
+
+    particleCount = Number(countInput.value);
+
+    document.getElementById("intensityValue").textContent =
+        intensity + "%";
+
+    document.getElementById("windValue").textContent =
+        windSpeed + " km/h";
+
+    document.getElementById("particleValue").textContent =
+        particleCount;
+
+    document.getElementById("windStatus").textContent =
+        "WIND: " + windSpeed + " KM/H";
+
+    const visibility = Math.max(
+        0.1,
+        12 - intensity * 0.115
+    );
+
+    document.getElementById("visibilityStatus").textContent =
+        "VISIBILITY: " + visibility.toFixed(1) + " KM";
+
+    const status = document.getElementById("stormStatus");
+
+    if (intensity < 20) {
+
+        status.textContent = "CALM";
+
+    } else if (intensity < 50) {
+
+        status.textContent = "LIGHT";
+
+    } else if (intensity < 80) {
+
+        status.textContent = "MODERATE";
+
+    } else {
+
+        status.textContent = "EXTREME";
+
+    }
+
+    // Change cloud animation speed.
+
+    const cloudDuration = Math.max(
+        2,
+        22 - windSpeed / 10
+    );
+
+    document.querySelectorAll(".storm-cloud").forEach(cloud => {
+
+        cloud.style.animationDuration =
+            cloudDuration + "s";
+
+    });
+
+    // Ground movement.
+
+    document.querySelector(".surface").style.animationDuration =
+        Math.max(1, 12 - windSpeed / 20) + "s";
+
+    // Atmospheric opacity.
+
+    const overlay = Math.min(
+        0.6,
+        intensity / 190
+    );
+
+    document.getElementById("stormOverlay").style.background =
+        `rgba(185,76,38,${overlay})`;
+
+    // Particle speed.
+
+    document.querySelectorAll(".dust-particle").forEach(p => {
+
+        const duration = Math.max(
+            0.8,
+            12 - windSpeed / 20
+        );
+
+        p.style.animationDuration =
+            duration + "s";
+
+    });
+
+}
+
+// ========================================
+// SLIDER EVENTS
+// ========================================
+
+intensityInput.addEventListener("input", () => {
+
+    updateStorm();
+
+});
+
+windInput.addEventListener("input", () => {
+
+    updateStorm();
+
+});
+
+countInput.addEventListener("input", () => {
+
+    generateDust(Number(countInput.value));
+
+    updateStorm();
+
+});
+
+// ========================================
+// STORM PRESETS
+// ========================================
+
+function startStorm() {
+
+    paused = false;
+
+    scene.classList.add("intense");
+
+    intensityInput.value = 65;
+
+    windInput.value = 45;
+
+    countInput.value = 180;
+
+    generateDust(180);
+
+    updateStorm();
+
+    document.getElementById("systemStatus").textContent =
+        "SYSTEM: DUST STORM ACTIVE";
+
+}
+
+function maximumStorm() {
+
+    paused = false;
+
+    scene.classList.add("intense");
+    scene.classList.add("blinding");
+
+    intensityInput.value = 100;
+
+    windInput.value = 200;
+
+    countInput.value = 400;
+
+    generateDust(400);
+
+    updateStorm();
+
+    document.getElementById("systemStatus").textContent =
+        "WARNING: EXTREME MARTIAN STORM";
+
+}
+
+function calmStorm() {
+
+    paused = false;
+
+    scene.classList.remove("intense");
+    scene.classList.remove("blinding");
+
+    intensityInput.value = 5;
+
+    windInput.value = 5;
+
+    countInput.value = 30;
+
+    generateDust(30);
+
+    updateStorm();
+
+    document.getElementById("systemStatus").textContent =
+        "SYSTEM: CALM ATMOSPHERE";
+
+}
+
+// ========================================
+// PAUSE / RESUME
+// ========================================
+
+function togglePause() {
+
+    paused = !paused;
+
+    const elements = scene.querySelectorAll("*");
+
+    elements.forEach(element => {
+
+        if (paused) {
+
+            element.style.animationPlayState = "paused";
+
+        } else {
+
+            element.style.animationPlayState = "running";
+
+        }
+
+    });
+
+    document.getElementById("systemStatus").textContent =
+        paused
+        ? "SYSTEM: PAUSED"
+        : "SYSTEM: ONLINE";
+
+}
+
+// ========================================
+// RESET
+// ========================================
+
+function resetStorm() {
+
+    paused = false;
+
+    scene.classList.remove("intense");
+    scene.classList.remove("blinding");
+
+    intensityInput.value = 65;
+
+    windInput.value = 45;
+
+    countInput.value = 180;
+
+    scene.querySelectorAll("*").forEach(element => {
+
+        element.style.animationPlayState = "running";
+
+    });
+
+    generateDust(180);
+
+    updateStorm();
+
+    document.getElementById("systemStatus").textContent =
+        "SYSTEM: RESET COMPLETE";
+
+}
+
+// ========================================
+// INITIALIZE
+// ========================================
+
+generateDust(180);
+
+updateStorm();
+
+</script>
+
+</body>
+</html>
