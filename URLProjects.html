@@ -1,0 +1,888 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript URL Laboratory</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #e8e8e8;
+    color: #292d35;
+    font-family: Consolas, monospace;
+}
+
+header {
+    background: #252a32;
+    color: #f5c76b;
+    padding: 25px;
+    border-bottom: 4px solid #b77b35;
+}
+
+header h1 {
+    margin: 0 0 10px;
+    letter-spacing: 2px;
+}
+
+header p {
+    color: #bdc5d0;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    min-height: 100vh;
+}
+
+.sidebar {
+    background: #303640;
+    padding: 15px;
+}
+
+.sidebar h3 {
+    color: #e6bd72;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 5px 0;
+    padding: 12px;
+    background: #424b58;
+    color: white;
+    border: 1px solid #647184;
+    cursor: pointer;
+}
+
+.sidebar button:hover {
+    background: #96652f;
+}
+
+main {
+    padding: 25px;
+}
+
+.project {
+    display: none;
+    background: #f7f7f7;
+    padding: 25px;
+    margin-bottom: 20px;
+    border: 1px solid #c7c7c7;
+    border-radius: 5px;
+    box-shadow: 0 4px 12px #00000012;
+}
+
+.project.active {
+    display: block;
+}
+
+.project h2 {
+    color: #9c642c;
+    margin-top: 0;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    background: white;
+    border: 1px solid #aeb4bd;
+    font-family: Consolas, monospace;
+}
+
+button.action {
+    background: #a86c32;
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    cursor: pointer;
+    margin: 4px;
+}
+
+button.action:hover {
+    background: #70451e;
+}
+
+.output {
+    background: #222831;
+    color: #f3ca75;
+    padding: 15px;
+    min-height: 55px;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+pre {
+    white-space: pre-wrap;
+}
+
+.stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: #303640;
+    color: white;
+    padding: 15px;
+    flex: 1;
+    min-width: 120px;
+}
+
+.stat strong {
+    display: block;
+    color: #f2c36e;
+    font-size: 22px;
+}
+
+#qr img {
+    max-width: 200px;
+    background: white;
+    padding: 10px;
+}
+
+@media(max-width:750px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    main {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>JAVASCRIPT URL LABORATORY</h1>
+    <p>10 Interactive URL Algorithms & Web Development Projects</p>
+    <p>ENVIRONMENT: JAVASCRIPT / ES6 / BROWSER API</p>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <h3>PROJECT EXPLORER</h3>
+
+    <button onclick="showProject(0)">01. URL Shortener</button>
+    <button onclick="showProject(1)">02. URL Parser</button>
+    <button onclick="showProject(2)">03. URLify</button>
+    <button onclick="showProject(3)">04. Query Explorer</button>
+    <button onclick="showProject(4)">05. Encoder / Decoder</button>
+    <button onclick="showProject(5)">06. URL Validator</button>
+    <button onclick="showProject(6)">07. Redirect Manager</button>
+    <button onclick="showProject(7)">08. URL Builder</button>
+    <button onclick="showProject(8)">09. UTM Generator</button>
+    <button onclick="showProject(9)">10. QR Generator</button>
+</aside>
+
+<main>
+
+<div class="stats">
+    <div class="stat">
+        <strong>10</strong>
+        PROJECTS
+    </div>
+    <div class="stat">
+        <strong>10</strong>
+        MODULES
+    </div>
+    <div class="stat">
+        <strong id="operations">0</strong>
+        OPERATIONS
+    </div>
+</div>
+
+<!-- PROJECT 1 -->
+
+<section class="project active">
+<h2>01. URL Shortener</h2>
+<p>Generate a short identifier for a long URL.</p>
+
+<input id="shortInput"
+placeholder="https://example.com/products/electronics">
+
+<button class="action" onclick="shortenURL()">SHORTEN URL</button>
+
+<div class="output" id="shortOutput">Waiting for URL...</div>
+
+</section>
+
+<!-- PROJECT 2 -->
+
+<section class="project">
+<h2>02. URL Parser Visualizer</h2>
+<p>Extract the individual components of a URL.</p>
+
+<input id="parseInput"
+value="https://example.com/products?id=25#details">
+
+<button class="action" onclick="parseURL()">PARSE URL</button>
+
+<div class="output" id="parseOutput"></div>
+
+</section>
+
+<!-- PROJECT 3 -->
+
+<section class="project">
+<h2>03. URLify Algorithm</h2>
+<p>Replace spaces with %20.</p>
+
+<input id="urlifyInput"
+placeholder="Mr John Smith">
+
+<button class="action" onclick="urlify()">RUN URLIFY</button>
+
+<div class="output" id="urlifyOutput"></div>
+
+<h3>JavaScript Algorithm</h3>
+
+<pre class="output">function urlify(text) {
+    return text.trim().replace(/ /g, "%20");
+}</pre>
+
+</section>
+
+<!-- PROJECT 4 -->
+
+<section class="project">
+<h2>04. Query Parameter Explorer</h2>
+<p>Extract parameters from a URL.</p>
+
+<input id="queryInput"
+value="https://example.com/?name=John&age=25&city=LA">
+
+<button class="action" onclick="exploreQuery()">EXPLORE PARAMETERS</button>
+
+<div class="output" id="queryOutput"></div>
+
+</section>
+
+<!-- PROJECT 5 -->
+
+<section class="project">
+<h2>05. URL Encoder / Decoder</h2>
+<p>Convert special characters into URL-safe encoding and back.</p>
+
+<textarea id="encodeInput"
+placeholder="Enter text to encode or decode"></textarea>
+
+<button class="action" onclick="encodeURL()">ENCODE</button>
+
+<button class="action" onclick="decodeURL()">DECODE</button>
+
+<div class="output" id="encodeOutput"></div>
+
+</section>
+
+<!-- PROJECT 6 -->
+
+<section class="project">
+<h2>06. URL Validator</h2>
+<p>Check if an address is a valid HTTP or HTTPS URL.</p>
+
+<input id="validateInput"
+placeholder="https://www.example.com">
+
+<button class="action" onclick="validateURL()">VALIDATE URL</button>
+
+<div class="output" id="validateOutput"></div>
+
+</section>
+
+<!-- PROJECT 7 -->
+
+<section class="project">
+<h2>07. Redirect Manager</h2>
+<p>Configure a destination URL and redirect after confirmation.</p>
+
+<input id="redirectInput"
+placeholder="https://example.com">
+
+<button class="action" onclick="prepareRedirect()">PREVIEW REDIRECT</button>
+
+<button class="action" onclick="executeRedirect()">EXECUTE REDIRECT</button>
+
+<div class="output" id="redirectOutput">No redirect configured.</div>
+
+</section>
+
+<!-- PROJECT 8 -->
+
+<section class="project">
+<h2>08. Dynamic URL Builder</h2>
+<p>Construct a URL from individual components.</p>
+
+<label>Protocol</label>
+<select id="protocol">
+<option value="https:">HTTPS</option>
+<option value="http:">HTTP</option>
+</select>
+
+<label>Domain</label>
+<input id="domain" value="example.com">
+
+<label>Path</label>
+<input id="path" value="/products">
+
+<label>Product ID</label>
+<input id="productID" value="125">
+
+<button class="action" onclick="buildURL()">BUILD URL</button>
+
+<div class="output" id="buildOutput"></div>
+
+</section>
+
+<!-- PROJECT 9 -->
+
+<section class="project">
+<h2>09. UTM Campaign Generator</h2>
+<p>Generate marketing tracking URLs.</p>
+
+<label>Website URL</label>
+<input id="utmURL" value="https://example.com">
+
+<label>Campaign Source</label>
+<input id="utmSource" placeholder="google">
+
+<label>Campaign Medium</label>
+<input id="utmMedium" placeholder="email">
+
+<label>Campaign Name</label>
+<input id="utmCampaign" placeholder="summer_sale">
+
+<label>Campaign Term</label>
+<input id="utmTerm" placeholder="optional keyword">
+
+<button class="action" onclick="generateUTM()">GENERATE UTM URL</button>
+
+<div class="output" id="utmOutput"></div>
+
+</section>
+
+<!-- PROJECT 10 -->
+
+<section class="project">
+<h2>10. QR Code URL Generator</h2>
+<p>Generate a QR code from a website URL.</p>
+
+<input id="qrInput"
+placeholder="https://example.com">
+
+<button class="action" onclick="generateQR()">GENERATE QR CODE</button>
+
+<div class="output" id="qr">
+QR code will appear here.
+</div>
+
+</section>
+
+</main>
+</div>
+
+<script>
+
+// ========================================
+// GLOBAL OPERATION COUNTER
+// ========================================
+
+let operationCount = 0;
+
+function countOperation() {
+
+    operationCount++;
+
+    document.getElementById("operations")
+    .textContent = operationCount;
+
+}
+
+// ========================================
+// PROJECT NAVIGATION
+// ========================================
+
+function showProject(index) {
+
+    const projects =
+        document.querySelectorAll(".project");
+
+    projects.forEach((project, i) => {
+
+        project.classList.toggle(
+            "active",
+            i === index
+        );
+
+    });
+
+}
+
+// ========================================
+// 01. URL SHORTENER
+// ========================================
+
+// This is a local demo identifier generator.
+// It does not create a publicly hosted redirect.
+
+const shortLinks = new Map();
+
+function shortenURL() {
+
+    const input =
+        document.getElementById("shortInput").value.trim();
+
+    try {
+
+        const url = new URL(input);
+
+        if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("Only HTTP and HTTPS URLs are supported.");
+        }
+
+        const code =
+            Math.random().toString(36).substring(2, 8);
+
+        shortLinks.set(code, url.href);
+
+        document.getElementById("shortOutput")
+        .textContent =
+            "Original: " + url.href +
+            "\nShort ID: " + code +
+            "\nDemo link: " + location.origin +
+            location.pathname + "?short=" + code;
+
+        countOperation();
+
+    } catch(error) {
+
+        document.getElementById("shortOutput")
+        .textContent = error.message;
+
+    }
+
+}
+
+// ========================================
+// 02. URL PARSER
+// ========================================
+
+function parseURL() {
+
+    const input =
+        document.getElementById("parseInput").value;
+
+    try {
+
+        const url = new URL(input);
+
+        const results = {
+
+            Protocol: url.protocol,
+
+            Hostname: url.hostname,
+
+            Port: url.port || "Default",
+
+            Pathname: url.pathname,
+
+            Search: url.search,
+
+            Hash: url.hash,
+
+            Origin: url.origin
+
+        };
+
+        document.getElementById("parseOutput")
+        .textContent =
+            JSON.stringify(results, null, 4);
+
+        countOperation();
+
+    } catch {
+
+        document.getElementById("parseOutput")
+        .textContent = "Invalid URL";
+
+    }
+
+}
+
+// ========================================
+// 03. URLIFY ALGORITHM
+// ========================================
+
+function urlify() {
+
+    const input =
+        document.getElementById("urlifyInput").value;
+
+    const result =
+        input.trim().replace(/ /g, "%20");
+
+    document.getElementById("urlifyOutput")
+    .textContent =
+        "Original: " + input +
+        "\nResult: " + result;
+
+    countOperation();
+
+}
+
+// ========================================
+// 04. QUERY PARAMETER EXPLORER
+// ========================================
+
+function exploreQuery() {
+
+    try {
+
+        const input =
+            document.getElementById("queryInput").value;
+
+        const url = new URL(input);
+
+        const params = {};
+
+        url.searchParams.forEach((value, key) => {
+
+            if (Object.hasOwn(params, key)) {
+                params[key] = Array.isArray(params[key])
+                    ? [...params[key], value]
+                    : [params[key], value];
+            } else {
+                params[key] = value;
+            }
+
+        });
+
+        document.getElementById("queryOutput")
+        .textContent =
+            JSON.stringify(params, null, 4);
+
+        countOperation();
+
+    } catch {
+
+        document.getElementById("queryOutput")
+        .textContent = "Invalid URL";
+
+    }
+
+}
+
+// ========================================
+// 05. URL ENCODER
+// ========================================
+
+function encodeURL() {
+
+    const input =
+        document.getElementById("encodeInput").value;
+
+    const result =
+        encodeURIComponent(input);
+
+    document.getElementById("encodeOutput")
+    .textContent = result;
+
+    countOperation();
+
+}
+
+// ========================================
+// URL DECODER
+// ========================================
+
+function decodeURL() {
+
+    const input =
+        document.getElementById("encodeInput").value;
+
+    try {
+
+        const result =
+            decodeURIComponent(input);
+
+        document.getElementById("encodeOutput")
+        .textContent = result;
+
+        countOperation();
+
+    } catch {
+
+        document.getElementById("encodeOutput")
+        .textContent = "Invalid encoded string.";
+
+    }
+
+}
+
+// ========================================
+// 06. URL VALIDATOR
+// ========================================
+
+function validateURL() {
+
+    const input =
+        document.getElementById("validateInput").value.trim();
+
+    try {
+
+        const url = new URL(input);
+
+        if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("Unsupported protocol");
+        }
+
+        document.getElementById("validateOutput")
+        .textContent =
+            "VALID URL\n" +
+            "Domain: " + url.hostname +
+            "\nProtocol: " + url.protocol;
+
+        countOperation();
+
+    } catch {
+
+        document.getElementById("validateOutput")
+        .textContent =
+            "INVALID URL\nEnter a complete HTTP or HTTPS URL.";
+
+    }
+
+}
+
+// ========================================
+// 07. REDIRECT MANAGER
+// ========================================
+
+let redirectDestination = "";
+
+function prepareRedirect() {
+
+    const input =
+        document.getElementById("redirectInput").value.trim();
+
+    try {
+
+        const url = new URL(input);
+
+        if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("Unsupported protocol");
+        }
+
+        redirectDestination = url.href;
+
+        document.getElementById("redirectOutput")
+        .textContent =
+            "Redirect destination configured:\n" +
+            redirectDestination +
+            "\n\nClick EXECUTE REDIRECT to continue.";
+
+        countOperation();
+
+    } catch(error) {
+
+        redirectDestination = "";
+
+        document.getElementById("redirectOutput")
+        .textContent = error.message;
+
+    }
+
+}
+
+function executeRedirect() {
+
+    if (!redirectDestination) {
+
+        document.getElementById("redirectOutput")
+        .textContent = "Configure a valid destination first.";
+
+        return;
+
+    }
+
+    if (confirm("Navigate to " + redirectDestination + "?")) {
+
+        location.assign(redirectDestination);
+
+    }
+
+}
+
+// ========================================
+// 08. DYNAMIC URL BUILDER
+// ========================================
+
+function buildURL() {
+
+    try {
+
+        const protocol =
+            document.getElementById("protocol").value;
+
+        const domain =
+            document.getElementById("domain").value.trim();
+
+        const path =
+            document.getElementById("path").value.trim();
+
+        const id =
+            document.getElementById("productID").value.trim();
+
+        const url = new URL(
+            protocol + "//" + domain
+        );
+
+        url.pathname = path.startsWith("/")
+            ? path
+            : "/" + path;
+
+        if (id) {
+            url.searchParams.set("id", id);
+        }
+
+        document.getElementById("buildOutput")
+        .textContent = url.href;
+
+        countOperation();
+
+    } catch {
+
+        document.getElementById("buildOutput")
+        .textContent = "Unable to construct URL.";
+
+    }
+
+}
+
+// ========================================
+// 09. UTM CAMPAIGN GENERATOR
+// ========================================
+
+function generateUTM() {
+
+    try {
+
+        const url = new URL(
+            document.getElementById("utmURL").value
+        );
+
+        if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("HTTP or HTTPS required");
+        }
+
+        const source =
+            document.getElementById("utmSource").value;
+
+        const medium =
+            document.getElementById("utmMedium").value;
+
+        const campaign =
+            document.getElementById("utmCampaign").value;
+
+        const term =
+            document.getElementById("utmTerm").value;
+
+        if (!source || !medium || !campaign) {
+            throw new Error("Source, medium and campaign are required.");
+        }
+
+        url.searchParams.set("utm_source", source);
+
+        url.searchParams.set("utm_medium", medium);
+
+        url.searchParams.set("utm_campaign", campaign);
+
+        if (term) {
+            url.searchParams.set("utm_term", term);
+        }
+
+        document.getElementById("utmOutput")
+        .textContent = url.href;
+
+        countOperation();
+
+    } catch(error) {
+
+        document.getElementById("utmOutput")
+        .textContent = error.message;
+
+    }
+
+}
+
+// ========================================
+// 10. QR CODE GENERATOR
+// ========================================
+
+function generateQR() {
+
+    const input =
+        document.getElementById("qrInput").value.trim();
+
+    const container =
+        document.getElementById("qr");
+
+    try {
+
+        const url = new URL(input);
+
+        if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("HTTP or HTTPS URL required.");
+        }
+
+        const image = document.createElement("img");
+
+        image.alt = "QR code for " + url.href;
+
+        image.src =
+            "https://api.qrserver.com/v1/create-qr-code/?" +
+            "size=200x200&data=" +
+            encodeURIComponent(url.href);
+
+        container.replaceChildren(image);
+
+        countOperation();
+
+    } catch(error) {
+
+        container.textContent = error.message;
+
+    }
+
+}
+
+// ========================================
+// INITIALIZATION
+// ========================================
+
+console.log("JavaScript URL Laboratory initialized.");
+
+console.log("10 projects loaded.");
+
+</script>
+
+</body>
+</html>
