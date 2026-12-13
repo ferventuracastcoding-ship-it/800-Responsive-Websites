@@ -1,0 +1,1309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Horizon 3D Visualizer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #05070d;
+    color: #e5eaf1;
+    font-family: Consolas, monospace;
+    overflow: hidden;
+}
+
+#space {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+canvas {
+    display: block;
+}
+
+.hud {
+    position: absolute;
+    z-index: 5;
+    top: 20px;
+    left: 22px;
+    pointer-events: none;
+}
+
+.hud h1 {
+    color: #ffad55;
+    font-size: 21px;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+}
+
+.hud p {
+    font-size: 11px;
+    line-height: 1.9;
+    color: #a9b6c8;
+}
+
+.status {
+    color: #ff9c43 !important;
+}
+
+.panel {
+    position: absolute;
+    z-index: 10;
+    right: 18px;
+    top: 18px;
+    width: 255px;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    background: rgba(9,13,24,.92);
+    border: 1px solid #343e53;
+    box-shadow: 0 0 30px #000;
+    padding: 15px;
+}
+
+.panel h2 {
+    font-size: 14px;
+    color: #ffad55;
+    border-bottom: 1px solid #394153;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.panel h3 {
+    font-size: 11px;
+    color: #8cabc9;
+    margin: 16px 0 8px;
+}
+
+.panel label {
+    display: flex;
+    justify-content: space-between;
+    color: #bdc9d9;
+    font-size: 11px;
+    margin: 12px 0 7px;
+}
+
+.panel input[type=range] {
+    width: 100%;
+    accent-color: #ff963d;
+    cursor: pointer;
+}
+
+.value {
+    color: #ffb65f;
+}
+
+button {
+    background: linear-gradient(145deg,#252e42,#111827);
+    border: 1px solid #56637a;
+    color: #dce8f7;
+    padding: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 10px;
+    transition: .2s;
+}
+
+button:hover {
+    background: #b35b24;
+    border-color: #ffb46c;
+    color: white;
+}
+
+.button-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+.button-grid button {
+    width: 100%;
+}
+
+.full-button {
+    width: 100%;
+    margin-top: 7px;
+}
+
+.info {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 5;
+    color: #91a5bd;
+    font-size: 10px;
+    line-height: 2;
+    pointer-events: none;
+}
+
+.legend {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+    font-size: 10px;
+    color: #aab8ca;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.orange { background: #ff852e; }
+.blue { background: #46aaff; }
+.white { background: #ffffff; }
+
+@media(max-width:650px) {
+    .panel {
+        width: 190px;
+        right: 8px;
+        top: auto;
+        bottom: 45px;
+        padding: 10px;
+        max-height: 65vh;
+    }
+
+    .hud {
+        top: 10px;
+        left: 10px;
+    }
+
+    .hud h1 {
+        font-size: 13px;
+    }
+
+    .hud p {
+        font-size: 9px;
+    }
+
+    .info {
+        bottom: 8px;
+        left: 8px;
+        font-size: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="space"></div>
+
+<!-- MISSION HUD -->
+
+<div class="hud">
+
+    <h1>EVENT HORIZON LAB</h1>
+
+    <p>PROJECT: BLACK HOLE SIMULATOR</p>
+    <p>OBJECT: SUPERMASSIVE BLACK HOLE</p>
+    <p>ENVIRONMENT: DEEP SPACE</p>
+    <p>MASS: <span id="massHUD">4.1M SOLAR MASSES</span></p>
+    <p>ROTATION: <span id="spinHUD">0.70</span></p>
+
+    <p class="status" id="status">
+        STATUS: SIMULATION ACTIVE
+    </p>
+
+</div>
+
+<!-- CONTROL PANEL -->
+
+<div class="panel">
+
+    <h2>BLACK HOLE CONTROL</h2>
+
+    <h3>PHYSICAL PARAMETERS</h3>
+
+    <label>
+        Black Hole Mass
+        <span class="value" id="massValue">4.1M</span>
+    </label>
+
+    <input type="range"
+        id="mass"
+        min="1"
+        max="10"
+        step=".1"
+        value="4.1">
+
+    <label>
+        Rotation Speed
+        <span class="value" id="spinValue">0.70</span>
+    </label>
+
+    <input type="range"
+        id="spin"
+        min="0"
+        max="2"
+        step=".01"
+        value=".70">
+
+    <label>
+        Accretion Disk Speed
+        <span class="value" id="diskValue">1.0</span>
+    </label>
+
+    <input type="range"
+        id="diskSpeed"
+        min="0"
+        max="4"
+        step=".1"
+        value="1">
+
+    <h3>VISUAL EFFECTS</h3>
+
+    <div class="button-grid">
+
+        <button onclick="toggleDisk()">
+            ACCRETION DISK
+        </button>
+
+        <button onclick="toggleJets()">
+            RELATIVISTIC JETS
+        </button>
+
+        <button onclick="toggleParticles()">
+            PARTICLES
+        </button>
+
+        <button onclick="togglePhoton()">
+            PHOTON SPHERE
+        </button>
+
+        <button onclick="toggleStars()">
+            STARFIELD
+        </button>
+
+        <button onclick="toggleAuto()">
+            AUTO ROTATE
+        </button>
+
+    </div>
+
+    <h3>BLACK HOLE PRESETS</h3>
+
+    <button class="full-button"
+        onclick="preset('stellar')">
+        STELLAR BLACK HOLE
+    </button>
+
+    <button class="full-button"
+        onclick="preset('sagittarius')">
+        SAGITTARIUS A*
+    </button>
+
+    <button class="full-button"
+        onclick="preset('supermassive')">
+        SUPERMASSIVE BLACK HOLE
+    </button>
+
+    <h3>CAMERA</h3>
+
+    <button class="full-button" onclick="resetCamera()">
+        RESET CAMERA
+    </button>
+
+    <button class="full-button" onclick="pauseSimulation()">
+        PAUSE / RESUME
+    </button>
+
+    <div class="legend">
+        <span class="dot orange"></span>
+        ACCRETION DISK
+    </div>
+
+    <div class="legend">
+        <span class="dot blue"></span>
+        RELATIVISTIC JETS
+    </div>
+
+    <div class="legend">
+        <span class="dot white"></span>
+        PHOTON SPHERE
+    </div>
+
+</div>
+
+<div class="info">
+    MOUSE: ROTATE VIEW<br>
+    SCROLL: ZOOM<br>
+    DRAG: EXPLORE BLACK HOLE
+</div>
+
+<!-- THREE.JS -->
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+
+import * as THREE from 'three';
+
+import { OrbitControls }
+from 'three/addons/controls/OrbitControls.js';
+
+// ===================================
+// SCENE SETUP
+// ===================================
+
+const container = document.getElementById("space");
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x03050b);
+
+scene.fog = new THREE.FogExp2(
+    0x03050b,
+    0.006
+);
+
+const camera = new THREE.PerspectiveCamera(
+    55,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+);
+
+camera.position.set(0, 8, 17);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: "high-performance"
+});
+
+renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+);
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure = 1.4;
+
+container.appendChild(renderer.domElement);
+
+// ===================================
+// ORBIT CONTROLS
+// ===================================
+
+const controls = new OrbitControls(
+    camera,
+    renderer.domElement
+);
+
+controls.enableDamping = true;
+
+controls.dampingFactor = .045;
+
+controls.minDistance = 5;
+
+controls.maxDistance = 45;
+
+// ===================================
+// LIGHTING
+// ===================================
+
+scene.add(new THREE.AmbientLight(
+    0x667799,
+    1.5
+));
+
+const mainLight = new THREE.PointLight(
+    0xffa04b,
+    120,
+    60
+);
+
+mainLight.position.set(4, 5, 4);
+
+scene.add(mainLight);
+
+// ===================================
+// BLACK HOLE GROUP
+// ===================================
+
+const blackHole = new THREE.Group();
+
+scene.add(blackHole);
+
+// ===================================
+// EVENT HORIZON
+// ===================================
+
+const horizonGeometry =
+    new THREE.SphereGeometry(2, 96, 96);
+
+const horizonMaterial =
+    new THREE.MeshBasicMaterial({
+        color: 0x000000
+    });
+
+const horizon =
+    new THREE.Mesh(
+        horizonGeometry,
+        horizonMaterial
+    );
+
+blackHole.add(horizon);
+
+// ===================================
+// HORIZON GLOW
+// ===================================
+
+const glowGeometry =
+    new THREE.SphereGeometry(2.12, 64, 64);
+
+const glowMaterial =
+    new THREE.ShaderMaterial({
+
+        transparent: true,
+
+        side: THREE.BackSide,
+
+        uniforms: {
+            glowColor: {
+                value: new THREE.Color(0xff8b36)
+            }
+        },
+
+        vertexShader: `
+            varying vec3 vNormal;
+
+            void main() {
+
+                vNormal = normalize(normalMatrix * normal);
+
+                gl_Position =
+                    projectionMatrix *
+                    modelViewMatrix *
+                    vec4(position,1.0);
+
+            }
+        `,
+
+        fragmentShader: `
+            varying vec3 vNormal;
+
+            uniform vec3 glowColor;
+
+            void main() {
+
+                float glow =
+                    pow(1.0 - abs(dot(vNormal, vec3(0.0,0.0,1.0))),3.0);
+
+                gl_FragColor =
+                    vec4(glowColor,glow*.8);
+
+            }
+        `
+    });
+
+const glow =
+    new THREE.Mesh(
+        glowGeometry,
+        glowMaterial
+    );
+
+blackHole.add(glow);
+
+// ===================================
+// PHOTON SPHERE
+// ===================================
+
+const photonGeometry =
+    new THREE.TorusGeometry(
+        2.8,
+        .035,
+        12,
+        160
+    );
+
+const photonMaterial =
+    new THREE.MeshBasicMaterial({
+        color: 0xfff0ce
+    });
+
+const photonSphere =
+    new THREE.Mesh(
+        photonGeometry,
+        photonMaterial
+    );
+
+blackHole.add(photonSphere);
+
+// ===================================
+// ACCRETION DISK
+// ===================================
+
+const diskGroup = new THREE.Group();
+
+blackHole.add(diskGroup);
+
+// Main disk rings
+
+const ringColors = [
+    0xffef9a,
+    0xffbd55,
+    0xff792c,
+    0xf04422,
+    0x9b291b
+];
+
+for (let i = 0; i < 5; i++) {
+
+    const radius = 2.8 + i * .38;
+
+    const geometry =
+        new THREE.TorusGeometry(
+            radius,
+            .12 - i * .012,
+            12,
+            180
+        );
+
+    const material =
+        new THREE.MeshBasicMaterial({
+            color: ringColors[i],
+            transparent: true,
+            opacity: .8 - i * .1
+        });
+
+    const ring =
+        new THREE.Mesh(
+            geometry,
+            material
+        );
+
+    ring.scale.y = .27;
+
+    diskGroup.add(ring);
+
+}
+
+// ===================================
+// ACCRETION PARTICLES
+// ===================================
+
+const particleGeometry =
+    new THREE.BufferGeometry();
+
+const PARTICLE_COUNT = 14000;
+
+const positions =
+    new Float32Array(PARTICLE_COUNT * 3);
+
+const colors =
+    new Float32Array(PARTICLE_COUNT * 3);
+
+const radii =
+    new Float32Array(PARTICLE_COUNT);
+
+const angles =
+    new Float32Array(PARTICLE_COUNT);
+
+const speeds =
+    new Float32Array(PARTICLE_COUNT);
+
+const colorInside =
+    new THREE.Color(0xffedaa);
+
+const colorMiddle =
+    new THREE.Color(0xff812d);
+
+const colorOutside =
+    new THREE.Color(0x9d271d);
+
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+
+    const radius =
+        2.7 + Math.random() * 3.7;
+
+    const angle =
+        Math.random() * Math.PI * 2;
+
+    radii[i] = radius;
+
+    angles[i] = angle;
+
+    speeds[i] =
+        .15 + (5 / radius) * .25;
+
+    positions[i * 3] =
+        Math.cos(angle) * radius;
+
+    positions[i * 3 + 1] =
+        (Math.random() - .5) * .16;
+
+    positions[i * 3 + 2] =
+        Math.sin(angle) * radius;
+
+    let color;
+
+    if (radius < 3.8) {
+
+        color = colorInside;
+
+    } else if (radius < 5) {
+
+        color = colorMiddle;
+
+    } else {
+
+        color = colorOutside;
+
+    }
+
+    colors[i * 3] = color.r;
+
+    colors[i * 3 + 1] = color.g;
+
+    colors[i * 3 + 2] = color.b;
+
+}
+
+particleGeometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions,3)
+);
+
+particleGeometry.setAttribute(
+    "color",
+    new THREE.BufferAttribute(colors,3)
+);
+
+const particleMaterial =
+    new THREE.PointsMaterial({
+
+        size: .045,
+
+        vertexColors: true,
+
+        transparent: true,
+
+        opacity: .9,
+
+        blending: THREE.AdditiveBlending,
+
+        depthWrite: false
+
+    });
+
+const diskParticles =
+    new THREE.Points(
+        particleGeometry,
+        particleMaterial
+    );
+
+diskGroup.add(diskParticles);
+
+// ===================================
+// RELATIVISTIC JETS
+// ===================================
+
+const jetGroup = new THREE.Group();
+
+blackHole.add(jetGroup);
+
+function createJet(direction) {
+
+    const geometry =
+        new THREE.ConeGeometry(
+            .7,
+            8,
+            48,
+            12,
+            true
+        );
+
+    const material =
+        new THREE.MeshBasicMaterial({
+
+            color: 0x328dff,
+
+            transparent: true,
+
+            opacity: .16,
+
+            side: THREE.DoubleSide,
+
+            blending: THREE.AdditiveBlending,
+
+            depthWrite: false
+
+        });
+
+    const jet = new THREE.Mesh(
+        geometry,
+        material
+    );
+
+    jet.position.y = direction * 5;
+
+    jet.rotation.x =
+        direction === 1 ? 0 : Math.PI;
+
+    jetGroup.add(jet);
+
+    // Inner bright jet
+
+    const innerGeometry =
+        new THREE.CylinderGeometry(
+            .06,
+            .2,
+            7,
+            24,
+            1,
+            true
+        );
+
+    const innerMaterial =
+        new THREE.MeshBasicMaterial({
+
+            color: 0x9ddcff,
+
+            transparent: true,
+
+            opacity: .5,
+
+            side: THREE.DoubleSide
+
+        });
+
+    const inner =
+        new THREE.Mesh(
+            innerGeometry,
+            innerMaterial
+        );
+
+    inner.position.y = direction * 4.5;
+
+    jetGroup.add(inner);
+
+}
+
+createJet(1);
+
+createJet(-1);
+
+// ===================================
+// JET PARTICLES
+// ===================================
+
+const jetParticles = [];
+
+for (let i = 0; i < 600; i++) {
+
+    const geometry =
+        new THREE.SphereGeometry(
+            .025 + Math.random() * .035,
+            6,
+            6
+        );
+
+    const material =
+        new THREE.MeshBasicMaterial({
+            color: 0x64baff
+        });
+
+    const particle =
+        new THREE.Mesh(
+            geometry,
+            material
+        );
+
+    particle.userData = {
+        direction: Math.random() > .5 ? 1 : -1,
+        speed: .02 + Math.random() * .04,
+        offset: Math.random() * 6,
+        angle: Math.random() * Math.PI * 2
+    };
+
+    jetGroup.add(particle);
+
+    jetParticles.push(particle);
+
+}
+
+// ===================================
+// STARFIELD
+// ===================================
+
+const starGeometry =
+    new THREE.BufferGeometry();
+
+const STAR_COUNT = 8000;
+
+const starPositions =
+    new Float32Array(STAR_COUNT * 3);
+
+for (let i = 0; i < STAR_COUNT; i++) {
+
+    const radius = 30 + Math.random() * 150;
+
+    const theta =
+        Math.random() * Math.PI * 2;
+
+    const phi =
+        Math.acos(2 * Math.random() - 1);
+
+    starPositions[i * 3] =
+        radius * Math.sin(phi) * Math.cos(theta);
+
+    starPositions[i * 3 + 1] =
+        radius * Math.cos(phi);
+
+    starPositions[i * 3 + 2] =
+        radius * Math.sin(phi) * Math.sin(theta);
+
+}
+
+starGeometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(starPositions,3)
+);
+
+const starMaterial =
+    new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: .09,
+        transparent: true,
+        opacity: .8
+    });
+
+const stars =
+    new THREE.Points(
+        starGeometry,
+        starMaterial
+    );
+
+scene.add(stars);
+
+// ===================================
+// GRAVITATIONAL LENSING RINGS
+// ===================================
+
+const lensGroup = new THREE.Group();
+
+blackHole.add(lensGroup);
+
+for (let i = 0; i < 3; i++) {
+
+    const geometry =
+        new THREE.TorusGeometry(
+            3.5 + i * .45,
+            .015,
+            8,
+            160
+        );
+
+    const material =
+        new THREE.MeshBasicMaterial({
+
+            color: 0x8e9db8,
+
+            transparent: true,
+
+            opacity: .13
+
+        });
+
+    const ring =
+        new THREE.Mesh(
+            geometry,
+            material
+        );
+
+    ring.scale.y = .2;
+
+    lensGroup.add(ring);
+
+}
+
+// ===================================
+// ANIMATION PARAMETERS
+// ===================================
+
+let diskSpeed = 1;
+
+let spinSpeed = .7;
+
+let paused = false;
+
+let showDisk = true;
+
+let showJets = true;
+
+let showParticles = true;
+
+let showPhoton = true;
+
+let showStars = true;
+
+let autoRotate = true;
+
+// ===================================
+// ANIMATE ACCRETION DISK
+// ===================================
+
+function animateDisk() {
+
+    if (showParticles) {
+
+        const pos =
+            particleGeometry.attributes.position.array;
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+
+            angles[i] +=
+                speeds[i] * diskSpeed * .008;
+
+            const radius = radii[i];
+
+            pos[i * 3] =
+                Math.cos(angles[i]) * radius;
+
+            pos[i * 3 + 2] =
+                Math.sin(angles[i]) * radius;
+
+            pos[i * 3 + 1] +=
+                Math.sin(angles[i] * 3) * .0003;
+
+        }
+
+        particleGeometry.attributes.position.needsUpdate =
+            true;
+
+    }
+
+    diskGroup.rotation.y +=
+        .0015 * diskSpeed;
+
+}
+
+// ===================================
+// ANIMATE JETS
+// ===================================
+
+function animateJets() {
+
+    jetParticles.forEach(p => {
+
+        const data = p.userData;
+
+        data.offset += data.speed;
+
+        if (data.offset > 7) {
+            data.offset = 0;
+        }
+
+        const radius =
+            .15 + data.offset * .09;
+
+        p.position.x =
+            Math.cos(data.angle) * radius;
+
+        p.position.z =
+            Math.sin(data.angle) * radius;
+
+        p.position.y =
+            data.direction * (data.offset + 1);
+
+    });
+
+    jetGroup.rotation.y += .001 * spinSpeed;
+
+}
+
+// ===================================
+// MAIN ANIMATION LOOP
+// ===================================
+
+const clock = new THREE.Clock();
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    const delta = Math.min(clock.getDelta(), .05);
+
+    if (!paused) {
+
+        blackHole.rotation.y +=
+            delta * spinSpeed * .12;
+
+        if (autoRotate) {
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = .5 + spinSpeed;
+        } else {
+            controls.autoRotate = false;
+        }
+
+        animateDisk();
+
+        animateJets();
+
+        // Glow pulsing
+
+        const pulse =
+            1 + Math.sin(clock.elapsedTime * 2) * .04;
+
+        glow.scale.setScalar(pulse);
+
+        // Starfield rotation
+
+        if (showStars) {
+            stars.rotation.y += .00008;
+        }
+
+        photonSphere.rotation.z +=
+            .001 * spinSpeed;
+
+        controls.update();
+
+    }
+
+    renderer.render(scene,camera);
+
+}
+
+animate();
+
+// ===================================
+// UI CONTROLS
+// ===================================
+
+const massInput =
+    document.getElementById("mass");
+
+const spinInput =
+    document.getElementById("spin");
+
+const diskInput =
+    document.getElementById("diskSpeed");
+
+massInput.addEventListener("input", () => {
+
+    const mass = Number(massInput.value);
+
+    document.getElementById("massValue").textContent =
+        mass.toFixed(1) + "M";
+
+    document.getElementById("massHUD").textContent =
+        mass.toFixed(1) + "M SOLAR MASSES";
+
+    const scale = mass / 4.1;
+
+    horizon.scale.setScalar(scale);
+
+    glow.scale.setScalar(scale);
+
+    photonSphere.scale.setScalar(scale);
+
+    diskGroup.scale.setScalar(scale);
+
+    jetGroup.scale.setScalar(scale);
+
+    document.getElementById("status").textContent =
+        "STATUS: MASS UPDATED";
+
+});
+
+spinInput.addEventListener("input", () => {
+
+    spinSpeed = Number(spinInput.value);
+
+    document.getElementById("spinValue").textContent =
+        spinSpeed.toFixed(2);
+
+    document.getElementById("spinHUD").textContent =
+        spinSpeed.toFixed(2);
+
+});
+
+diskInput.addEventListener("input", () => {
+
+    diskSpeed = Number(diskInput.value);
+
+    document.getElementById("diskValue").textContent =
+        diskSpeed.toFixed(1);
+
+});
+
+// ===================================
+// VISUAL TOGGLES
+// ===================================
+
+function toggleDisk() {
+
+    showDisk = !showDisk;
+
+    diskGroup.visible = showDisk;
+
+}
+
+function toggleJets() {
+
+    showJets = !showJets;
+
+    jetGroup.visible = showJets;
+
+}
+
+function toggleParticles() {
+
+    showParticles = !showParticles;
+
+    diskParticles.visible = showParticles;
+
+}
+
+function togglePhoton() {
+
+    showPhoton = !showPhoton;
+
+    photonSphere.visible = showPhoton;
+
+    lensGroup.visible = showPhoton;
+
+}
+
+function toggleStars() {
+
+    showStars = !showStars;
+
+    stars.visible = showStars;
+
+}
+
+function toggleAuto() {
+
+    autoRotate = !autoRotate;
+
+}
+
+// ===================================
+// BLACK HOLE PRESETS
+// ===================================
+
+function preset(type) {
+
+    if (type === "stellar") {
+
+        massInput.value = 2;
+
+        spinInput.value = 1.2;
+
+        diskInput.value = 1.8;
+
+    }
+
+    if (type === "sagittarius") {
+
+        massInput.value = 4.1;
+
+        spinInput.value = .7;
+
+        diskInput.value = 1;
+
+    }
+
+    if (type === "supermassive") {
+
+        massInput.value = 10;
+
+        spinInput.value = 1.5;
+
+        diskInput.value = .65;
+
+    }
+
+    massInput.dispatchEvent(
+        new Event("input")
+    );
+
+    spinInput.dispatchEvent(
+        new Event("input")
+    );
+
+    diskInput.dispatchEvent(
+        new Event("input")
+    );
+
+    document.getElementById("status").textContent =
+        "STATUS: PRESET LOADED";
+
+}
+
+// ===================================
+// CAMERA RESET
+// ===================================
+
+function resetCamera() {
+
+    camera.position.set(0,8,17);
+
+    controls.target.set(0,0,0);
+
+    controls.update();
+
+}
+
+// ===================================
+// PAUSE SIMULATION
+// ===================================
+
+function pauseSimulation() {
+
+    paused = !paused;
+
+    document.getElementById("status").textContent =
+        paused
+        ? "STATUS: SIMULATION PAUSED"
+        : "STATUS: SIMULATION ACTIVE";
+
+}
+
+// ===================================
+// RESIZE
+// ===================================
+
+window.addEventListener("resize", () => {
+
+    camera.aspect =
+        window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+});
+
+</script>
+
+</body>
+</html>
