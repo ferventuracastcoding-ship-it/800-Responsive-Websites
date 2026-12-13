@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Function Execution Context</title>
+
+<style>
+body {
+    background: #101820;
+    color: #fff;
+    font-family: Arial;
+    padding: 30px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+h1 {
+    color: #42d9ff;
+}
+
+button {
+    padding: 12px 20px;
+    margin: 5px;
+    background: #087e9b;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0baed2;
+}
+
+.panel {
+    background: #1c2b36;
+    padding: 20px;
+    margin-top: 15px;
+    border-radius: 10px;
+    border: 1px solid #345064;
+}
+
+pre {
+    color: #9cffb0;
+    white-space: pre-wrap;
+    line-height: 1.7;
+}
+
+.highlight {
+    color: #42d9ff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Function Execution Context</h1>
+
+<p>
+Every time a function is called, JavaScript creates
+a new Function Execution Context.
+</p>
+
+<button onclick="runFunction()">Call Function</button>
+<button onclick="resetDemo()">Reset</button>
+
+<div class="panel">
+<h2>JavaScript Code</h2>
+
+<pre>
+let globalVariable = "Earth";
+
+function launchRocket() {
+
+    let rocketName = "Starship";
+    let fuel = 100;
+
+    function burnFuel() {
+        fuel -= 20;
+
+        console.log(fuel);
+    }
+
+    burnFuel();
+}
+
+launchRocket();
+</pre>
+</div>
+
+<div class="panel">
+<h2>Execution Context</h2>
+<pre id="output">Waiting for function call...</pre>
+</div>
+
+<div class="panel">
+<h2>Execution Stack</h2>
+<pre id="stack">Global Execution Context</pre>
+</div>
+
+<div class="panel">
+<h2>Execution Details</h2>
+<p id="details">Click Call Function to begin.</p>
+</div>
+
+</div>
+
+<script>
+
+// GLOBAL EXECUTION CONTEXT
+let globalVariable = "Earth";
+
+let callCount = 0;
+
+// FUNCTION EXECUTION CONTEXT
+function launchRocket() {
+
+    // Local variables belong to this function context.
+    let rocketName = "Starship";
+
+    let fuel = 100;
+
+    // Display the function execution context.
+    document.getElementById("output").textContent =
+        "Function: launchRocket()\n" +
+        "rocketName: " + rocketName + "\n" +
+        "fuel: " + fuel + "\n" +
+        "Global Variable: " + globalVariable;
+
+    // INNER FUNCTION
+    function burnFuel() {
+
+        // Accesses the outer function's fuel variable.
+        fuel -= 20;
+
+        document.getElementById("output").textContent +=
+            "\n\nInner Function: burnFuel()\n" +
+            "Updated Fuel: " + fuel;
+    }
+
+    // Call the inner function.
+    burnFuel();
+
+}
+
+// BUTTON FUNCTION
+function runFunction() {
+
+    callCount++;
+
+    document.getElementById("stack").textContent =
+        "1. Global Execution Context\n" +
+        "2. launchRocket() Function Context\n" +
+        "3. burnFuel() Function Context\n" +
+        "4. burnFuel() finishes\n" +
+        "5. launchRocket() finishes\n" +
+        "6. Global Context continues";
+
+    document.getElementById("details").textContent =
+        "Function call #" + callCount +
+        ": JavaScript created a new execution context, " +
+        "executed the function, and removed its context " +
+        "when the function finished.";
+
+    launchRocket();
+
+}
+
+// RESET
+function resetDemo() {
+
+    callCount = 0;
+
+    document.getElementById("output").textContent =
+        "Waiting for function call...";
+
+    document.getElementById("stack").textContent =
+        "Global Execution Context";
+
+    document.getElementById("details").textContent =
+        "Click Call Function to begin.";
+
+}
+
+</script>
+
+</body>
+</html>
