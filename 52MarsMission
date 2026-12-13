@@ -1,0 +1,1045 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mars Starship Liftoff</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #171b22;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* MAIN MARTIAN LANDSCAPE */
+
+.mars-scene {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 550px;
+    overflow: hidden;
+    background:
+        linear-gradient(
+            180deg,
+            #202a34 0%,
+            #34313a 23%,
+            #9b4936 53%,
+            #e86c36 72%,
+            #4b2019 100%
+        );
+}
+
+/* SUNSET GLOW */
+
+.sunset {
+    position: absolute;
+    width: 600px;
+    height: 300px;
+    background: radial-gradient(
+        ellipse,
+        rgba(255,132,58,.8),
+        rgba(226,82,39,.2) 55%,
+        transparent 75%
+    );
+    left: 5%;
+    top: 25%;
+    filter: blur(20px);
+}
+
+/* DISTANT MOUNTAINS */
+
+.mountains {
+    position: absolute;
+    bottom: 25%;
+    width: 100%;
+    height: 250px;
+    background: #492b29;
+    clip-path: polygon(
+        0 75%, 10% 48%, 20% 65%,
+        31% 30%, 43% 65%, 56% 36%,
+        70% 67%, 82% 40%, 100% 68%,
+        100% 100%, 0 100%
+    );
+    opacity: .7;
+}
+
+.mountains.back {
+    bottom: 29%;
+    background: #754038;
+    opacity: .65;
+    transform: scaleX(1.2);
+}
+
+/* CLOUDS */
+
+.cloud {
+    position: absolute;
+    width: 360px;
+    height: 75px;
+    background: rgba(48,38,39,.65);
+    border-radius: 50%;
+    filter: blur(22px);
+    animation: cloudMove 16s ease-in-out infinite alternate;
+}
+
+.cloud:before,
+.cloud:after {
+    content: "";
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+}
+
+.cloud:before {
+    width: 180px;
+    height: 110px;
+    left: 55px;
+    top: -35px;
+}
+
+.cloud:after {
+    width: 200px;
+    height: 100px;
+    left: 170px;
+    top: -25px;
+}
+
+.cloud.one {
+    top: 42%;
+    left: -50px;
+}
+
+.cloud.two {
+    top: 52%;
+    right: -80px;
+    transform: scale(1.3);
+    animation-delay: 3s;
+}
+
+.cloud.three {
+    top: 34%;
+    left: 38%;
+    transform: scale(.8);
+    opacity: .5;
+}
+
+@keyframes cloudMove {
+    from { margin-left: -25px; }
+    to { margin-left: 45px; }
+}
+
+/* MARTIAN GROUND */
+
+.ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 31%;
+    background:
+        radial-gradient(ellipse at 20% 20%, #9c5134, transparent 45%),
+        radial-gradient(ellipse at 80% 10%, #c66b3e, transparent 50%),
+        linear-gradient(180deg, #8b422c, #54251d 75%, #301a18);
+    clip-path: polygon(
+        0 12%, 12% 5%, 24% 17%,
+        38% 9%, 53% 18%, 68% 8%,
+        82% 15%, 100% 4%, 100% 100%, 0 100%
+    );
+}
+
+/* GROUND ROCKS */
+
+.rock {
+    position: absolute;
+    bottom: 8%;
+    background: linear-gradient(135deg,#a05a3d,#39201b);
+    border-radius: 45% 55% 20% 20%;
+    box-shadow: inset -10px -8px 15px #321a17;
+}
+
+.rock.r1 {
+    width: 90px;
+    height: 35px;
+    left: 8%;
+}
+
+.rock.r2 {
+    width: 125px;
+    height: 50px;
+    left: 30%;
+    bottom: 12%;
+}
+
+.rock.r3 {
+    width: 100px;
+    height: 42px;
+    right: 8%;
+    bottom: 12%;
+}
+
+.rock.r4 {
+    width: 65px;
+    height: 30px;
+    right: 32%;
+}
+
+/* LANDING DUST */
+
+.dust {
+    position: absolute;
+    bottom: 25%;
+    left: 50%;
+    width: 300px;
+    height: 100px;
+    transform: translateX(-50%);
+    background: radial-gradient(
+        ellipse,
+        rgba(255,180,112,.75),
+        rgba(172,83,48,.35) 45%,
+        transparent 75%
+    );
+    filter: blur(15px);
+    animation: dustSpread 2s ease-out infinite alternate;
+}
+
+@keyframes dustSpread {
+    from { transform: translateX(-50%) scale(.65); }
+    to { transform: translateX(-50%) scale(1.5); }
+}
+
+/* STARSHIP POSITION */
+
+.starship-wrapper {
+    position: absolute;
+    left: 50%;
+    bottom: 29%;
+    width: 155px;
+    height: 410px;
+    transform: translateX(-50%);
+    z-index: 5;
+    animation: hover 2s ease-in-out infinite alternate;
+}
+
+.starship-wrapper.launching {
+    animation: liftoff 9s cubic-bezier(.3,.1,.6,1) forwards;
+}
+
+@keyframes hover {
+    from { transform: translate(-50%, 0); }
+    to { transform: translate(-50%, -7px); }
+}
+
+@keyframes liftoff {
+    0% {
+        transform: translate(-50%,0);
+    }
+    12% {
+        transform: translate(-50%,-20px);
+    }
+    35% {
+        transform: translate(-50%,-160px);
+    }
+    65% {
+        transform: translate(-50%,-450px);
+    }
+    100% {
+        transform: translate(-50%,-1100px);
+    }
+}
+
+/* STARSHIP BODY */
+
+.starship {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78px;
+    height: 320px;
+    background:
+        linear-gradient(
+            90deg,
+            #292d32 0%,
+            #69727b 13%,
+            #b8c0c4 28%,
+            #333b42 48%,
+            #9ca5aa 72%,
+            #272c33 100%
+        );
+    border-radius: 48% 48% 8% 8%;
+    border: 1px solid #252a30;
+    box-shadow: inset 0 0 15px #111;
+}
+
+/* NOSE CONE */
+
+.nose {
+    position: absolute;
+    width: 78px;
+    height: 105px;
+    top: -85px;
+    left: 0;
+    background: linear-gradient(
+        90deg,
+        #252a30,
+        #87919b,
+        #30363e
+    );
+    clip-path: polygon(50% 0,100% 100%,0 100%);
+    border-radius: 50% 50% 0 0;
+}
+
+/* METAL DETAILS */
+
+.ship-lines {
+    position: absolute;
+    inset: 15px 0;
+    background: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 36px,
+        rgba(10,10,10,.4) 37px,
+        rgba(255,255,255,.2) 39px
+    );
+}
+
+.ship-window {
+    position: absolute;
+    top: 95px;
+    left: 32px;
+    width: 12px;
+    height: 23px;
+    border: 2px solid #222;
+    border-radius: 45%;
+    background: #161d27;
+}
+
+/* STARSHIP FINS */
+
+.fin {
+    position: absolute;
+    bottom: 40px;
+    width: 35px;
+    height: 125px;
+    background: linear-gradient(90deg,#262b30,#9da6aa,#30363a);
+}
+
+.fin.left {
+    left: -27px;
+    clip-path: polygon(100% 0,100% 100%,0 100%,0 35%);
+}
+
+.fin.right {
+    right: -27px;
+    clip-path: polygon(0 0,100% 35%,100% 100%,0 100%);
+}
+
+/* ENGINE */
+
+.engine {
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 52px;
+    height: 30px;
+    background: #17191c;
+    border-radius: 0 0 12px 12px;
+    border: 2px solid #555;
+}
+
+/* ENGINE FLAMES */
+
+.flames {
+    position: absolute;
+    top: 315px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 3px;
+}
+
+.flame {
+    width: 18px;
+    height: 0;
+    background: linear-gradient(
+        180deg,
+        white 0%,
+        #fff3a0 20%,
+        #ff8a24 60%,
+        transparent 100%
+    );
+    border-radius: 50% 50% 80% 80%;
+    filter: blur(3px);
+    transition: height .3s;
+}
+
+.engines-on .flame {
+    height: 150px;
+    animation: engineFlicker .15s infinite alternate;
+}
+
+@keyframes engineFlicker {
+    from {
+        transform: scaleX(.8);
+        height: 120px;
+    }
+    to {
+        transform: scaleX(1.3);
+        height: 165px;
+    }
+}
+
+/* EXHAUST LIGHT */
+
+.engine-glow {
+    position: absolute;
+    top: 330px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 130px;
+    height: 170px;
+    background: radial-gradient(
+        ellipse,
+        rgba(255,239,173,.95),
+        rgba(255,104,35,.4) 40%,
+        transparent 75%
+    );
+    filter: blur(18px);
+    opacity: 0;
+    transition: opacity .3s;
+}
+
+.engines-on .engine-glow {
+    opacity: 1;
+}
+
+/* DUST PARTICLES */
+
+.dust-particles {
+    position: absolute;
+    left: 50%;
+    bottom: 27%;
+    z-index: 4;
+}
+
+.particle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #d88752;
+    border-radius: 50%;
+    opacity: 0;
+}
+
+.dust-active .particle {
+    animation: particleFly 2s ease-out infinite;
+}
+
+.particle:nth-child(1) { --x:-160px; --y:-40px; }
+.particle:nth-child(2) { --x:150px; --y:-75px; animation-delay:.2s; }
+.particle:nth-child(3) { --x:-90px; --y:-105px; animation-delay:.5s; }
+.particle:nth-child(4) { --x:95px; --y:-35px; animation-delay:.7s; }
+.particle:nth-child(5) { --x:210px; --y:-120px; animation-delay:.9s; }
+.particle:nth-child(6) { --x:-220px; --y:-100px; animation-delay:.3s; }
+
+@keyframes particleFly {
+    0% {
+        transform: translate(0,0) scale(.4);
+        opacity: .9;
+    }
+    100% {
+        transform: translate(var(--x),var(--y)) scale(2);
+        opacity: 0;
+    }
+}
+
+/* ASTRONAUTS */
+
+.astronauts {
+    position: absolute;
+    bottom: 12%;
+    right: 23%;
+    display: flex;
+    gap: 12px;
+    z-index: 8;
+    align-items: flex-end;
+}
+
+.astronaut {
+    position: relative;
+    width: 52px;
+    height: 145px;
+}
+
+/* HELMET */
+
+.helmet {
+    position: absolute;
+    top: 0;
+    left: 8px;
+    width: 36px;
+    height: 43px;
+    background: linear-gradient(90deg,#171a1e,#51585b,#171a1e);
+    border: 3px solid #222;
+    border-radius: 48% 48% 43% 43%;
+    box-shadow: inset 0 0 8px #999;
+}
+
+.visor {
+    position: absolute;
+    top: 11px;
+    left: 12px;
+    width: 28px;
+    height: 19px;
+    background: linear-gradient(110deg,#111,#39464b,#101419);
+    border-radius: 50%;
+    border: 1px solid #888;
+}
+
+/* SUIT */
+
+.body-suit {
+    position: absolute;
+    top: 40px;
+    left: 5px;
+    width: 42px;
+    height: 55px;
+    background: linear-gradient(90deg,#141719,#42494a,#111416);
+    border: 2px solid #17191a;
+    border-radius: 10px 10px 5px 5px;
+}
+
+.backpack {
+    position: absolute;
+    top: 47px;
+    left: -3px;
+    width: 13px;
+    height: 42px;
+    background: #343a3a;
+    border: 2px solid #161919;
+}
+
+.arm {
+    position: absolute;
+    top: 47px;
+    width: 11px;
+    height: 48px;
+    background: #333b3c;
+    border-radius: 8px;
+}
+
+.arm.left {
+    left: 0;
+    transform: rotate(12deg);
+}
+
+.arm.right {
+    right: -2px;
+    transform: rotate(-8deg);
+}
+
+.leg {
+    position: absolute;
+    top: 90px;
+    width: 16px;
+    height: 51px;
+    background: linear-gradient(90deg,#171b1d,#555a59,#1a1d1e);
+    border-radius: 4px;
+}
+
+.leg.left {
+    left: 8px;
+    transform: rotate(3deg);
+}
+
+.leg.right {
+    right: 5px;
+    transform: rotate(-3deg);
+}
+
+.boot {
+    position: absolute;
+    bottom: 0;
+    width: 21px;
+    height: 9px;
+    background: #101315;
+    border-radius: 5px;
+}
+
+.leg.left .boot { left: -3px; }
+.leg.right .boot { right: -3px; }
+
+/* ASTRONAUT WATCHING */
+
+.astronaut {
+    transform-origin: bottom center;
+    animation: watching 3s ease-in-out infinite alternate;
+}
+
+.astronaut:nth-child(2) {
+    animation-delay: .5s;
+    transform: scale(1.08);
+}
+
+@keyframes watching {
+    from { translate: 0 0; }
+    to { translate: 0 -2px; }
+}
+
+/* HUD */
+
+.hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: #fff;
+    z-index: 10;
+    text-shadow: 1px 2px 5px black;
+    line-height: 1.7;
+}
+
+.hud h2 {
+    color: #ffad75;
+    letter-spacing: 2px;
+    font-size: 19px;
+}
+
+.hud p {
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.launch-status {
+    color: #ffcc65;
+}
+
+/* BUTTONS */
+
+.controls {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 95%;
+}
+
+button {
+    padding: 13px 20px;
+    border: 1px solid #e3a27b;
+    background: linear-gradient(#db8552,#783b29);
+    color: white;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 4px;
+    box-shadow: 0 4px 0 #381e19;
+    transition: .2s;
+}
+
+button:hover {
+    background: linear-gradient(#ffb17a,#a44c2d);
+}
+
+button:active {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+
+.launching .dust {
+    animation: dustSpread .4s infinite alternate;
+}
+
+/* MOBILE */
+
+@media(max-width:600px) {
+    .astronauts {
+        right: 12%;
+        transform: scale(.75);
+        transform-origin: bottom right;
+    }
+
+    .starship-wrapper {
+        transform: translateX(-50%) scale(.8);
+    }
+
+    .hud h2 {
+        font-size: 15px;
+    }
+
+    button {
+        padding: 10px;
+        font-size: 10px;
+    }
+
+    .controls {
+        bottom: 12px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="mars-scene" id="scene">
+
+    <div class="sunset"></div>
+
+    <div class="cloud one"></div>
+    <div class="cloud two"></div>
+    <div class="cloud three"></div>
+
+    <div class="mountains back"></div>
+    <div class="mountains"></div>
+
+    <div class="ground"></div>
+
+    <!-- MARTIAN ROCKS -->
+
+    <div class="rock r1"></div>
+    <div class="rock r2"></div>
+    <div class="rock r3"></div>
+    <div class="rock r4"></div>
+
+    <!-- DUST CLOUD -->
+
+    <div class="dust" id="dust"></div>
+
+    <!-- STARSHIP -->
+
+    <div class="starship-wrapper" id="ship">
+
+        <div class="engine-glow"></div>
+
+        <div class="starship">
+
+            <div class="nose"></div>
+
+            <div class="ship-lines"></div>
+
+            <div class="ship-window"></div>
+
+            <div class="fin left"></div>
+            <div class="fin right"></div>
+
+            <div class="engine"></div>
+
+        </div>
+
+        <div class="flames" id="flames">
+            <div class="flame"></div>
+            <div class="flame"></div>
+            <div class="flame"></div>
+        </div>
+
+    </div>
+
+    <!-- DUST PARTICLES -->
+
+    <div class="dust-particles" id="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- TWO ASTRONAUTS -->
+
+    <div class="astronauts">
+
+        <div class="astronaut">
+
+            <div class="helmet"></div>
+            <div class="visor"></div>
+
+            <div class="backpack"></div>
+
+            <div class="body-suit"></div>
+
+            <div class="arm left"></div>
+            <div class="arm right"></div>
+
+            <div class="leg left">
+                <div class="boot"></div>
+            </div>
+
+            <div class="leg right">
+                <div class="boot"></div>
+            </div>
+
+        </div>
+
+        <div class="astronaut">
+
+            <div class="helmet"></div>
+            <div class="visor"></div>
+
+            <div class="backpack"></div>
+
+            <div class="body-suit"></div>
+
+            <div class="arm left"></div>
+            <div class="arm right"></div>
+
+            <div class="leg left">
+                <div class="boot"></div>
+            </div>
+
+            <div class="leg right">
+                <div class="boot"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MISSION HUD -->
+
+    <div class="hud">
+
+        <h2>MARS MISSION CONTROL</h2>
+
+        <p>MISSION: STARSHIP LIFTOFF</p>
+        <p>LOCATION: MARS SURFACE</p>
+        <p>SPACECRAFT: STARSHIP</p>
+
+        <p class="launch-status" id="status">
+            STATUS: READY FOR LIFTOFF
+        </p>
+
+        <p id="timer">MISSION TIME: 00:00</p>
+
+    </div>
+
+    <!-- ANIMATION CONTROLS -->
+
+    <div class="controls">
+
+        <button onclick="launch()">
+            🚀 LAUNCH STARSHIP
+        </button>
+
+        <button onclick="pause()">
+            ⏸ PAUSE
+        </button>
+
+        <button onclick="reset()">
+            ↻ RESET
+        </button>
+
+        <button onclick="engineTest()">
+            🔥 ENGINE TEST
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const ship = document.getElementById("ship");
+const scene = document.getElementById("scene");
+const statusText = document.getElementById("status");
+const particles = document.getElementById("particles");
+
+let launched = false;
+let paused = false;
+let launchStart = null;
+let timerInterval = null;
+let engineTesting = false;
+
+// ENGINE IGNITION
+
+function ignite() {
+
+    ship.classList.add("engines-on");
+    scene.classList.add("launching");
+    particles.classList.add("dust-active");
+
+    statusText.textContent = "STATUS: ENGINE IGNITION";
+
+}
+
+// STARSHIP LIFTOFF
+
+function launch() {
+
+    if (launched && !paused) return;
+
+    if (launched && paused) {
+        resume();
+        return;
+    }
+
+    launched = true;
+    paused = false;
+
+    ship.style.animation = "none";
+
+    void ship.offsetWidth;
+
+    ship.classList.add("engines-on");
+    particles.classList.add("dust-active");
+
+    ship.style.animation =
+        "liftoff 9s cubic-bezier(.3,.1,.6,1) forwards";
+
+    statusText.textContent =
+        "STATUS: STARSHIP ASCENDING";
+
+    launchStart = Date.now();
+
+    clearInterval(timerInterval);
+
+    let elapsed = 0;
+
+    timerInterval = setInterval(() => {
+
+        if (!paused) {
+
+            elapsed++;
+
+            const minutes = String(
+                Math.floor(elapsed / 60)
+            ).padStart(2, "0");
+
+            const seconds = String(
+                elapsed % 60
+            ).padStart(2, "0");
+
+            document.getElementById("timer").textContent =
+                "MISSION TIME: " + minutes + ":" + seconds;
+
+        }
+
+    }, 1000);
+
+    // Liftoff status
+
+    setTimeout(() => {
+        if (!paused && launched) {
+            statusText.textContent =
+                "STATUS: ASCENDING THROUGH ATMOSPHERE";
+        }
+    }, 3000);
+
+    setTimeout(() => {
+
+        if (launched && !paused) {
+
+            statusText.textContent =
+                "STATUS: STARSHIP IN FLIGHT";
+
+            ship.classList.remove("engines-on");
+            particles.classList.remove("dust-active");
+
+        }
+
+    }, 9000);
+
+}
+
+// PAUSE
+
+function pause() {
+
+    if (!launched || paused) return;
+
+    paused = true;
+
+    ship.style.animationPlayState = "paused";
+
+    statusText.textContent =
+        "STATUS: SIMULATION PAUSED";
+
+}
+
+// RESUME
+
+function resume() {
+
+    paused = false;
+
+    ship.style.animationPlayState = "running";
+
+    statusText.textContent =
+        "STATUS: STARSHIP ASCENDING";
+
+}
+
+// ENGINE TEST
+
+function engineTest() {
+
+    if (engineTesting) return;
+
+    engineTesting = true;
+
+    ignite();
+
+    statusText.textContent =
+        "STATUS: ENGINE TEST ACTIVE";
+
+    setTimeout(() => {
+
+        ship.classList.remove("engines-on");
+        particles.classList.remove("dust-active");
+
+        statusText.textContent =
+            "STATUS: ENGINE TEST COMPLETE";
+
+        engineTesting = false;
+
+    }, 3500);
+
+}
+
+// RESET
+
+function reset() {
+
+    launched = false;
+    paused = false;
+    engineTesting = false;
+
+    clearInterval(timerInterval);
+
+    ship.style.animation = "none";
+
+    void ship.offsetWidth;
+
+    ship.classList.remove("engines-on");
+
+    ship.style.animation =
+        "hover 2s ease-in-out infinite alternate";
+
+    particles.classList.remove("dust-active");
+
+    statusText.textContent =
+        "STATUS: READY FOR LIFTOFF";
+
+    document.getElementById("timer").textContent =
+        "MISSION TIME: 00:00";
+
+}
+
+</script>
+
+</body>
+</html>
