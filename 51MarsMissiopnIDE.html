@@ -1,0 +1,891 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mars Mission Control IDE</title>
+
+<style>
+:root {
+    --ide: #b8b8b8;
+    --panel: #d2d2d2;
+    --border: #777;
+    --editor: #202124;
+    --text: #e5e5e5;
+    --yellow: #ffe45c;
+    --orange: #d66b37;
+    --green: #8acb88;
+    --blue: #72b7e8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #999;
+    font-family: Consolas, monospace;
+    color: #222;
+}
+
+/* TOP MENU */
+
+header {
+    background: #bcbcbc;
+    border-bottom: 2px solid #777;
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.menu {
+    display: flex;
+    gap: 5px;
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+}
+
+.menu li {
+    position: relative;
+}
+
+.menu a {
+    display: block;
+    color: #222;
+    text-decoration: none;
+    padding: 9px 13px;
+    background: #ccc;
+    border: 1px solid #888;
+    cursor: pointer;
+}
+
+.menu a:hover {
+    background: #e8e8e8;
+}
+
+.menu li ul {
+    display: none;
+    position: absolute;
+    z-index: 20;
+    top: 100%;
+    left: 0;
+    min-width: 190px;
+    padding: 0;
+    list-style: none;
+    background: #ccc;
+}
+
+.menu li:hover > ul {
+    display: block;
+}
+
+.menu li ul li ul {
+    left: 100%;
+    top: 0;
+}
+
+/* MAIN LAYOUT */
+
+.container {
+    padding: 15px;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 10px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 12px;
+}
+
+.panel-title {
+    font-weight: bold;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #888;
+    margin-bottom: 10px;
+}
+
+.project-item {
+    padding: 8px;
+    cursor: pointer;
+}
+
+.project-item:hover {
+    background: #eee;
+}
+
+.editor {
+    background: var(--editor);
+    color: var(--text);
+    min-height: 400px;
+    padding: 18px;
+    overflow-x: auto;
+}
+
+.editor h3 {
+    color: var(--yellow);
+}
+
+.code {
+    white-space: pre-wrap;
+    line-height: 1.7;
+    font-size: 13px;
+}
+
+.keyword { color: #c792ea; }
+.string { color: #c3e88d; }
+.function { color: #82aaff; }
+.comment { color: #777; }
+.number { color: #f78c6c; }
+
+/* STARSHIP TERMINAL */
+
+.terminal {
+    background: #050505;
+    color: var(--yellow);
+    padding: 18px;
+    margin-bottom: 12px;
+    border: 2px solid #555;
+    box-shadow: inset 0 0 20px #222;
+}
+
+.terminal h3 {
+    color: var(--yellow);
+    margin-top: 0;
+}
+
+.ascii {
+    font-size: 12px;
+    line-height: 1.15;
+    white-space: pre;
+    overflow-x: auto;
+    color: #ffdc38;
+}
+
+.terminal-data {
+    color: #e9d46a;
+    line-height: 1.8;
+    font-size: 13px;
+}
+
+/* DESTINATIONS */
+
+.destinations {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin: 15px 0;
+}
+
+.destination {
+    background: #999;
+    color: #171717;
+    border: 2px solid #555;
+    padding: 13px 7px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #555;
+    transition: .15s;
+}
+
+.destination:hover {
+    background: #e1a17a;
+}
+
+.destination:active {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+
+.destination.active {
+    background: #e5a17a;
+    border-color: #853d22;
+}
+
+/* MARS INFORMATION */
+
+.mars-info {
+    background: #e0ded9;
+    border: 1px solid #777;
+    padding: 15px;
+    margin-bottom: 12px;
+}
+
+.mars-info h2 {
+    color: #9b4827;
+    margin-top: 0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.stat {
+    background: #c1c1c1;
+    padding: 12px;
+    border: 1px solid #888;
+}
+
+.stat strong {
+    display: block;
+    font-size: 20px;
+    color: #9a492c;
+}
+
+.status {
+    color: #26743b;
+    font-weight: bold;
+}
+
+footer {
+    background: #bbb;
+    border-top: 2px solid #777;
+    padding: 12px;
+    text-align: center;
+    margin-top: 15px;
+}
+
+@media(max-width: 750px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .destinations {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .menu {
+        flex-wrap: wrap;
+    }
+
+    .menu li ul li ul {
+        left: auto;
+        right: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🚀 MARS MISSION CONTROL IDE</h2>
+
+    <nav>
+        <ul class="menu">
+
+            <li>
+                <a href="#">File ▾</a>
+                <ul>
+                    <li><a href="#" onclick="resetMission()">New Mission</a></li>
+                    <li><a href="#" onclick="showCode()">Open Mars Code</a></li>
+                    <li><a href="#" onclick="resetMission()">Reset Project</a></li>
+                </ul>
+            </li>
+
+            <li>
+                <a href="#">Edit ▾</a>
+                <ul>
+                    <li><a href="#" onclick="copyCode()">Copy Code</a></li>
+                    <li><a href="#" onclick="showCode()">View Source</a></li>
+                </ul>
+            </li>
+
+            <li>
+                <a href="#">Mars ▾</a>
+                <ul>
+                    <li>
+                        <a href="#">Polar Regions ▸</a>
+                        <ul>
+                            <li><a href="#" onclick="selectPlace('South Pole')">South Pole</a></li>
+                            <li><a href="#" onclick="selectPlace('North Pole')">North Pole</a></li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        <a href="#">Geography ▸</a>
+                        <ul>
+                            <li><a href="#" onclick="selectPlace('Olympus Mons')">Olympus Mons</a></li>
+                            <li><a href="#" onclick="selectPlace('Valles Marineris')">Valles Marineris</a></li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        <a href="#">Craters ▸</a>
+                        <ul>
+                            <li><a href="#" onclick="selectPlace('Gale Crater')">Gale Crater</a></li>
+                            <li><a href="#" onclick="selectPlace('Jezero Crater')">Jezero Crater</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+
+            <li>
+                <a href="#">Run ▾</a>
+                <ul>
+                    <li><a href="#" onclick="launchMission()">Launch Mission</a></li>
+                    <li><a href="#" onclick="resetMission()">Reset Simulation</a></li>
+                </ul>
+            </li>
+
+            <li>
+                <a href="#">Help ▾</a>
+                <ul>
+                    <li><a href="#" onclick="alert('Mars Mission Control IDE v1.0')">About IDE</a></li>
+                    <li><a href="#" onclick="alert('Select a Mars destination to explore.')">Instructions</a></li>
+                </ul>
+            </li>
+
+        </ul>
+    </nav>
+</header>
+
+<div class="container">
+
+    <!-- ASCII STARSHIP TERMINAL -->
+
+    <section class="terminal">
+
+        <h3>STARSHIP COMMAND TERMINAL // TX-001</h3>
+
+        <div class="ascii">
+                  /\
+                 /  \
+                /    \
+               /      \
+              /        \
+             /__________\
+             |          |
+             | STARSHIP |
+             |          |
+             |          |
+             |          |
+             |          |
+             |          |
+             |          |
+             |          |
+             |__________|
+              /|  ||  |\
+             /_|__||__|_\
+                / || \
+               /  ||  \
+              /___||___\
+                 /  \
+                /____\
+        </div>
+
+        <div class="terminal-data">
+            <div>MISSION: <span id="terminalMission">MARS EXPLORATION</span></div>
+            <div>DESTINATION: <span id="terminalDestination">OLYMPUS MONS</span></div>
+            <div>SPACECRAFT: STARSHIP</div>
+            <div>STATUS: <span id="terminalStatus">STANDBY</span></div>
+            <div>COMPUTER: ONLINE</div>
+        </div>
+
+    </section>
+
+    <!-- PROJECT WORKSPACE -->
+
+    <div class="workspace">
+
+        <!-- LEFT PROJECT EXPLORER -->
+
+        <aside class="panel">
+
+            <div class="panel-title">PROJECT EXPLORER</div>
+
+            <div class="project-item">📁 Mars-Project</div>
+            <div class="project-item"> ├── 📁 Starship</div>
+            <div class="project-item"> │ ├── Starship.js</div>
+            <div class="project-item"> │ └── Engine.js</div>
+            <div class="project-item"> ├── 📁 Geography</div>
+            <div class="project-item"> │ ├── Poles.js</div>
+            <div class="project-item"> │ ├── Olympus.js</div>
+            <div class="project-item"> │ └── Valles.js</div>
+            <div class="project-item"> ├── 📁 Craters</div>
+            <div class="project-item"> │ ├── Gale.js</div>
+            <div class="project-item"> │ └── Jezero.js</div>
+            <div class="project-item"> └── Mars.js</div>
+
+            <hr>
+
+            <div class="panel-title">MISSION CONTROLS</div>
+
+            <button class="destination" onclick="launchMission()">
+                ▶ LAUNCH STARSHIP
+            </button>
+
+            <button class="destination" onclick="resetMission()">
+                ↻ RESET
+            </button>
+
+            <p>System: <span class="status">ONLINE</span></p>
+        </aside>
+
+        <!-- RIGHT EDITOR -->
+
+        <main>
+
+            <section class="mars-info">
+
+                <h2>🔴 MARS GEOGRAPHICAL EXPLORER</h2>
+
+                <p>
+                    Welcome to Mars Mission Control.
+                    Select a geographical destination to inspect
+                    the region and view its JavaScript source code.
+                </p>
+
+                <div class="stats">
+                    <div class="stat">
+                        <strong>6,779 km</strong>
+                        Mars Diameter
+                    </div>
+
+                    <div class="stat">
+                        <strong>225M km</strong>
+                        Average Distance from Sun
+                    </div>
+
+                    <div class="stat">
+                        <strong>24.6 Hours</strong>
+                        Sol Duration
+                    </div>
+                </div>
+
+            </section>
+
+            <div class="panel">
+                <div class="panel-title">MARS DESTINATION SELECTOR</div>
+
+                <div class="destinations">
+
+                    <button class="destination active"
+                    onclick="selectPlace('South Pole')">
+                        SOUTH POLE
+                    </button>
+
+                    <button class="destination"
+                    onclick="selectPlace('North Pole')">
+                        NORTH POLE
+                    </button>
+
+                    <button class="destination"
+                    onclick="selectPlace('Olympus Mons')">
+                        OLYMPUS MONS
+                    </button>
+
+                    <button class="destination"
+                    onclick="selectPlace('Valles Marineris')">
+                        VALLES MARINERIS
+                    </button>
+
+                    <button class="destination"
+                    onclick="selectPlace('Gale Crater')">
+                        GALE CRATER
+                    </button>
+
+                    <button class="destination"
+                    onclick="selectPlace('Jezero Crater')">
+                        JEZERO CRATER
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- DESTINATION DETAILS -->
+
+            <section class="mars-info">
+
+                <h2 id="placeTitle">South Pole</h2>
+
+                <p id="placeDescription">
+                    Mars southern polar region contains extensive
+                    carbon dioxide and water ice deposits.
+                </p>
+
+                <p><strong>Region:</strong>
+                <span id="placeRegion">Southern Hemisphere</span></p>
+
+                <p><strong>Mission Objective:</strong>
+                <span id="placeObjective">Investigate polar ice.</span></p>
+
+                <p><strong>Coordinates:</strong>
+                <span id="placeCoordinates">90° S</span></p>
+
+            </section>
+
+            <!-- JAVASCRIPT EDITOR -->
+
+            <section class="editor">
+
+                <h3>📄 MarsMission.js</h3>
+
+                <div style="color:#888;border-bottom:1px solid #555;padding-bottom:10px;">
+                    JavaScript Source Editor | Mars Project
+                </div>
+
+                <pre class="code" id="codeDisplay"></pre>
+
+                <br>
+
+                <button class="destination" onclick="launchMission()">
+                    ▶ RUN CODE
+                </button>
+
+                <button class="destination" onclick="copyCode()">
+                    COPY SOURCE
+                </button>
+
+            </section>
+
+            <!-- OUTPUT CONSOLE -->
+
+            <section class="terminal" style="margin-top:12px;">
+
+                <h3>OUTPUT CONSOLE</h3>
+
+                <div id="output" class="terminal-data">
+                    > Mars system initialized.<br>
+                    > Waiting for destination selection...<br>
+                    > Starship computer online.
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+<footer>
+    MARS MISSION CONTROL IDE | STARSHIP EXPLORATION SYSTEM | 2026
+</footer>
+
+<script>
+
+// MARS DESTINATION DATABASE
+
+const marsLocations = {
+
+    "South Pole": {
+        description:
+        "Mars southern polar region contains extensive carbon dioxide and water ice deposits.",
+
+        region: "Southern Hemisphere",
+        objective: "Investigate polar ice deposits.",
+        coordinates: "90° S",
+
+        code: `
+class SouthPoleMission {
+
+    constructor() {
+        this.destination = "South Pole";
+        this.temperature = -125;
+        this.ice = true;
+    }
+
+    explore() {
+        console.log("Investigating southern polar ice.");
+        return this.destination;
+    }
+}
+
+const mission = new SouthPoleMission();
+mission.explore();
+`
+    },
+
+    "North Pole": {
+        description:
+        "The Martian northern polar cap contains layered water ice and seasonal carbon dioxide frost.",
+
+        region: "Northern Hemisphere",
+        objective: "Analyze northern polar layers.",
+        coordinates: "90° N",
+
+        code: `
+class NorthPoleMission {
+
+    constructor() {
+        this.destination = "North Pole";
+        this.iceLayers = true;
+    }
+
+    explore() {
+        console.log("Scanning northern ice cap.");
+        return this.destination;
+    }
+}
+
+const mission = new NorthPoleMission();
+mission.explore();
+`
+    },
+
+    "Olympus Mons": {
+        description:
+        "Olympus Mons is the largest known volcano in the solar system, rising approximately 22 km above the surrounding plains.",
+
+        region: "Tharsis Region",
+        objective: "Survey the giant shield volcano.",
+        coordinates: "18.65° N, 226.2° E",
+
+        code: `
+class OlympusMonsMission {
+
+    constructor() {
+        this.destination = "Olympus Mons";
+        this.type = "Shield Volcano";
+        this.heightKm = 22;
+    }
+
+    explore() {
+        console.log("Surveying Olympus Mons.");
+        console.log("Elevation:", this.heightKm);
+    }
+}
+
+const mission = new OlympusMonsMission();
+mission.explore();
+`
+    },
+
+    "Valles Marineris": {
+        description:
+        "Valles Marineris is an enormous canyon system extending across the Martian surface.",
+
+        region: "Equatorial Mars",
+        objective: "Map the canyon network.",
+        coordinates: "13° S, 300° E",
+
+        code: `
+class VallesMarinerisMission {
+
+    constructor() {
+        this.destination = "Valles Marineris";
+        this.type = "Canyon System";
+        this.lengthKm = 4000;
+    }
+
+    explore() {
+        console.log("Mapping canyon system.");
+        console.log("Length:", this.lengthKm);
+    }
+}
+
+const mission = new VallesMarinerisMission();
+mission.explore();
+`
+    },
+
+    "Gale Crater": {
+        description:
+        "Gale Crater is an ancient impact basin explored by NASA's Curiosity rover. It contains Mount Sharp.",
+
+        region: "Aeolis Region",
+        objective: "Study ancient sedimentary rocks.",
+        coordinates: "5.4° S, 137.8° E",
+
+        code: `
+class GaleCraterMission {
+
+    constructor() {
+        this.destination = "Gale Crater";
+        this.rover = "Curiosity";
+        this.mountain = "Mount Sharp";
+    }
+
+    explore() {
+        console.log("Analyzing Gale Crater.");
+        console.log("Rover:", this.rover);
+    }
+}
+
+const mission = new GaleCraterMission();
+mission.explore();
+`
+    },
+
+    "Jezero Crater": {
+        description:
+        "Jezero Crater is an ancient lake basin and river delta explored by NASA's Perseverance rover.",
+
+        region: "Isidis Planitia",
+        objective: "Investigate ancient lake deposits.",
+        coordinates: "18.4° N, 77.7° E",
+
+        code: `
+class JezeroCraterMission {
+
+    constructor() {
+        this.destination = "Jezero Crater";
+        this.rover = "Perseverance";
+        this.delta = true;
+    }
+
+    explore() {
+        console.log("Investigating ancient river delta.");
+        console.log("Rover:", this.rover);
+    }
+}
+
+const mission = new JezeroCraterMission();
+mission.explore();
+`
+    }
+
+};
+
+// CURRENT MISSION
+
+let currentDestination = "South Pole";
+
+// SELECT MARS DESTINATION
+
+function selectPlace(name) {
+
+    const place = marsLocations[name];
+
+    if (!place) return;
+
+    currentDestination = name;
+
+    document.getElementById("placeTitle").textContent = name;
+
+    document.getElementById("placeDescription").textContent =
+        place.description;
+
+    document.getElementById("placeRegion").textContent =
+        place.region;
+
+    document.getElementById("placeObjective").textContent =
+        place.objective;
+
+    document.getElementById("placeCoordinates").textContent =
+        place.coordinates;
+
+    document.getElementById("terminalDestination").textContent =
+        name.toUpperCase();
+
+    document.getElementById("codeDisplay").textContent =
+        place.code.trim();
+
+    document.getElementById("output").innerHTML =
+        "> Destination selected: " + name +
+        "<br>> Geographic data loaded." +
+        "<br>> JavaScript source loaded." +
+        "<br>> Awaiting mission launch.";
+
+    // Update selected button
+
+    document.querySelectorAll(".destination").forEach(button => {
+
+        button.classList.remove("active");
+
+        if (button.textContent.trim() === name.toUpperCase()) {
+            button.classList.add("active");
+        }
+
+    });
+
+}
+
+// LAUNCH MISSION
+
+function launchMission() {
+
+    const place = marsLocations[currentDestination];
+
+    document.getElementById("terminalStatus").textContent =
+        "MISSION ACTIVE";
+
+    document.getElementById("terminalMission").textContent =
+        "STARSHIP EXPLORATION";
+
+    document.getElementById("output").innerHTML =
+        "> STARSHIP LAUNCH SEQUENCE INITIATED." +
+        "<br>> Destination: " + currentDestination +
+        "<br>> Objective: " + place.objective +
+        "<br>> Navigation system: ONLINE." +
+        "<br>> Mission status: ACTIVE.";
+
+}
+
+// RESET MISSION
+
+function resetMission() {
+
+    document.getElementById("terminalStatus").textContent =
+        "STANDBY";
+
+    document.getElementById("terminalMission").textContent =
+        "MARS EXPLORATION";
+
+    document.getElementById("output").innerHTML =
+        "> Mission reset." +
+        "<br>> Starship standing by.";
+
+    selectPlace("South Pole");
+
+}
+
+// DISPLAY SOURCE
+
+function showCode() {
+
+    document.getElementById("codeDisplay").textContent =
+        marsLocations[currentDestination].code.trim();
+
+}
+
+// COPY SOURCE
+
+function copyCode() {
+
+    const source = marsLocations[currentDestination].code;
+
+    navigator.clipboard.writeText(source).then(() => {
+
+        document.getElementById("output").innerHTML =
+            "> JavaScript source copied to clipboard.";
+
+    }).catch(() => {
+
+        document.getElementById("output").textContent =
+            "Clipboard access unavailable.";
+
+    });
+
+}
+
+// INITIALIZE PROJECT
+
+selectPlace("South Pole");
+
+</script>
+
+</body>
+</html>
