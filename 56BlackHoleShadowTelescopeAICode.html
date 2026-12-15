@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black Hole Shadow Telescope</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #050505;
+    color: #eee;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    text-align: center;
+    padding: 27px 15px;
+    background: linear-gradient(90deg,#100b08,#241308,#100b08);
+    border-bottom: 1px solid #75431e;
+}
+
+header h1 {
+    color: #ffbd73;
+    letter-spacing: 4px;
+    font-size: 25px;
+}
+
+header p {
+    color: #987b63;
+    margin-top: 10px;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.dashboard {
+    max-width: 1400px;
+    margin: auto;
+    padding: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.stat {
+    background: #120e0b;
+    border: 1px solid #49301d;
+    padding: 16px;
+    border-radius: 6px;
+}
+
+.stat span {
+    color: #a58b72;
+    font-size: 11px;
+}
+
+.stat strong {
+    display: block;
+    color: #ffb56a;
+    margin-top: 9px;
+    font-size: 21px;
+}
+
+.scene {
+    position: relative;
+    height: 570px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center,#21150e,#080808 65%,#020202);
+    border: 1px solid #754b2b;
+    border-radius: 9px;
+}
+
+#space {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.scene-label {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    color: #ffbd7c;
+    font-size: 11px;
+    letter-spacing: 2px;
+    pointer-events: none;
+}
+
+.observation {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    padding: 9px 13px;
+    background: #24170dcc;
+    border: 1px solid #80512b;
+    color: #ffc78f;
+    font-size: 10px;
+}
+
+.panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 17px;
+}
+
+.panel {
+    padding: 20px;
+    background: #120e0b;
+    border: 1px solid #49301d;
+    border-radius: 7px;
+}
+
+.panel h2 {
+    color: #ffb56a;
+    font-size: 14px;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+}
+
+.buttons {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+button {
+    background: #25180f;
+    border: 1px solid #9a6032;
+    color: #ffdbb8;
+    padding: 12px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: .2s;
+    font-weight: bold;
+}
+
+button:hover,button.active {
+    background: #a45a24;
+    box-shadow: 0 0 18px #ff8a3d66;
+}
+
+.slider {
+    margin-bottom: 20px;
+}
+
+.slider label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #c4a98e;
+    margin-bottom: 10px;
+}
+
+input[type=range] {
+    width: 100%;
+    accent-color: #ff943e;
+}
+
+.readout {
+    margin-top: 17px;
+    background: #080705;
+    border: 1px solid #49301d;
+    padding: 18px;
+    border-radius: 7px;
+}
+
+.readout h2 {
+    font-size: 13px;
+    color: #ffb56a;
+    margin-bottom: 12px;
+}
+
+.readout p {
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 2;
+    color: #bda48b;
+}
+
+.status {
+    color: #72dba3;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #766454;
+    font-size: 11px;
+}
+
+@media(max-width:750px) {
+    .stats { grid-template-columns: repeat(2,1fr); }
+    .panels { grid-template-columns: 1fr; }
+    .scene { height: 390px; }
+    header h1 { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>BLACK HOLE SHADOW TELESCOPE</h1>
+    <p>DEEP SPACE OBSERVATORY // GRAVITATIONAL LENSING</p>
+</header>
+
+<main class="dashboard">
+
+<section class="stats">
+    <div class="stat">
+        <span>OBSERVATION TIME</span>
+        <strong id="time">00:00</strong>
+    </div>
+    <div class="stat">
+        <span>PHOTON RING RADIUS</span>
+        <strong id="ringStat">125 PX</strong>
+    </div>
+    <div class="stat">
+        <span>DISK TEMPERATURE</span>
+        <strong>10⁹ K</strong>
+    </div>
+    <div class="stat">
+        <span>TELESCOPE STATUS</span>
+        <strong id="telescopeStatus">ACTIVE</strong>
+    </div>
+</section>
+
+<section class="scene">
+    <div class="scene-label">LIVE TELESCOPE FEED // M87* SIMULATION</div>
+    <div class="observation" id="mode">OBSERVATION MODE: STANDARD</div>
+    <canvas id="space"></canvas>
+</section>
+
+<section class="panels">
+
+<div class="panel">
+    <h2>TELESCOPE CONTROLS</h2>
+    <div class="buttons">
+        <button id="play">▶ PLAY</button>
+        <button id="pause">Ⅱ PAUSE</button>
+        <button id="reset">↻ RESET</button>
+        <button id="observe">◎ OBSERVE</button>
+        <button id="lens" class="active">LENSING ON</button>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>BLACK HOLE VISUAL SETTINGS</h2>
+
+    <div class="slider">
+        <label>Disk Brightness <strong id="brightnessValue">1.0</strong></label>
+        <input type="range" id="brightness" min=".2" max="2.5" step=".1" value="1">
+    </div>
+
+    <div class="slider">
+        <label>Rotation Speed <strong id="rotationValue">1.0</strong></label>
+        <input type="range" id="rotation" min="0" max="3" step=".1" value="1">
+    </div>
+
+    <div class="slider">
+        <label>Photon Ring Size <strong id="ringValue">125</strong></label>
+        <input type="range" id="ring" min="65" max="180" value="125">
+    </div>
+
+    <div class="slider">
+        <label>Glow Intensity <strong id="glowValue">30</strong></label>
+        <input type="range" id="glow" min="0" max="60" value="30">
+    </div>
+</div>
+
+</section>
+
+<section class="readout">
+    <h2>OBSERVATORY EVENT LOG</h2>
+    <p id="log" class="status">[SYSTEM] Telescope initializing...</p>
+</section>
+
+</main>
+
+<footer>
+    BLACK HOLE OBSERVATORY // VISUAL ASTROPHYSICS LAB
+    <br><br>
+    Educational artistic simulation. Not an actual telescope image or relativistic ray-tracing model.
+</footer>
+
+<script>
+const canvas = document.getElementById("space");
+const ctx = canvas.getContext("2d");
+
+let running = true;
+let lensing = true;
+let time = 0;
+let brightness = 1;
+let rotation = 1;
+let ringSize = 125;
+let glow = 30;
+let lastFrame = 0;
+let observation = false;
+
+let stars = [];
+
+function resize() {
+    const rect = canvas.getBoundingClientRect();
+
+    canvas.width = rect.width * devicePixelRatio;
+    canvas.height = rect.height * devicePixelRatio;
+
+    ctx.setTransform(
+        devicePixelRatio,0,0,
+        devicePixelRatio,0,0
+    );
+
+    stars = Array.from({length:180},()=>({
+        x:Math.random()*rect.width,
+        y:Math.random()*rect.height,
+        r:Math.random()*1.5,
+        alpha:Math.random()
+    }));
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+function log(message) {
+    document.getElementById("log").textContent =
+        `[${time.toFixed(1)}s] ${message}`;
+}
+
+// Background stars.
+function drawStars(w,h) {
+    stars.forEach(star=>{
+        const flicker = .3 + Math.sin(time*2+star.alpha*10)*.3;
+
+        ctx.fillStyle = `rgba(255,230,200,${flicker})`;
+
+        ctx.beginPath();
+        ctx.arc(star.x,star.y,star.r,0,Math.PI*2);
+        ctx.fill();
+    });
+}
+
+// Gravitational lensing arcs.
+function drawLensing(cx,cy) {
+    if(!lensing) return;
+
+    ctx.save();
+    ctx.translate(cx,cy);
+
+    for(let i=0;i<7;i++) {
+        ctx.beginPath();
+
+        ctx.ellipse(
+            0,0,
+            ringSize*(1.35+i*.14),
+            ringSize*(.48+i*.07),
+            0,0,Math.PI*2
+        );
+
+        ctx.strokeStyle =
+            `rgba(255,150,70,${.10-i*.009})`;
+
+        ctx.lineWidth = 3;
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+// Accretion disk.
+function drawDisk(cx,cy) {
+
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(time*rotation*.4);
+
+    for(let i=0;i<12;i++) {
+
+        const rx = ringSize*(1.05+i*.035);
+        const ry = ringSize*(.27+i*.018);
+
+        const gradient = ctx.createLinearGradient(
+            -rx,0,rx,0
+        );
+
+        gradient.addColorStop(0,"#ff4300");
+        gradient.addColorStop(.25,"#ffb12e");
+        gradient.addColorStop(.5,"#fff0b0");
+        gradient.addColorStop(.75,"#ff8424");
+        gradient.addColorStop(1,"#7a240c");
+
+        ctx.beginPath();
+
+        ctx.ellipse(
+            0,0,rx,ry,
+            Math.sin(time*rotation)*.04,
+            0,Math.PI*2
+        );
+
+        ctx.strokeStyle=gradient;
+        ctx.lineWidth=5-i*.25;
+        ctx.globalAlpha=brightness*.35;
+        ctx.shadowBlur=glow;
+        ctx.shadowColor="#ff802b";
+        ctx.stroke();
+    }
+
+    ctx.globalAlpha=1;
+    ctx.shadowBlur=0;
+    ctx.restore();
+}
+
+// Photon ring.
+function drawPhotonRing(cx,cy) {
+
+    const pulse = Math.sin(time*2)*2;
+
+    ctx.save();
+
+    ctx.shadowBlur=glow+15;
+    ctx.shadowColor="#ffc16a";
+
+    const gradient = ctx.createLinearGradient(
+        cx-ringSize,cy-ringSize,
+        cx+ringSize,cy+ringSize
+    );
+
+    gradient.addColorStop(0,"#ff8a31");
+    gradient.addColorStop(.35,"#fff2c2");
+    gradient.addColorStop(.65,"#ffb34d");
+    gradient.addColorStop(1,"#ff4e0c");
+
+    ctx.beginPath();
+
+    ctx.arc(
+        cx,cy,
+        ringSize*.68+pulse,
+        0,Math.PI*2
+    );
+
+    ctx.strokeStyle=gradient;
+    ctx.lineWidth=8;
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+// Event horizon: the black shadow.
+function drawShadow(cx,cy) {
+
+    const r=ringSize*.49;
+
+    const gradient=ctx.createRadialGradient(
+        cx,cy,0,cx,cy,r
+    );
+
+    gradient.addColorStop(0,"#000000");
+    gradient.addColorStop(.8,"#000000");
+    gradient.addColorStop(1,"#050302");
+
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fillStyle=gradient;
+    ctx.fill();
+
+    ctx.strokeStyle="#080605";
+    ctx.lineWidth=3;
+    ctx.stroke();
+}
+
+// Animated hot spots in the disk.
+function drawHotSpots(cx,cy) {
+
+    for(let i=0;i<9;i++) {
+
+        const angle=time*rotation+i*.7;
+        const x=cx+Math.cos(angle)*ringSize*1.15;
+        const y=cy+Math.sin(angle)*ringSize*.28;
+
+        ctx.beginPath();
+        ctx.arc(x,y,3+i%3,0,Math.PI*2);
+
+        ctx.fillStyle="#fff2b0";
+        ctx.shadowBlur=15;
+        ctx.shadowColor="#ff741d";
+        ctx.globalAlpha=brightness*.7;
+        ctx.fill();
+        ctx.globalAlpha=1;
+    }
+
+    ctx.shadowBlur=0;
+}
+
+function draw() {
+
+    const w=canvas.clientWidth;
+    const h=canvas.clientHeight;
+
+    ctx.clearRect(0,0,w,h);
+
+    drawStars(w,h);
+
+    const cx=w/2;
+    const cy=h/2;
+
+    // Draw the simulated black hole.
+    drawLensing(cx,cy);
+    drawDisk(cx,cy);
+    drawPhotonRing(cx,cy);
+    drawShadow(cx,cy);
+    drawHotSpots(cx,cy);
+
+    // Crosshair telescope reticle.
+    if(observation) {
+
+        ctx.strokeStyle="rgba(255,190,120,.5)";
+        ctx.lineWidth=1;
+
+        ctx.beginPath();
+        ctx.moveTo(cx-200,cy);
+        ctx.lineTo(cx+200,cy);
+        ctx.moveTo(cx,cy-200);
+        ctx.lineTo(cx,cy+200);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx,cy,ringSize*1.7,0,Math.PI*2);
+        ctx.stroke();
+    }
+
+    // Coordinates.
+    ctx.fillStyle="#ffbd82";
+    ctx.font="11px monospace";
+    ctx.fillText("RA: 12h 30m 49.4s",20,h-35);
+    ctx.fillText("DEC: +12° 23' 28\"",20,h-18);
+
+    document.getElementById("time").textContent =
+        time.toFixed(0)+" SEC";
+
+    document.getElementById("ringStat").textContent =
+        Math.round(ringSize*.68)+" PX";
+}
+
+function animate(timestamp) {
+
+    requestAnimationFrame(animate);
+
+    if(!lastFrame) lastFrame=timestamp;
+
+    const dt=Math.min((timestamp-lastFrame)/1000,.05);
+    lastFrame=timestamp;
+
+    if(running) time+=dt;
+
+    draw();
+}
+
+document.getElementById("play").onclick=()=>{
+    running=true;
+    log("Telescope observation resumed.");
+};
+
+document.getElementById("pause").onclick=()=>{
+    running=false;
+    log("Observation paused.");
+};
+
+document.getElementById("reset").onclick=()=>{
+    time=0;
+    running=true;
+    brightness=1;
+    rotation=1;
+    ringSize=125;
+    glow=30;
+
+    document.getElementById("brightness").value=1;
+    document.getElementById("rotation").value=1;
+    document.getElementById("ring").value=125;
+    document.getElementById("glow").value=30;
+
+    updateLabels();
+    log("Telescope configuration reset.");
+};
+
+document.getElementById("observe").onclick=()=>{
+    observation=!observation;
+
+    document.getElementById("mode").textContent=
+        observation?"OBSERVATION MODE: TELESCOPE":"OBSERVATION MODE: STANDARD";
+
+    log(observation?"Telescope targeting activated.":"Telescope targeting disabled.");
+};
+
+document.getElementById("lens").onclick=function(){
+    lensing=!lensing;
+
+    this.textContent=lensing?"LENSING ON":"LENSING OFF";
+    this.classList.toggle("active",lensing);
+
+    log("Gravitational lensing "+(lensing?"enabled":"disabled")+".");
+};
+
+function updateLabels() {
+    document.getElementById("brightnessValue").textContent=brightness.toFixed(1);
+    document.getElementById("rotationValue").textContent=rotation.toFixed(1);
+    document.getElementById("ringValue").textContent=ringSize;
+    document.getElementById("glowValue").textContent=glow;
+}
+
+document.getElementById("brightness").oninput=e=>{
+    brightness=Number(e.target.value);
+    updateLabels();
+};
+
+document.getElementById("rotation").oninput=e=>{
+    rotation=Number(e.target.value);
+    updateLabels();
+};
+
+document.getElementById("ring").oninput=e=>{
+    ringSize=Number(e.target.value);
+    updateLabels();
+};
+
+document.getElementById("glow").oninput=e=>{
+    glow=Number(e.target.value);
+    updateLabels();
+};
+
+log("M87* telescope visualization initialized.");
+
+requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>
