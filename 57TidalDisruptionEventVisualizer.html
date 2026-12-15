@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tidal Disruption Event Visualizer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080609;
+    color: #eee;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 28px 15px;
+    text-align: center;
+    background: linear-gradient(90deg,#160b0d,#30120e,#160b0d);
+    border-bottom: 1px solid #77351e;
+}
+
+header h1 {
+    color: #ffad69;
+    font-size: 25px;
+    letter-spacing: 3px;
+}
+
+header p {
+    color: #b18a78;
+    font-size: 11px;
+    margin-top: 10px;
+    letter-spacing: 3px;
+}
+
+.dashboard {
+    max-width: 1450px;
+    margin: auto;
+    padding: 20px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.metric {
+    background: #160e11;
+    border: 1px solid #543027;
+    border-radius: 6px;
+    padding: 16px;
+}
+
+.metric span {
+    color: #ad9287;
+    font-size: 11px;
+}
+
+.metric strong {
+    display: block;
+    margin-top: 10px;
+    font-size: 21px;
+    color: #ffae70;
+}
+
+.scene {
+    height: 550px;
+    position: relative;
+    background: radial-gradient(ellipse at center,#241017,#09070b 70%);
+    border: 1px solid #75402b;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+#universe {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.scene-label {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    color: #ffb17b;
+    font-size: 11px;
+    letter-spacing: 2px;
+    pointer-events: none;
+}
+
+.scene-status {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    color: #ffca9e;
+    background: #21100edc;
+    border: 1px solid #844526;
+    padding: 10px 14px;
+    font-size: 10px;
+}
+
+.panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 17px;
+}
+
+.panel {
+    background: #160e11;
+    border: 1px solid #543027;
+    border-radius: 7px;
+    padding: 20px;
+}
+
+.panel h2 {
+    font-size: 14px;
+    color: #ffae70;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+button {
+    background: #2c1515;
+    color: #ffdbc2;
+    border: 1px solid #a55336;
+    padding: 12px 16px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: bold;
+    transition: .2s;
+}
+
+button:hover {
+    background: #a84929;
+    box-shadow: 0 0 18px #ff703c66;
+    transform: translateY(-2px);
+}
+
+button.active {
+    background: #a84929;
+}
+
+.slider {
+    margin-bottom: 20px;
+}
+
+.slider label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #c9a89b;
+    margin-bottom: 10px;
+}
+
+input[type=range] {
+    width: 100%;
+    accent-color: #ff793e;
+}
+
+.progress-panel {
+    margin-top: 16px;
+    padding: 20px;
+    background: #160e11;
+    border: 1px solid #543027;
+    border-radius: 7px;
+}
+
+.progress-panel h2 {
+    font-size: 13px;
+    color: #ffae70;
+    margin-bottom: 12px;
+}
+
+.progress-track {
+    height: 10px;
+    background: #321a1b;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg,#ff4b27,#ffbd65);
+    transition: width .1s;
+}
+
+.event-log {
+    background: #0c090c;
+    border: 1px solid #543027;
+    border-radius: 7px;
+    padding: 18px;
+    margin-top: 16px;
+    min-height: 120px;
+}
+
+.event-log h2 {
+    font-size: 13px;
+    color: #ffae70;
+    margin-bottom: 10px;
+}
+
+#log {
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 2;
+    color: #c4a497;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #79645b;
+    font-size: 11px;
+}
+
+@media(max-width:750px) {
+    .metrics {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .panels {
+        grid-template-columns: 1fr;
+    }
+
+    .scene {
+        height: 390px;
+    }
+
+    header h1 {
+        font-size: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>TIDAL DISRUPTION EVENT</h1>
+    <p>SUPERMASSIVE BLACK HOLE // STELLAR DESTRUCTION SIMULATION</p>
+</header>
+
+<main class="dashboard">
+
+<section class="metrics">
+    <div class="metric">
+        <span>SIMULATION TIME</span>
+        <strong id="time">0.0 s</strong>
+    </div>
+
+    <div class="metric">
+        <span>TIDAL FORCE</span>
+        <strong id="gravity">1.0 G</strong>
+    </div>
+
+    <div class="metric">
+        <span>STELLAR DEFORMATION</span>
+        <strong id="deformation">0%</strong>
+    </div>
+
+    <div class="metric">
+        <span>EVENT STATUS</span>
+        <strong id="status">APPROACH</strong>
+    </div>
+</section>
+
+<section class="scene">
+
+    <div class="scene-label">
+        STELLAR DESTRUCTION // LIVE SIMULATION
+    </div>
+
+    <div class="scene-status" id="sceneStatus">
+        PHASE: STELLAR APPROACH
+    </div>
+
+    <canvas id="universe"></canvas>
+
+</section>
+
+<section class="panels">
+
+<div class="panel">
+    <h2>MISSION CONTROL</h2>
+
+    <div class="buttons">
+        <button id="play">▶ PLAY</button>
+        <button id="pause">Ⅱ PAUSE</button>
+        <button id="reset">↻ RESET</button>
+        <button id="disrupt">⚡ DISRUPT STAR</button>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>SIMULATION PARAMETERS</h2>
+
+    <div class="slider">
+        <label>Black Hole Gravity <strong id="gravityVal">1.0</strong></label>
+        <input type="range" id="gravityControl"
+        min=".2" max="3" step=".1" value="1">
+    </div>
+
+    <div class="slider">
+        <label>Star Velocity <strong id="velocityVal">1.0</strong></label>
+        <input type="range" id="velocityControl"
+        min=".2" max="3" step=".1" value="1">
+    </div>
+
+    <div class="slider">
+        <label>Disk Rotation <strong id="rotationVal">1.0</strong></label>
+        <input type="range" id="rotationControl"
+        min="0" max="3" step=".1" value="1">
+    </div>
+
+    <div class="slider">
+        <label>Particle Count <strong id="particleVal">100</strong></label>
+        <input type="range" id="particleControl"
+        min="20" max="250" step="10" value="100">
+    </div>
+</div>
+
+</section>
+
+<section class="progress-panel">
+    <h2>STELLAR DISRUPTION PROGRESS</h2>
+    <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</section>
+
+<section class="event-log">
+    <h2>ASTROPHYSICS EVENT LOG</h2>
+    <div id="log">[SYSTEM] Initializing stellar observation...</div>
+</section>
+
+</main>
+
+<footer>
+    TIDAL DISRUPTION OBSERVATORY // ASTROPHYSICS LAB
+    <br><br>
+    Conceptual educational animation — not a numerical simulation.
+</footer>
+
+<script>
+const canvas = document.getElementById("universe");
+const ctx = canvas.getContext("2d");
+
+let running = true;
+let time = 0;
+let progress = 0;
+
+let gravity = 1;
+let velocity = 1;
+let diskRotation = 1;
+let particleCount = 100;
+
+let forced = false;
+let particles = [];
+let stars = [];
+let lastFrame = 0;
+let logStage = -1;
+
+const phases = [
+    "APPROACH",
+    "TIDAL STRETCHING",
+    "STELLAR DISRUPTION",
+    "DEBRIS STREAM",
+    "ACCRETION"
+];
+
+function resize() {
+    const rect = canvas.getBoundingClientRect();
+
+    canvas.width = rect.width * devicePixelRatio;
+    canvas.height = rect.height * devicePixelRatio;
+
+    ctx.setTransform(
+        devicePixelRatio,0,0,
+        devicePixelRatio,0,0
+    );
+
+    stars = Array.from({length:140},()=>({
+        x:Math.random()*rect.width,
+        y:Math.random()*rect.height,
+        size:Math.random()*1.7,
+        alpha:Math.random()
+    }));
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+function writeLog(message) {
+    document.getElementById("log").innerHTML =
+        `<div style="color:#ffb17b">[${time.toFixed(1)}s] ${message}</div>` +
+        document.getElementById("log").innerHTML;
+}
+
+// Create particles from the star.
+function createParticles(cx,cy) {
+
+    particles = [];
+
+    for(let i=0;i<particleCount;i++) {
+
+        const spread = (Math.random()-.5)*2.2;
+
+        particles.push({
+            angle: Math.random()*Math.PI*2,
+            distance: 0,
+            speed: .4+Math.random()*1.5,
+            side: spread,
+            size: 1+Math.random()*3,
+            alpha: .5+Math.random()*.5,
+            offset: Math.random()*100
+        });
+    }
+
+    writeLog("Stellar material fragmented into debris particles.");
+}
+
+// Background stars.
+function drawStars(w,h) {
+
+    stars.forEach(s=>{
+
+        ctx.fillStyle=`rgba(255,230,210,${.25+s.alpha*.4})`;
+
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+        ctx.fill();
+    });
+}
+
+// Black hole.
+function drawBlackHole(cx,cy) {
+
+    const pulse = Math.sin(time*2)*2;
+
+    // Gravitational halo.
+    const halo=ctx.createRadialGradient(
+        cx,cy,35,cx,cy,180
+    );
+
+    halo.addColorStop(0,"#ff6c2522");
+    halo.addColorStop(.5,"#9c321022");
+    halo.addColorStop(1,"transparent");
+
+    ctx.fillStyle=halo;
+    ctx.fillRect(cx-200,cy-200,400,400);
+
+    // Accretion disk.
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(time*diskRotation*.4);
+
+    for(let i=0;i<12;i++) {
+
+        ctx.beginPath();
+
+        ctx.ellipse(
+            0,0,
+            125+i*7,
+            30+i*4,
+            0,0,Math.PI*2
+        );
+
+        const g=ctx.createLinearGradient(-150,0,150,0);
+
+        g.addColorStop(0,"#6c180b");
+        g.addColorStop(.35,"#ff5622");
+        g.addColorStop(.55,"#ffd18b");
+        g.addColorStop(.8,"#e64a19");
+        g.addColorStop(1,"#641306");
+
+        ctx.strokeStyle=g;
+        ctx.globalAlpha=.3;
+        ctx.lineWidth=5;
+        ctx.stroke();
+    }
+
+    ctx.globalAlpha=1;
+    ctx.restore();
+
+    // Photon ring.
+    ctx.save();
+    ctx.shadowBlur=30;
+    ctx.shadowColor="#ff873d";
+
+    ctx.beginPath();
+    ctx.arc(cx,cy,48+pulse,0,Math.PI*2);
+    ctx.strokeStyle="#ffad61";
+    ctx.lineWidth=5;
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Event horizon.
+    const black=ctx.createRadialGradient(
+        cx,cy,0,cx,cy,46
+    );
+
+    black.addColorStop(0,"#000");
+    black.addColorStop(.85,"#000");
+    black.addColorStop(1,"#160805");
+
+    ctx.fillStyle=black;
+    ctx.beginPath();
+    ctx.arc(cx,cy,46,0,Math.PI*2);
+    ctx.fill();
+}
+
+// Star with variable deformation.
+function drawStar(x,y,amount) {
+
+    ctx.save();
+    ctx.translate(x,y);
+
+    const stretch=1+amount*5;
+
+    ctx.shadowBlur=30;
+    ctx.shadowColor="#ffb44d";
+
+    const gradient=ctx.createRadialGradient(
+        0,0,1,0,0,25+amount*10
+    );
+
+    gradient.addColorStop(0,"#fffde0");
+    gradient.addColorStop(.3,"#ffdb71");
+    gradient.addColorStop(.7,"#ff9c36");
+    gradient.addColorStop(1,"#a93612");
+
+    ctx.scale(1,stretch);
+
+    ctx.fillStyle=gradient;
+    ctx.beginPath();
+    ctx.arc(0,0,17,0,Math.PI*2);
+    ctx.fill();
+
+    // Star surface details.
+    for(let i=0;i<8;i++) {
+        ctx.beginPath();
+        ctx.arc(
+            Math.cos(i)*9,
+            Math.sin(i)*9,
+            2,0,Math.PI*2
+        );
+        ctx.fillStyle="#fff1a5";
+        ctx.fill();
+    }
+
+    ctx.restore();
+    ctx.shadowBlur=0;
+}
+
+// Long tidal debris stream.
+function drawStream(cx,cy,progress) {
+
+    if(progress<.2) return;
+
+    const length=progress*270;
+
+    ctx.save();
+
+    ctx.lineWidth=2;
+
+    for(let i=0;i<12;i++) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(cx+55,cy);
+
+        const side=(i-5.5)*5;
+
+        ctx.bezierCurveTo(
+            cx+length*.3,
+            cy+side-20,
+            cx+length*.65,
+            cy+side+30,
+            cx+length,
+            cy+side
+        );
+
+        ctx.strokeStyle=`rgba(255,${110+i*8},45,${.45-i*.025})`;
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+// Particle motion.
+function drawParticles(cx,cy) {
+
+    particles.forEach(p=>{
+
+        const angle=p.angle+time*.35*p.speed;
+
+        const distance=65+(p.offset+time*30*p.speed)%310;
+
+        const x=cx+Math.cos(angle)*distance;
+        const y=cy+Math.sin(angle)*distance*.32+
+                p.side*distance*.25;
+
+        ctx.beginPath();
+        ctx.arc(x,y,p.size,0,Math.PI*2);
+
+        ctx.fillStyle=`rgba(255,${120+Math.floor(p.alpha*100)},65,${p.alpha})`;
+        ctx.shadowBlur=10;
+        ctx.shadowColor="#ff6429";
+        ctx.fill();
+    });
+
+    ctx.shadowBlur=0;
+}
+
+// Gravitational wave rings.
+function drawWaves(cx,cy) {
+
+    for(let i=0;i<5;i++) {
+
+        const radius=(time*30+i*75)%350;
+
+        ctx.beginPath();
+        ctx.arc(cx,cy,radius,0,Math.PI*2);
+
+        ctx.strokeStyle=`rgba(255,125,90,${.17*(1-radius/400)})`;
+        ctx.lineWidth=2;
+        ctx.stroke();
+    }
+}
+
+// Main animation.
+function animate(timestamp) {
+
+    requestAnimationFrame(animate);
+
+    if(!lastFrame) lastFrame=timestamp;
+
+    const dt=Math.min((timestamp-lastFrame)/1000,.05);
+    lastFrame=timestamp;
+
+    if(running) {
+
+        time+=dt*velocity;
+
+        if(forced) {
+            progress=Math.min(100,progress+dt*18*gravity);
+        } else {
+            progress=Math.min(100,progress+dt*4*gravity);
+        }
+    }
+
+    const w=canvas.clientWidth;
+    const h=canvas.clientHeight;
+
+    ctx.clearRect(0,0,w,h);
+
+    drawStars(w,h);
+
+    const cx=w*.70;
+    const cy=h*.51;
+
+    drawWaves(cx,cy);
+    drawBlackHole(cx,cy);
+
+    // The star moves toward the black hole.
+    const startX=w*.17;
+    const startY=h*.38;
+
+    const approach=Math.min(progress/100,1);
+
+    const starX=startX+(cx-75-startX)*approach;
+    const starY=startY+(cy-startY)*approach;
+
+    // Deformation develops as the star approaches.
+    const deformation=Math.max(0,(progress-15)/85);
+
+    if(progress<100) {
+
+        drawStream(cx-55,cy,deformation);
+
+        drawStar(starX,starY,deformation*.7);
+
+    } else {
+
+        drawStream(cx-55,cy,1);
+
+        // Final debris material continues to orbit.
+    }
+
+    if(particles.length) {
+        drawParticles(cx,cy);
+    }
+
+    // Live metrics.
+    const force=(1+progress*.12)*gravity;
+
+    document.getElementById("time").textContent=time.toFixed(1)+" s";
+    document.getElementById("gravity").textContent=force.toFixed(1)+" G";
+    document.getElementById("deformation").textContent=Math.floor(deformation*100)+"%";
+
+    const currentPhase=progress<20?0:
+        progress<45?1:
+        progress<70?2:
+        progress<95?3:4;
+
+    document.getElementById("status").textContent=phases[currentPhase];
+    document.getElementById("sceneStatus").textContent=
+        "PHASE: "+phases[currentPhase];
+
+    document.getElementById("progressFill").style.width=progress+"%";
+
+    // Log phase changes only once.
+    if(currentPhase!==logStage) {
+        logStage=currentPhase;
+        writeLog("Event phase: "+phases[currentPhase]);
+    }
+}
+
+// Controls.
+document.getElementById("play").onclick=()=>{
+    running=true;
+    writeLog("Simulation resumed.");
+};
+
+document.getElementById("pause").onclick=()=>{
+    running=false;
+    writeLog("Simulation paused.");
+};
+
+document.getElementById("reset").onclick=()=>{
+    time=0;
+    progress=0;
+    forced=false;
+    particles=[];
+    logStage=-1;
+    running=true;
+
+    writeLog("Simulation reset. Star restored.");
+};
+
+document.getElementById("disrupt").onclick=()=>{
+    if(progress<45) progress=45;
+
+    forced=true;
+    running=true;
+
+    if(!particles.length) {
+        createParticles();
+    }
+
+    writeLog("TIDAL DISRUPTION TRIGGERED.");
+};
+
+function updateSlider(id,callback,label,format) {
+
+    document.getElementById(id).oninput=e=>{
+        const value=Number(e.target.value);
+        callback(value);
+
+        document.getElementById(label).textContent=
+            format?format(value):value;
+    };
+}
+
+updateSlider("gravityControl",v=>gravity=v,"gravityVal",v=>v.toFixed(1));
+updateSlider("velocityControl",v=>velocity=v,"velocityVal",v=>v.toFixed(1));
+updateSlider("rotationControl",v=>diskRotation=v,"rotationVal",v=>v.toFixed(1));
+
+updateSlider("particleControl",v=>{
+    particleCount=v;
+    if(particles.length) createParticles();
+},"particleVal");
+
+writeLog("Supermassive black hole detected.");
+writeLog("Stellar object approaching event horizon.");
+
+requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>
