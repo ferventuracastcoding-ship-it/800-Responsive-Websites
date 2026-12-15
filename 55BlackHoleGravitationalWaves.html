@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Black Hole Gravitational Waves</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #03050d;
+    color: #e8edff;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+header {
+    padding: 25px;
+    text-align: center;
+    background: linear-gradient(90deg, #080d20, #15102b);
+    border-bottom: 1px solid #313b69;
+}
+
+header h1 {
+    color: #c6a8ff;
+    letter-spacing: 3px;
+    font-size: 25px;
+}
+
+header p {
+    margin-top: 10px;
+    color: #8290b9;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.dashboard {
+    max-width: 1400px;
+    margin: auto;
+    padding: 20px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.metric {
+    background: #0b1020;
+    border: 1px solid #29345b;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.metric span {
+    display: block;
+    font-size: 11px;
+    color: #8794c0;
+    margin-bottom: 8px;
+}
+
+.metric strong {
+    color: #d4baff;
+    font-size: 20px;
+}
+
+.visualizer {
+    height: 510px;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #15102d, #050817 65%, #02040a);
+    border: 1px solid #353d6b;
+    border-radius: 12px;
+}
+
+#space {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.overlay {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    color: #b5a5e8;
+    font-size: 11px;
+    letter-spacing: 2px;
+    pointer-events: none;
+}
+
+.phase {
+    position: absolute;
+    right: 20px;
+    top: 18px;
+    color: #a8b5ff;
+    font-size: 11px;
+    background: #101a38cc;
+    padding: 10px 15px;
+    border-radius: 5px;
+    border: 1px solid #39466e;
+}
+
+.control-panel {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.panel {
+    background: #0b1020;
+    border: 1px solid #29345b;
+    border-radius: 9px;
+    padding: 20px;
+}
+
+.panel h2 {
+    color: #c6a8ff;
+    font-size: 15px;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+}
+
+.buttons {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+button {
+    background: #171c39;
+    color: #d9d7ff;
+    border: 1px solid #6654a3;
+    padding: 11px 17px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: .2s;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #7050bd;
+    box-shadow: 0 0 18px #8c5bff66;
+    transform: translateY(-2px);
+}
+
+button.active {
+    background: #7651c9;
+    color: white;
+}
+
+.slider-group {
+    margin-bottom: 20px;
+}
+
+.slider-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #a9b2d5;
+    margin-bottom: 10px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #a77bff;
+    cursor: pointer;
+}
+
+.wave-panel {
+    margin-top: 18px;
+    background: #0b1020;
+    padding: 20px;
+    border: 1px solid #29345b;
+    border-radius: 9px;
+}
+
+.wave-panel h2 {
+    font-size: 14px;
+    color: #c6a8ff;
+    margin-bottom: 12px;
+}
+
+#waveform {
+    width: 100%;
+    height: 130px;
+    display: block;
+    background: #050918;
+    border-radius: 5px;
+}
+
+.log {
+    margin-top: 18px;
+    background: #080d1b;
+    border: 1px solid #29345b;
+    padding: 18px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 2;
+    color: #9caad5;
+    min-height: 95px;
+}
+
+.log h2 {
+    color: #c6a8ff;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.green {
+    color: #70e6b4;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #596687;
+    font-size: 11px;
+}
+
+@media(max-width:750px) {
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .control-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .visualizer {
+        height: 390px;
+    }
+
+    header h1 {
+        font-size: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>BLACK HOLE GRAVITATIONAL WAVES</h1>
+    <p>ASTROPHYSICS SIMULATION // BINARY BLACK HOLE MERGER</p>
+</header>
+
+<main class="dashboard">
+
+<section class="metrics">
+    <div class="metric">
+        <span>SIMULATION TIME</span>
+        <strong id="time">0.00 s</strong>
+    </div>
+
+    <div class="metric">
+        <span>ORBITAL FREQUENCY</span>
+        <strong id="frequency">0.00 Hz</strong>
+    </div>
+
+    <div class="metric">
+        <span>WAVE AMPLITUDE</span>
+        <strong id="amplitude">1.00</strong>
+    </div>
+
+    <div class="metric">
+        <span>MERGER PROGRESS</span>
+        <strong id="progress">0%</strong>
+    </div>
+</section>
+
+<section class="visualizer">
+    <div class="overlay">LIVE SPACE-TIME SIMULATION</div>
+    <div class="phase" id="phase">PHASE: INSPIRAL</div>
+    <canvas id="space"></canvas>
+</section>
+
+<section class="control-panel">
+
+<div class="panel">
+    <h2>MISSION CONTROLS</h2>
+
+    <div class="buttons">
+        <button id="play">▶ PLAY</button>
+        <button id="pause">Ⅱ PAUSE</button>
+        <button id="reset">↻ RESET</button>
+        <button id="merge">⚡ FORCE MERGER</button>
+        <button id="waves" class="active">WAVES ON</button>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>VISUALIZATION SETTINGS</h2>
+
+    <div class="slider-group">
+        <label>Animation Speed <strong id="speedValue">1.0x</strong></label>
+        <input type="range" id="speed" min="0.1" max="3" step="0.1" value="1">
+    </div>
+
+    <div class="slider-group">
+        <label>Wave Amplitude <strong id="ampValue">1.0</strong></label>
+        <input type="range" id="amp" min="0.2" max="3" step="0.1" value="1">
+    </div>
+
+    <div class="slider-group">
+        <label>Orbital Radius <strong id="radiusValue">110</strong></label>
+        <input type="range" id="radius" min="40" max="180" value="110">
+    </div>
+
+    <div class="slider-group">
+        <label>Glow Intensity <strong id="glowValue">20</strong></label>
+        <input type="range" id="glow" min="0" max="50" value="20">
+    </div>
+</div>
+
+</section>
+
+<section class="wave-panel">
+    <h2>GRAVITATIONAL WAVEFORM // STRAIN SIGNAL</h2>
+    <canvas id="waveform"></canvas>
+</section>
+
+<section class="log">
+    <h2>SIMULATION EVENT LOG</h2>
+    <div id="log">[SYSTEM] Initializing binary black hole simulation...</div>
+</section>
+
+</main>
+
+<footer>
+    BINARY BLACK HOLE LAB // EDUCATIONAL VISUALIZATION
+    <br><br>
+    Conceptual simulation — not a numerical relativity model.
+</footer>
+
+<script>
+const canvas = document.getElementById("space");
+const ctx = canvas.getContext("2d");
+
+const waveCanvas = document.getElementById("waveform");
+const wctx = waveCanvas.getContext("2d");
+
+let running = true;
+let showWaves = true;
+let time = 0;
+let progress = 0;
+let speed = 1;
+let amplitude = 1;
+let orbitalRadius = 110;
+let glow = 20;
+let phase = "INSPIRAL";
+let merger = false;
+let lastFrame = 0;
+let history = [];
+
+function resize() {
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * devicePixelRatio;
+    canvas.height = rect.height * devicePixelRatio;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
+    const wr = waveCanvas.getBoundingClientRect();
+    waveCanvas.width = wr.width * devicePixelRatio;
+    waveCanvas.height = wr.height * devicePixelRatio;
+    wctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+function log(message) {
+    const el = document.getElementById("log");
+    el.innerHTML = `<div class="green">[${time.toFixed(2)}s] ${message}</div>` + el.innerHTML;
+}
+
+function drawBlackHole(x, y, radius, color, angle) {
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Glowing accretion disk.
+    ctx.shadowBlur = glow;
+    ctx.shadowColor = color;
+
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius * 2.2, radius * .65, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+    // Disk highlights.
+    for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * (1.5 + i * .25),
+            radius * (.4 + i * .1), 0, 0, Math.PI * 2);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = .35;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+
+    // Event horizon.
+    const gradient = ctx.createRadialGradient(0, 0, 1, 0, 0, radius);
+    gradient.addColorStop(0, "#000000");
+    gradient.addColorStop(.75, "#000000");
+    gradient.addColorStop(1, color);
+
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawWaves(cx, cy, r) {
+
+    if (!showWaves) return;
+
+    for (let i = 0; i < 9; i++) {
+        const radius = ((time * 45 + i * 48) % 600);
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+
+        ctx.strokeStyle = `rgba(156, 120, 255, ${.32 * (1 - radius / 700)})`;
+        ctx.lineWidth = 2 * amplitude;
+        ctx.stroke();
+    }
+
+    // Elliptical space-time distortion.
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(time * .4);
+
+    for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 80 + i * 30, 25 + i * 12, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(83, 170, 255, ${.17 * amplitude})`;
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+function drawStars() {
+
+    for (let i = 0; i < 100; i++) {
+        const x = (i * 127.3) % canvas.clientWidth;
+        const y = (i * 83.7) % canvas.clientHeight;
+        const brightness = .25 + Math.sin(time * 2 + i) * .2;
+
+        ctx.fillStyle = `rgba(190,200,255,${brightness})`;
+        ctx.fillRect(x, y, 2, 2);
+    }
+}
+
+function animate(timestamp) {
+
+    requestAnimationFrame(animate);
+
+    if (!lastFrame) lastFrame = timestamp;
+    const dt = Math.min((timestamp - lastFrame) / 1000, .05);
+    lastFrame = timestamp;
+
+    if (running) {
+        time += dt * speed;
+
+        if (!merger) {
+            progress = Math.min(100, progress + dt * speed * 2.5);
+        } else {
+            progress = Math.min(100, progress + dt * speed * 18);
+        }
+    }
+
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const cx = width / 2;
+    const cy = height / 2;
+
+    ctx.clearRect(0, 0, width, height);
+
+    drawStars();
+
+    const shrink = 1 - progress / 120;
+    const orbit = orbitalRadius * Math.max(.08, shrink);
+
+    let x1, y1, x2, y2;
+
+    if (progress < 100) {
+        const angle = time * (1.1 + progress * .045);
+        x1 = cx + Math.cos(angle) * orbit;
+        y1 = cy + Math.sin(angle) * orbit * .48;
+        x2 = cx - Math.cos(angle) * orbit;
+        y2 = cy - Math.sin(angle) * orbit * .48;
+
+        drawWaves(cx, cy, orbit);
+
+        drawBlackHole(x1, y1, 18, "#ff8bca", angle);
+        drawBlackHole(x2, y2, 23, "#7baaff", -angle);
+    } else {
+
+        phase = "RINGDOWN";
+
+        // Final merged black hole.
+        drawWaves(cx, cy, 25);
+
+        const pulse = Math.sin(time * 7) * 3;
+
+        ctx.shadowBlur = glow + 25;
+        ctx.shadowColor = "#bb8bff";
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 35 + pulse, 0, Math.PI * 2);
+        ctx.fillStyle = "#000";
+        ctx.fill();
+        ctx.strokeStyle = "#bd8bff";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 70, 19, time * .2, 0, Math.PI * 2);
+        ctx.strokeStyle = "#b47aff";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+    }
+
+    // Live metrics.
+    document.getElementById("time").textContent = time.toFixed(2) + " s";
+    document.getElementById("frequency").textContent =
+        (1 + progress * .12).toFixed(2) + " Hz";
+    document.getElementById("amplitude").textContent = amplitude.toFixed(2);
+    document.getElementById("progress").textContent = Math.floor(progress) + "%";
+
+    document.getElementById("phase").textContent =
+        "PHASE: " + (progress >= 100 ? "RINGDOWN" : merger ? "MERGER" : "INSPIRAL");
+
+    drawWaveform();
+}
+
+function drawWaveform() {
+
+    const w = waveCanvas.clientWidth;
+    const h = waveCanvas.clientHeight;
+
+    wctx.clearRect(0, 0, w, h);
+
+    // Center reference line.
+    wctx.strokeStyle = "#283553";
+    wctx.beginPath();
+    wctx.moveTo(0, h / 2);
+    wctx.lineTo(w, h / 2);
+    wctx.stroke();
+
+    const freq = 1 + progress * .12;
+
+    wctx.beginPath();
+
+    for (let x = 0; x < w; x++) {
+        const t = x / w;
+        const envelope = .12 + t * .65;
+        const y = h / 2 - Math.sin(t * 40 + time * 8) *
+            envelope * amplitude * freq * 35;
+
+        if (x === 0) wctx.moveTo(x, y);
+        else wctx.lineTo(x, y);
+    }
+
+    wctx.strokeStyle = "#b58aff";
+    wctx.lineWidth = 2;
+    wctx.shadowBlur = 12;
+    wctx.shadowColor = "#925cff";
+    wctx.stroke();
+    wctx.shadowBlur = 0;
+}
+
+document.getElementById("play").onclick = () => {
+    running = true;
+    log("Simulation resumed.");
+};
+
+document.getElementById("pause").onclick = () => {
+    running = false;
+    log("Simulation paused.");
+};
+
+document.getElementById("reset").onclick = () => {
+    time = 0;
+    progress = 0;
+    merger = false;
+    phase = "INSPIRAL";
+    running = true;
+    history = [];
+    log("Binary system reset.");
+};
+
+document.getElementById("merge").onclick = () => {
+    merger = true;
+    progress = Math.max(progress, 60);
+    running = true;
+    log("Merger sequence initiated.");
+};
+
+document.getElementById("waves").onclick = function() {
+    showWaves = !showWaves;
+    this.textContent = showWaves ? "WAVES ON" : "WAVES OFF";
+    this.classList.toggle("active", showWaves);
+};
+
+function bindSlider(id, callback, display) {
+    document.getElementById(id).addEventListener("input", function() {
+        callback(Number(this.value));
+        document.getElementById(display).textContent = this.value;
+    });
+}
+
+bindSlider("speed", v => speed = v, "speedValue");
+bindSlider("amp", v => amplitude = v, "ampValue");
+bindSlider("radius", v => orbitalRadius = v, "radiusValue");
+bindSlider("glow", v => glow = v, "glowValue");
+
+log("Binary black hole system ready.");
+requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>
