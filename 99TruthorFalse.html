@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Truthy and Falsy Tester</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #111820;
+    color: #e9f0f0;
+    font-family: Consolas, monospace;
+    padding: 25px;
+}
+
+header, .panel {
+    background: #192a32;
+    border: 1px solid #36545d;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+h1, h2 {
+    color: #42e6c5;
+    margin-bottom: 14px;
+}
+
+h1 {
+    font-size: 28px;
+}
+
+p {
+    color: #a8bec0;
+    line-height: 1.7;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: #192a32;
+    border: 1px solid #36545d;
+    border-radius: 9px;
+    padding: 18px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 27px;
+    color: #42e6c5;
+    margin-top: 8px;
+}
+
+input, select {
+    background: #0c171d;
+    color: white;
+    width: 100%;
+    padding: 13px;
+    margin: 7px 0;
+    border: 1px solid #42616b;
+    border-radius: 6px;
+    font-family: Consolas, monospace;
+}
+
+button {
+    background: #42e6c5;
+    color: #102027;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 6px;
+    margin: 5px 3px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: .2s;
+}
+
+button:hover {
+    background: white;
+    transform: translateY(-2px);
+}
+
+.secondary {
+    background: #354d58;
+    color: white;
+}
+
+.danger {
+    background: #d94e5b;
+    color: white;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.result {
+    background: #0c171d;
+    border: 1px solid #36545d;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.result h3 {
+    color: #42e6c5;
+    margin-bottom: 12px;
+}
+
+.truthy {
+    color: #65e8a4;
+}
+
+.falsy {
+    color: #ff6878;
+}
+
+.output {
+    background: #080e12;
+    border: 1px solid #36545d;
+    color: #65e8a4;
+    border-radius: 8px;
+    padding: 17px;
+    margin-top: 12px;
+    min-height: 60px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    text-align: left;
+    padding: 13px;
+    border-bottom: 1px solid #36545d;
+}
+
+th {
+    color: #42e6c5;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.example {
+    background: #080e12;
+    border-left: 3px solid #42e6c5;
+    color: #f5c66b;
+    padding: 15px;
+    margin: 10px 0;
+    line-height: 1.8;
+    overflow-x: auto;
+}
+
+#console {
+    background: #080e12;
+    padding: 15px;
+    border-radius: 8px;
+    height: 180px;
+    overflow-y: auto;
+    color: #65e8a4;
+    line-height: 1.8;
+}
+
+@media(max-width: 700px) {
+    body {
+        padding: 12px;
+    }
+
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>TRUTHY & FALSY TESTER</h1>
+    <p>JavaScript Boolean Logic / Conditional Statements / Type Conversion</p>
+    <p>Discover how JavaScript evaluates values inside conditional expressions.</p>
+</header>
+
+<!-- DASHBOARD -->
+
+<section class="dashboard">
+    <div class="stat">Tests Run<strong id="total">0</strong></div>
+    <div class="stat">Truthy<strong id="truthyCount">0</strong></div>
+    <div class="stat">Falsy<strong id="falsyCount">0</strong></div>
+    <div class="stat">Test Cases<strong>100</strong></div>
+</section>
+
+<!-- INPUT -->
+
+<section class="panel">
+    <h2>01 / Value Tester</h2>
+
+    <p>Select a JavaScript data type and enter a value.</p>
+
+    <select id="valueType">
+        <option value="string">String</option>
+        <option value="number">Number</option>
+        <option value="boolean">Boolean</option>
+        <option value="null">Null</option>
+        <option value="undefined">Undefined</option>
+        <option value="array">Array</option>
+        <option value="object">Object</option>
+        <option value="nan">NaN</option>
+    </select>
+
+    <input id="valueInput" placeholder="Enter a value">
+
+    <button onclick="testValue()">Test Value</button>
+    <button class="secondary" onclick="randomTest()">Random Test</button>
+    <button class="danger" onclick="resetLab()">Reset</button>
+
+    <div class="output" id="mainOutput">
+        Waiting for a JavaScript value...
+    </div>
+</section>
+
+<!-- PRESET VALUES -->
+
+<section class="panel">
+    <h2>02 / Falsy Values</h2>
+
+    <p>JavaScript has exactly eight commonly recognized falsy values.</p>
+
+    <div class="results" id="falsyExamples"></div>
+</section>
+
+<section class="panel">
+    <h2>03 / Truthy Values</h2>
+
+    <p>These values evaluate to true in Boolean contexts.</p>
+
+    <div class="results" id="truthyExamples"></div>
+</section>
+
+<!-- BOOLEAN CONVERSION -->
+
+<section class="panel">
+    <h2>04 / Boolean Conversion Laboratory</h2>
+
+    <p>Compare Boolean(value) with the double NOT operator (!!value).</p>
+
+    <input id="conversionInput" placeholder="Enter a value">
+
+    <select id="conversionType">
+        <option value="string">String</option>
+        <option value="number">Number</option>
+        <option value="boolean">Boolean</option>
+        <option value="null">Null</option>
+        <option value="undefined">Undefined</option>
+        <option value="array">Array</option>
+        <option value="object">Object</option>
+        <option value="nan">NaN</option>
+    </select>
+
+    <button onclick="convertBoolean()">Convert to Boolean</button>
+
+    <div class="output" id="conversionOutput">
+        Conversion results will appear here.
+    </div>
+</section>
+
+<!-- LOGICAL OPERATORS -->
+
+<section class="panel">
+    <h2>05 / Logical Operators</h2>
+
+    <p>Test AND, OR, and NOT expressions.</p>
+
+    <select id="firstValue">
+        <option value="true">true</option>
+        <option value="false">false</option>
+    </select>
+
+    <select id="operator">
+        <option value="&&">AND (&&)</option>
+        <option value="||">OR (||)</option>
+    </select>
+
+    <select id="secondValue">
+        <option value="true">true</option>
+        <option value="false">false</option>
+    </select>
+
+    <button onclick="testLogical()">Execute Logical Expression</button>
+
+    <button class="secondary" onclick="testNot()">Test NOT (!)</button>
+
+    <div class="output" id="logicalOutput">
+        Waiting for logical expression...
+    </div>
+</section>
+
+<!-- COMPARISON -->
+
+<section class="panel">
+    <h2>06 / Equality Comparison Lab</h2>
+
+    <input id="compareA" placeholder="First value">
+    <input id="compareB" placeholder="Second value">
+
+    <button onclick="compareValues()">Compare Values</button>
+
+    <div class="output" id="compareOutput">
+        Comparison results will appear here.
+    </div>
+</section>
+
+<!-- TEST DATABASE -->
+
+<section class="panel">
+    <h2>07 / 100 JavaScript Test Cases</h2>
+
+    <button onclick="runAllTests()">Run All 100 Tests</button>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Value</th>
+                    <th>Expected</th>
+                    <th>Actual</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="testTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- CODE EXAMPLES -->
+
+<section class="panel">
+    <h2>08 / JavaScript Code Examples</h2>
+
+    <div class="example">
+        let username = "";<br><br>
+        if (username) {<br>
+        &nbsp;&nbsp;console.log("Username exists");<br>
+        } else {<br>
+        &nbsp;&nbsp;console.log("Username is empty");<br>
+        }
+    </div>
+
+    <div class="example">
+        let users = [];<br><br>
+        if (users) {<br>
+        &nbsp;&nbsp;console.log("This array is truthy!");<br>
+        }
+    </div>
+
+    <div class="example">
+        let score = 0;<br><br>
+        console.log(Boolean(score));<br>
+        console.log(!!score);
+    </div>
+
+    <button onclick="runExamples()">Execute Examples</button>
+</section>
+
+<!-- CONSOLE -->
+
+<section class="panel">
+    <h2>09 / Execution Console</h2>
+    <div id="console">Truthiness laboratory initialized...</div>
+</section>
+
+<script>
+
+// ==========================================
+// 1. GLOBAL STATISTICS
+// ==========================================
+
+let totalTests = 0;
+let truthyTests = 0;
+let falsyTests = 0;
+
+// ==========================================
+// 2. HTML ESCAPING
+// ==========================================
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// ==========================================
+// 3. CONSOLE
+// ==========================================
+
+function log(message) {
+    const box = document.getElementById("console");
+
+    box.innerHTML += "<br>> " + escapeHTML(message);
+
+    box.scrollTop = box.scrollHeight;
+}
+
+// ==========================================
+// 4. PARSE JAVASCRIPT VALUES
+// ==========================================
+
+function parseValue(type, input) {
+
+    switch(type) {
+
+        case "string":
+            return input;
+
+        case "number":
+            if (input.trim() === "") {
+                throw new Error("Enter a number.");
+            }
+
+            return Number(input);
+
+        case "boolean":
+            if (!["true", "false"].includes(input.trim())) {
+                throw new Error("Enter true or false.");
+            }
+
+            return input.trim() === "true";
+
+        case "null":
+            return null;
+
+        case "undefined":
+            return undefined;
+
+        case "array":
+            const array = JSON.parse(input);
+
+            if (!Array.isArray(array)) {
+                throw new Error("Enter a valid array.");
+            }
+
+            return array;
+
+        case "object":
+            const object = JSON.parse(input);
+
+            if (
+                object === null ||
+                Array.isArray(object) ||
+                typeof object !== "object"
+            ) {
+                throw new Error("Enter a valid object.");
+            }
+
+            return object;
+
+        case "nan":
+            return NaN;
+
+        default:
+            return input;
+    }
+}
+
+// ==========================================
+// 5. DISPLAY VALUES
+// ==========================================
+
+function displayValue(value) {
+
+    if (value === undefined) return "undefined";
+
+    if (typeof value === "number" && Number.isNaN(value)) {
+        return "NaN";
+    }
+
+    return JSON.stringify(value);
+}
+
+// ==========================================
+// 6. UPDATE DASHBOARD
+// ==========================================
+
+function updateDashboard() {
+
+    document.getElementById("total").textContent =
+        totalTests;
+
+    document.getElementById("truthyCount").textContent =
+        truthyTests;
+
+    document.getElementById("falsyCount").textContent =
+        falsyTests;
+}
+
+// ==========================================
+// 7. TEST VALUE
+// ==========================================
+
+function testValue() {
+
+    const type =
+        document.getElementById("valueType").value;
+
+    const input =
+        document.getElementById("valueInput").value;
+
+    try {
+
+        const value = parseValue(type, input);
+
+        const result = Boolean(value);
+
+        totalTests++;
+
+        if (result) {
+            truthyTests++;
+        } else {
+            falsyTests++;
+        }
+
+        updateDashboard();
+
+        document.getElementById("mainOutput").innerHTML = `
+            <h3 class="${result ? "truthy" : "falsy"}">
+                ${result ? "TRUTHY" : "FALSY"}
+            </h3>
+
+            Value: ${escapeHTML(displayValue(value))}<br>
+            Type: ${escapeHTML(type)}<br>
+            Boolean(value): ${result}<br>
+            !!value: ${!!value}<br>
+            if(value): ${result ? "EXECUTES" : "DOES NOT EXECUTE"}
+        `;
+
+        log(`${displayValue(value)} evaluates to ${result}.`);
+
+    } catch(error) {
+
+        alert(error.message);
+    }
+}
+
+// ==========================================
+// 8. PRELOADED VALUES
+// ==========================================
+
+const falsyValues = [
+    {value: "false", type: "boolean"},
+    {value: "0", type: "number"},
+    {value: "-0", type: "number"},
+    {value: "0n", type: "bigint"},
+    {value: "", type: "string"},
+    {value: "null", type: "null"},
+    {value: "undefined", type: "undefined"},
+    {value: "NaN", type: "nan"}
+];
+
+const truthyValues = [
+    {value: '"Hello"', type: "string"},
+    {value: '"0"', type: "string"},
+    {value: '"false"', type: "string"},
+    {value: "1", type: "number"},
+    {value: "-1", type: "number"},
+    {value: "Infinity", type: "special"},
+    {value: "[]", type: "array"},
+    {value: "{}", type: "object"},
+    {value: "[0]", type: "array"},
+    {value: "true", type: "boolean"}
+];
+
+// ==========================================
+// 9. RENDER PRESET CARDS
+// ==========================================
+
+function renderPresets() {
+
+    document.getElementById("falsyExamples").innerHTML =
+        falsyValues.map(item => `
+            <div class="result">
+                <h3 class="falsy">FALSY</h3>
+                <p>${escapeHTML(item.value)}</p>
+                <button onclick="testPreset('${item.type}','${item.value}')">
+                    Test
+                </button>
+            </div>
+        `).join("");
+
+    document.getElementById("truthyExamples").innerHTML =
+        truthyValues.map(item => `
+            <div class="result">
+                <h3 class="truthy">TRUTHY</h3>
+                <p>${escapeHTML(item.value)}</p>
+                <button onclick="testPreset('${item.type}','${item.value.replace(/'/g, "\\'")}')">
+                    Test
+                </button>
+            </div>
+        `).join("");
+}
+
+// ==========================================
+// 10. PRESET TEST HANDLER
+// ==========================================
+
+function testPreset(type, value) {
+
+    if (type === "special") {
+        value = Infinity;
+    } else if (type === "bigint") {
+        value = 0n;
+    } else {
+        value = parseValue(type, value);
+    }
+
+    const result = Boolean(value);
+
+    totalTests++;
+
+    result ? truthyTests++ : falsyTests++;
+
+    updateDashboard();
+
+    document.getElementById("mainOutput").textContent =
+        `Value: ${displayValue(value)}
+Result: ${result ? "TRUTHY" : "FALSY"}
+Boolean(): ${result}
+Type: ${typeof value}`;
+
+    log(`Preset test: ${displayValue(value)} = ${result}`);
+}
+
+// ==========================================
+// 11. RANDOM TEST
+// ==========================================
+
+function randomTest() {
+
+    const randomValues = [
+        ["string", "Hello World"],
+        ["string", ""],
+        ["number", "0"],
+        ["number", "100"],
+        ["boolean", "false"],
+        ["boolean", "true"],
+        ["array", "[]"],
+        ["object", "{}"],
+        ["null", ""],
+        ["undefined", ""],
+        ["nan", ""]
+    ];
+
+    const selected =
+        randomValues[Math.floor(Math.random() * randomValues.length)];
+
+    document.getElementById("valueType").value =
+        selected[0];
+
+    document.getElementById("valueInput").value =
+        selected[1];
+
+    testValue();
+}
+
+// ==========================================
+// 12. BOOLEAN CONVERSION
+// ==========================================
+
+function convertBoolean() {
+
+    const type =
+        document.getElementById("conversionType").value;
+
+    const input =
+        document.getElementById("conversionInput").value;
+
+    try {
+
+        const value = parseValue(type, input);
+
+        const conversion = Boolean(value);
+
+        const doubleNot = !!value;
+
+        document.getElementById("conversionOutput").textContent =
+            `Original value: ${displayValue(value)}
+Original type: ${typeof value}
+
+Boolean(value): ${conversion}
+!!value: ${doubleNot}
+
+Both conversions produce the same Boolean result.`;
+
+        log("Boolean conversion completed.");
+
+    } catch(error) {
+
+        alert(error.message);
+    }
+}
+
+// ==========================================
+// 13. LOGICAL AND / OR
+// ==========================================
+
+function testLogical() {
+
+    const a =
+        document.getElementById("firstValue").value === "true";
+
+    const b =
+        document.getElementById("secondValue").value === "true";
+
+    const operator =
+        document.getElementById("operator").value;
+
+    const result = operator === "&&"
+        ? a && b
+        : a || b;
+
+    document.getElementById("logicalOutput").textContent =
+        `${a} ${operator} ${b} = ${result}`;
+
+    log(`Logical expression returned ${result}.`);
+}
+
+// ==========================================
+// 14. LOGICAL NOT
+// ==========================================
+
+function testNot() {
+
+    const a =
+        document.getElementById("firstValue").value === "true";
+
+    document.getElementById("logicalOutput").textContent =
+        `Original: ${a}
+NOT operator: !${a}
+Result: ${!a}`;
+
+    log("NOT operator executed.");
+}
+
+// ==========================================
+// 15. COMPARISON LAB
+// ==========================================
+
+function compareValues() {
+
+    const a = document.getElementById("compareA").value;
+    const b = document.getElementById("compareB").value;
+
+    document.getElementById("compareOutput").textContent =
+        `First value: "${a}"
+Second value: "${b}"
+
+Loose equality (==): ${a == b}
+Strict equality (===): ${a === b}
+
+Note: Both inputs are strings.`;
+
+    log("Equality comparison executed.");
+}
+
+// ==========================================
+// 16. GENERATE 100 TEST CASES
+// ==========================================
+
+function generateTestCases() {
+
+    const cases = [];
+
+    for (let i = 0; i < 100; i++) {
+
+        let value;
+
+        switch(i % 10) {
+
+            case 0: value = 0; break;
+            case 1: value = ""; break;
+            case 2: value = false; break;
+            case 3: value = null; break;
+            case 4: value = undefined; break;
+            case 5: value = NaN; break;
+            case 6: value = []; break;
+            case 7: value = {}; break;
+            case 8: value = "JavaScript"; break;
+            case 9: value = i; break;
+        }
+
+        cases.push({
+            name: displayValue(value),
+            value,
+            expected: Boolean(value)
+        });
+    }
+
+    return cases;
+}
+
+// ==========================================
+// 17. RUN ALL TESTS
+// ==========================================
+
+function runAllTests() {
+
+    const cases = generateTestCases();
+
+    let passed = 0;
+
+    document.getElementById("testTable").innerHTML =
+        cases.map((item, index) => {
+
+            const actual = Boolean(item.value);
+
+            const success = actual === item.expected;
+
+            if (success) passed++;
+
+            return `
+                <tr>
+                    <td>${index + 1}. ${escapeHTML(item.name)}</td>
+                    <td>${item.expected}</td>
+                    <td>${actual}</td>
+                    <td class="${success ? "truthy" : "falsy"}">
+                        ${success ? "PASS" : "FAIL"}
+                    </td>
+                </tr>
+            `;
+
+        }).join("");
+
+    log(`100 tests completed. ${passed} passed.`);
+
+}
+
+// ==========================================
+// 18. CODE EXAMPLES
+// ==========================================
+
+function runExamples() {
+
+    let username = "";
+    let users = [];
+    let score = 0;
+
+    log("Username condition: " + Boolean(username));
+    log("Empty array condition: " + Boolean(users));
+    log("Score condition: " + Boolean(score));
+
+    if (users) {
+        log("Empty array enters the IF statement.");
+    }
+
+    log("Double NOT on score: " + !!score);
+
+    log("All examples executed.");
+}
+
+// ==========================================
+// 19. RESET
+// ==========================================
+
+function resetLab() {
+
+    totalTests = 0;
+    truthyTests = 0;
+    falsyTests = 0;
+
+    document.getElementById("valueInput").value = "";
+
+    document.getElementById("mainOutput").textContent =
+        "Waiting for a JavaScript value...";
+
+    updateDashboard();
+
+    log("Laboratory statistics reset.");
+}
+
+// ==========================================
+// 20. INITIALIZE
+// ==========================================
+
+renderPresets();
+
+updateDashboard();
+
+</script>
+
+</body>
+</html>
