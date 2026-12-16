@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Variable Explorer</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #101820;
+    color: #e8eeee;
+    font-family: Consolas, monospace;
+    padding: 25px;
+}
+
+header {
+    background: #172a32;
+    padding: 25px;
+    border: 1px solid #31535b;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    color: #42e6c5;
+    margin-bottom: 10px;
+}
+
+h2 {
+    color: #42e6c5;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+p {
+    color: #a8bec0;
+    line-height: 1.7;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: #192a32;
+    border: 1px solid #31535b;
+    padding: 18px;
+    border-radius: 10px;
+}
+
+.stat strong {
+    display: block;
+    color: #42e6c5;
+    font-size: 27px;
+    margin-top: 8px;
+}
+
+.panel {
+    background: #192a32;
+    border: 1px solid #31535b;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+input, select {
+    background: #0c171d;
+    color: white;
+    border: 1px solid #42616b;
+    padding: 12px;
+    border-radius: 6px;
+    width: 100%;
+    margin: 5px 0;
+}
+
+button {
+    background: #42e6c5;
+    color: #102027;
+    border: none;
+    padding: 12px 16px;
+    margin: 5px 3px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: white;
+    transform: translateY(-2px);
+}
+
+.danger {
+    background: #d94e5b;
+    color: white;
+}
+
+.secondary {
+    background: #354d58;
+    color: white;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #354d58;
+    text-align: left;
+}
+
+th {
+    color: #42e6c5;
+}
+
+td {
+    color: #d6e5e6;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.type {
+    color: #f5c66b;
+}
+
+.memory {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+}
+
+.memory-card {
+    background: #0c171d;
+    border: 1px solid #42e6c5;
+    padding: 15px;
+    border-radius: 8px;
+    min-height: 90px;
+    overflow-wrap: anywhere;
+}
+
+.memory-card small {
+    color: #42e6c5;
+}
+
+.memory-card strong {
+    display: block;
+    margin-top: 10px;
+}
+
+#console {
+    background: #080e12;
+    padding: 15px;
+    border-radius: 8px;
+    height: 180px;
+    overflow-y: auto;
+    color: #65e8a4;
+    line-height: 1.8;
+}
+
+.example {
+    background: #0c171d;
+    border-left: 3px solid #42e6c5;
+    padding: 15px;
+    margin: 10px 0;
+    color: #f5c66b;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width: 700px) {
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    body {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>JS VARIABLE EXPLORER</h1>
+    <p>Interactive JavaScript Variable & Data Type Laboratory</p>
+    <p>Explore variable declarations, values, types and memory representations.</p>
+</header>
+
+<section class="dashboard">
+    <div class="stat">Total Variables<strong id="total">0</strong></div>
+    <div class="stat">Strings<strong id="strings">0</strong></div>
+    <div class="stat">Numbers<strong id="numbers">0</strong></div>
+    <div class="stat">Objects<strong id="objects">0</strong></div>
+</section>
+
+<section class="panel">
+    <h2>01 / Variable Creator</h2>
+
+    <input id="varName" placeholder="Variable name (example: rocketSpeed)">
+
+    <select id="varType">
+        <option value="string">String</option>
+        <option value="number">Number</option>
+        <option value="boolean">Boolean</option>
+        <option value="array">Array</option>
+        <option value="object">Object</option>
+        <option value="null">Null</option>
+    </select>
+
+    <input id="varValue" placeholder="Enter variable value">
+
+    <select id="declaration">
+        <option value="let">let</option>
+        <option value="const">const</option>
+        <option value="var">var</option>
+    </select>
+
+    <button onclick="createVariable()">+ Create Variable</button>
+    <button class="secondary" onclick="loadExamples()">Load Examples</button>
+    <button class="danger" onclick="clearVariables()">Clear All</button>
+</section>
+
+<section class="panel">
+    <h2>02 / Variable Search</h2>
+    <input id="search" placeholder="Search variable names..." oninput="render()">
+    
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Declaration</th>
+                    <th>Value</th>
+                    <th>Type</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="variableTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>03 / Memory Visualization</h2>
+    <p>Each card represents a variable and its current value.</p>
+    <br>
+    <div class="memory" id="memory"></div>
+</section>
+
+<section class="panel">
+    <h2>04 / JavaScript Examples</h2>
+
+    <div class="example">
+        let planet = "Mars";<br>
+        let temperature = -65;<br>
+        let isHabitable = false;
+    </div>
+
+    <div class="example">
+        const planets = ["Mars", "Earth", "Saturn"];
+    </div>
+
+    <div class="example">
+        let rocket = { name: "Starship", speed: 25000 };
+    </div>
+
+    <button onclick="runCodeExamples()">Execute Examples</button>
+</section>
+
+<section class="panel">
+    <h2>05 / Execution Console</h2>
+    <div id="console">System initialized. Ready for JavaScript operations...</div>
+</section>
+
+<script>
+// VARIABLE DATABASE
+let variables = [];
+
+// GENERATE UNIQUE IDS
+let nextId = 1;
+
+// LOG MESSAGES
+function log(message) {
+    const consoleBox = document.getElementById("console");
+
+    consoleBox.innerHTML += "<br>> " + escapeHTML(message);
+    consoleBox.scrollTop = consoleBox.scrollHeight;
+}
+
+// PREVENT HTML INJECTION IN DISPLAYED VALUES
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// DETERMINE JAVASCRIPT TYPE
+function getType(value) {
+    if (value === null) return "null";
+    if (Array.isArray(value)) return "array";
+    return typeof value;
+}
+
+// PARSE INPUT VALUE
+function parseValue(type, value) {
+    switch(type) {
+        case "string":
+            return value;
+
+        case "number":
+            if (value.trim() === "" || !Number.isFinite(Number(value))) {
+                throw new Error("Enter a valid number.");
+            }
+            return Number(value);
+
+        case "boolean":
+            if (!["true", "false"].includes(value.trim().toLowerCase())) {
+                throw new Error("Enter true or false.");
+            }
+            return value.trim().toLowerCase() === "true";
+
+        case "array":
+        case "object":
+            const parsed = JSON.parse(value);
+
+            if (type === "array" && !Array.isArray(parsed)) {
+                throw new Error("Enter a valid JSON array.");
+            }
+
+            if (type === "object" &&
+                (parsed === null || Array.isArray(parsed) || typeof parsed !== "object")) {
+                throw new Error("Enter a valid JSON object.");
+            }
+
+            return parsed;
+
+        case "null":
+            return null;
+
+        default:
+            return value;
+    }
+}
+
+// CREATE VARIABLE
+function createVariable() {
+    const name = document.getElementById("varName").value.trim();
+    const type = document.getElementById("varType").value;
+    const value = document.getElementById("varValue").value;
+    const declaration = document.getElementById("declaration").value;
+
+    if (!/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(name)) {
+        alert("Enter a valid JavaScript variable name.");
+        return;
+    }
+
+    if (variables.some(v => v.name === name)) {
+        alert("Variable already exists.");
+        return;
+    }
+
+    try {
+        const parsed = parseValue(type, value);
+
+        variables.push({
+            id: nextId++,
+            name,
+            declaration,
+            value: parsed,
+            type: getType(parsed)
+        });
+
+        log(`Created ${declaration} ${name} = ${JSON.stringify(parsed)}`);
+
+        document.getElementById("varName").value = "";
+        document.getElementById("varValue").value = "";
+
+        render();
+    } catch(error) {
+        alert(error.message);
+    }
+}
+
+// DISPLAY VALUE
+function displayValue(value) {
+    if (typeof value === "string") return JSON.stringify(value);
+    return JSON.stringify(value);
+}
+
+// RENDER TABLE AND MEMORY
+function render() {
+    const query = document.getElementById("search").value.toLowerCase();
+
+    const filtered = variables.filter(v =>
+        v.name.toLowerCase().includes(query)
+    );
+
+    document.getElementById("variableTable").innerHTML =
+        filtered.map(v => `
+        <tr>
+            <td>${escapeHTML(v.name)}</td>
+            <td>${v.declaration}</td>
+            <td>${escapeHTML(displayValue(v.value))}</td>
+            <td class="type">${v.type}</td>
+            <td>
+                <button onclick="editVariable(${v.id})">Edit</button>
+                <button class="danger" onclick="deleteVariable(${v.id})">Delete</button>
+            </td>
+        </tr>
+    `).join("");
+
+    document.getElementById("memory").innerHTML =
+        filtered.map(v => `
+        <div class="memory-card">
+            <small>${escapeHTML(v.declaration)} / ${escapeHTML(v.type)}</small>
+            <strong>${escapeHTML(v.name)}</strong>
+            <p>${escapeHTML(displayValue(v.value))}</p>
+        </div>
+    `).join("");
+
+    document.getElementById("total").textContent = variables.length;
+
+    document.getElementById("strings").textContent =
+        variables.filter(v => v.type === "string").length;
+
+    document.getElementById("numbers").textContent =
+        variables.filter(v => v.type === "number").length;
+
+    document.getElementById("objects").textContent =
+        variables.filter(v =>
+            v.type === "object" || v.type === "array"
+        ).length;
+}
+
+// EDIT VARIABLE
+function editVariable(id) {
+    const variable = variables.find(v => v.id === id);
+
+    if (!variable) return;
+
+    if (variable.declaration === "const") {
+        alert("This explorer prevents reassignment of const variables.");
+        return;
+    }
+
+    const newValue = prompt(
+        "Enter a new value for " + variable.name,
+        displayValue(variable.value)
+    );
+
+    if (newValue === null) return;
+
+    try {
+        const parsed = parseValue(variable.type, newValue);
+
+        variable.value = parsed;
+
+        log(`Updated ${variable.name} = ${displayValue(parsed)}`);
+
+        render();
+    } catch(error) {
+        alert(error.message);
+    }
+}
+
+// DELETE VARIABLE
+function deleteVariable(id) {
+    const variable = variables.find(v => v.id === id);
+
+    if (!variable) return;
+
+    variables = variables.filter(v => v.id !== id);
+
+    log("Deleted variable: " + variable.name);
+
+    render();
+}
+
+// LOAD SAMPLE VARIABLES
+function loadExamples() {
+    variables = [];
+    nextId = 1;
+
+    const samples = [
+        ["planet", "let", "Mars"],
+        ["temperature", "let", -65],
+        ["isHabitable", "const", false],
+        ["planetCount", "var", 8],
+        ["planets", "const", ["Earth", "Mars", "Saturn"]],
+        ["rocket", "let", {name: "Starship", speed: 25000}],
+        ["missionStatus", "let", null]
+    ];
+
+    samples.forEach(([name, declaration, value]) => {
+        variables.push({
+            id: nextId++,
+            name,
+            declaration,
+            value,
+            type: getType(value)
+        });
+    });
+
+    log("Loaded seven demonstration variables.");
+
+    render();
+}
+
+// CLEAR ALL VARIABLES
+function clearVariables() {
+    variables = [];
+
+    log("All variables cleared.");
+
+    render();
+}
+
+// RUN EXAMPLES
+function runCodeExamples() {
+    loadExamples();
+
+    log("Executing JavaScript examples...");
+
+    variables.forEach(v => {
+        log(`${v.declaration} ${v.name} = ${displayValue(v.value)} | Type: ${v.type}`);
+    });
+
+    log("Execution complete.");
+}
+
+// INITIALIZE
+render();
+
+</script>
+</body>
+</html>
