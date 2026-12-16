@@ -1,0 +1,723 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Variable Name Lab</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #101820;
+    color: #edf5f5;
+    font-family: Consolas, monospace;
+    padding: 25px;
+}
+
+header, .panel {
+    background: #192a32;
+    border: 1px solid #36545d;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+h1, h2 {
+    color: #42e6c5;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 29px;
+}
+
+p {
+    color: #a8bec0;
+    line-height: 1.7;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: #192a32;
+    padding: 18px;
+    border: 1px solid #36545d;
+    border-radius: 10px;
+}
+
+.stat strong {
+    display: block;
+    color: #42e6c5;
+    font-size: 27px;
+    margin-top: 8px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin: 7px 0;
+    border: 1px solid #42616b;
+    background: #0c171d;
+    color: white;
+    border-radius: 6px;
+}
+
+button {
+    background: #42e6c5;
+    color: #102027;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 6px;
+    margin: 5px 3px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: white;
+    transform: translateY(-2px);
+}
+
+.secondary {
+    background: #354d58;
+    color: white;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.result {
+    background: #0c171d;
+    padding: 16px;
+    border: 1px solid #36545d;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.result h3 {
+    color: #42e6c5;
+    margin-bottom: 10px;
+}
+
+.result code {
+    color: #f5c66b;
+    font-size: 16px;
+}
+
+.tag {
+    display: inline-block;
+    background: #243d46;
+    color: #42e6c5;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    margin: 8px 0;
+}
+
+#codePreview {
+    background: #080e12;
+    color: #65e8a4;
+    padding: 18px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.library-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border-bottom: 1px solid #36545d;
+    flex-wrap: wrap;
+}
+
+.library-item code {
+    color: #f5c66b;
+}
+
+#status {
+    color: #42e6c5;
+    margin-top: 12px;
+}
+
+@media(max-width: 700px) {
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    body {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>JS VARIABLE RECOMMENDATION LAB</h1>
+    <p>Intelligent JavaScript Naming Convention & Recommendation Engine</p>
+    <p>Generate readable, meaningful, and professional variable names.</p>
+</header>
+
+<div class="dashboard">
+    <div class="stat">Generated<strong id="generated">0</strong></div>
+    <div class="stat">Recommendations<strong id="recommendations">0</strong></div>
+    <div class="stat">Valid Names<strong id="valid">0</strong></div>
+    <div class="stat">Saved Names<strong id="saved">0</strong></div>
+</div>
+
+<section class="panel">
+    <h2>01 / Variable Name Generator</h2>
+
+    <label>What does your variable represent?</label>
+    <input id="description"
+    placeholder="Example: number of rockets in a Mars colony">
+
+    <label>Variable data type</label>
+    <select id="type">
+        <option value="auto">Automatic Detection</option>
+        <option value="string">String</option>
+        <option value="number">Number</option>
+        <option value="boolean">Boolean</option>
+        <option value="array">Array</option>
+        <option value="object">Object</option>
+        <option value="function">Function</option>
+        <option value="date">Date</option>
+    </select>
+
+    <label>Naming convention</label>
+    <select id="style">
+        <option value="camel">camelCase</option>
+        <option value="pascal">PascalCase</option>
+        <option value="snake">snake_case</option>
+        <option value="upper">UPPER_SNAKE_CASE</option>
+    </select>
+
+    <button onclick="generateNames()">Generate Recommendations</button>
+    <button class="secondary" onclick="randomExample()">Random Example</button>
+</section>
+
+<section class="panel">
+    <h2>02 / Recommended Variable Names</h2>
+    <p>Choose a name and copy it into your JavaScript project.</p>
+    <div class="results" id="results"></div>
+    <p id="status">Waiting for input...</p>
+</section>
+
+<section class="panel">
+    <h2>03 / JavaScript Code Preview</h2>
+    <pre id="codePreview">// Your generated JavaScript will appear here.</pre>
+    <button onclick="copyCode()">Copy JavaScript Code</button>
+</section>
+
+<section class="panel">
+    <h2>04 / Naming Convention Analyzer</h2>
+    <input id="analyzeInput"
+    placeholder="Enter a variable name: rocketCount"
+    oninput="analyzeName()">
+
+    <div id="analysisResult"></div>
+</section>
+
+<section class="panel">
+    <h2>05 / Variable Name Library</h2>
+    <input id="librarySearch"
+    placeholder="Search 100 variable name examples..."
+    oninput="renderLibrary()">
+
+    <div id="library"></div>
+</section>
+
+<section class="panel">
+    <h2>06 / Saved Variable Names</h2>
+    <div id="savedNames">No saved names yet.</div>
+</section>
+
+<script>
+
+// ==========================================
+// 1. DATABASE
+// ==========================================
+
+let generatedCount = 0;
+let recommendationCount = 0;
+let validCount = 0;
+
+let currentRecommendations = [];
+let savedNames = [];
+
+const library = [
+"rocketCount", "planetName", "starshipSpeed",
+"missionStatus", "colonyPopulation", "fuelAmount",
+"launchDate", "isActive", "isConnected", "hasPermission",
+"totalUsers", "userName", "firstName", "lastName",
+"emailAddress", "phoneNumber", "accountBalance",
+"productPrice", "shoppingCart", "productList",
+"orderHistory", "customerDetails", "inventoryCount",
+"employeeRecords", "departmentName", "companyAddress",
+"temperatureValue", "maximumSpeed", "minimumSpeed",
+"averageScore", "totalPoints", "currentLevel",
+"playerHealth", "enemyCount", "gameStatus",
+"planetArray", "starshipArray", "missionList",
+"employeeList", "customerList", "productArray",
+"userProfile", "rocketObject", "planetObject",
+"missionDetails", "configurationSettings", "databaseConnection",
+"serverStatus", "requestCount", "responseData",
+"apiEndpoint", "authenticationToken", "accessGranted",
+"hasError", "isLoading", "isVisible",
+"shouldRender", "canExecute", "isAuthenticated",
+"createdAt", "updatedAt", "expirationDate",
+"birthDate", "departureDate", "arrivalDate",
+"calculateTotal", "getUserData", "findPlanet",
+"searchDatabase", "createAccount", "deleteRecord",
+"updateProfile", "validateEmail", "sortArray",
+"reverseList", "mergeArrays", "binarySearch",
+"linkedList", "hashTable", "treeRoot",
+"graphNodes", "queueItems", "stackItems",
+"currentIndex", "arrayLength", "loopCounter",
+"iterationCount", "elementValue", "nodePointer",
+"previousNode", "nextNode", "targetValue",
+"searchResult", "sortedNumbers", "randomNumber",
+"fileName", "folderPath", "documentContent",
+"imageUrl", "videoDuration"
+];
+
+// ==========================================
+// 2. WORD PROCESSING
+// ==========================================
+
+function getWords(text) {
+    return text
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/[^a-zA-Z0-9]+/g, " ")
+        .toLowerCase()
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+}
+
+function pluralize(word) {
+    if (word.endsWith("s")) return word;
+    if (word.endsWith("y") && !/[aeiou]y$/.test(word)) {
+        return word.slice(0, -1) + "ies";
+    }
+    return word + "s";
+}
+
+// ==========================================
+// 3. NAMING CONVENTIONS
+// ==========================================
+
+function formatName(words, style) {
+
+    if (!words.length) return "";
+
+    const capitalized = words.map(word =>
+        word.charAt(0).toUpperCase() + word.slice(1)
+    );
+
+    if (style === "camel") {
+        return words[0] +
+            capitalized.slice(1).join("");
+    }
+
+    if (style === "pascal") {
+        return capitalized.join("");
+    }
+
+    if (style === "snake") {
+        return words.join("_");
+    }
+
+    if (style === "upper") {
+        return words.join("_").toUpperCase();
+    }
+}
+
+// ==========================================
+// 4. AUTOMATIC DATA TYPE DETECTION
+// ==========================================
+
+function detectType(words) {
+
+    const text = words.join(" ");
+
+    if (/is |has |can |should |does |will /.test(text)) {
+        return "boolean";
+    }
+
+    if (/list|array|collection|records|items|users|planets/.test(text)) {
+        return "array";
+    }
+
+    if (/date|time|created|updated|birthday/.test(text)) {
+        return "date";
+    }
+
+    if (/calculate|find|search|get|create|update|delete/.test(text)) {
+        return "function";
+    }
+
+    if (/count|amount|price|number|speed|age|total|score|length/.test(text)) {
+        return "number";
+    }
+
+    if (/details|profile|configuration|settings|object/.test(text)) {
+        return "object";
+    }
+
+    return "string";
+}
+
+// ==========================================
+// 5. RECOMMENDATION ENGINE
+// ==========================================
+
+function recommendNames(description, type, style) {
+
+    let words = getWords(description);
+
+    if (!words.length) return [];
+
+    if (type === "auto") {
+        type = detectType(words);
+    }
+
+    const prefixes = {
+        string: ["", "text", "display"],
+        number: ["", "total", "average"],
+        boolean: ["is", "has", "can"],
+        array: ["", "all", "filtered"],
+        object: ["", "current", "new"],
+        function: ["get", "create", "calculate"],
+        date: ["", "current", "expiration"]
+    };
+
+    const base = words.slice();
+
+    if (type === "boolean" &&
+        !["is", "has", "can", "should"].includes(base[0])) {
+        base.unshift("is");
+    }
+
+    if (type === "array" &&
+        !["list", "array", "items"].some(word => base.includes(word))) {
+        base[base.length - 1] = pluralize(base[base.length - 1]);
+    }
+
+    let candidates = [
+        base,
+        ...prefixes[type].map(prefix =>
+            prefix ? [prefix, ...words] : words
+        )
+    ];
+
+    if (type === "array") {
+        candidates.push(["all", ...words]);
+    }
+
+    if (type === "number") {
+        candidates.push(["total", ...words]);
+        candidates.push(["maximum", ...words]);
+    }
+
+    if (type === "function") {
+        candidates.push(["find", ...words]);
+        candidates.push(["update", ...words]);
+    }
+
+    return [...new Set(candidates.map(candidate =>
+        formatName(candidate, style)
+    ))].filter(isValidName);
+}
+
+// ==========================================
+// 6. VALIDATION
+// ==========================================
+
+const reservedWords = new Set([
+    "break", "case", "catch", "class", "const",
+    "continue", "debugger", "default", "delete",
+    "do", "else", "export", "extends", "finally",
+    "for", "function", "if", "import", "in",
+    "instanceof", "let", "new", "return", "super",
+    "switch", "this", "throw", "try", "typeof",
+    "var", "void", "while", "with", "yield",
+    "enum", "null", "true", "false"
+]);
+
+function isValidName(name) {
+    return /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(name)
+        && !reservedWords.has(name);
+}
+
+// ==========================================
+// 7. GENERATE NAMES
+// ==========================================
+
+function generateNames() {
+
+    const description =
+        document.getElementById("description").value;
+
+    const type =
+        document.getElementById("type").value;
+
+    const style =
+        document.getElementById("style").value;
+
+    if (!description.trim()) {
+        alert("Enter a variable description first.");
+        return;
+    }
+
+    const actualType =
+        type === "auto"
+        ? detectType(getWords(description))
+        : type;
+
+    currentRecommendations =
+        recommendNames(description, type, style);
+
+    generatedCount++;
+
+    recommendationCount += currentRecommendations.length;
+
+    validCount += currentRecommendations.length;
+
+    document.getElementById("generated").textContent =
+        generatedCount;
+
+    document.getElementById("recommendations").textContent =
+        recommendationCount;
+
+    document.getElementById("valid").textContent =
+        validCount;
+
+    document.getElementById("results").innerHTML =
+        currentRecommendations.map((name, index) => `
+            <div class="result">
+                <span class="tag">RECOMMENDATION ${index + 1}</span>
+                <h3>${escapeHTML(name)}</h3>
+                <p>Type: ${actualType}</p>
+                <p>Valid JavaScript identifier</p>
+                <button onclick="copyName('${escapeHTML(name)}')">
+                    Copy Name
+                </button>
+                <button class="secondary"
+                    onclick="saveName('${escapeHTML(name)}')">
+                    Save
+                </button>
+            </div>
+        `).join("");
+
+    document.getElementById("status").textContent =
+        currentRecommendations.length +
+        " variable name recommendations generated.";
+
+    updateCode(actualType);
+}
+
+// ==========================================
+// 8. CODE PREVIEW
+// ==========================================
+
+function updateCode(type) {
+
+    const description =
+        document.getElementById("description").value;
+
+    const name = currentRecommendations[0];
+
+    let value = {
+        string: '"Example value"',
+        number: "0",
+        boolean: "false",
+        array: "[]",
+        object: "{}",
+        function: "() => {}",
+        date: "new Date()"
+    }[type];
+
+    document.getElementById("codePreview").textContent =
+        `// Recommended JavaScript variable\n` +
+        `// Purpose: ${description}\n\n` +
+        `let ${name} = ${value};\n\n` +
+        `console.log(${name});`;
+}
+
+// ==========================================
+// 9. COPY FUNCTIONS
+// ==========================================
+
+function copyName(name) {
+
+    navigator.clipboard.writeText(name)
+        .then(() => {
+            document.getElementById("status").textContent =
+                "Copied: " + name;
+        })
+        .catch(() => {
+            document.getElementById("status").textContent =
+                "Clipboard unavailable. Select the name manually.";
+        });
+}
+
+function copyCode() {
+
+    navigator.clipboard.writeText(
+        document.getElementById("codePreview").textContent
+    );
+}
+
+// ==========================================
+// 10. SAVE NAMES
+// ==========================================
+
+function saveName(name) {
+
+    if (!savedNames.includes(name)) {
+        savedNames.push(name);
+    }
+
+    document.getElementById("saved").textContent =
+        savedNames.length;
+
+    document.getElementById("savedNames").innerHTML =
+        savedNames.map(name => `
+            <div class="library-item">
+                <code>${escapeHTML(name)}</code>
+                <button onclick="copyName('${escapeHTML(name)}')">
+                    Copy
+                </button>
+            </div>
+        `).join("");
+}
+
+// ==========================================
+// 11. NAME ANALYZER
+// ==========================================
+
+function analyzeName() {
+
+    const name =
+        document.getElementById("analyzeInput").value;
+
+    const valid = isValidName(name);
+
+    let convention = "Unknown";
+
+    if (/^[a-z][a-zA-Z0-9]*$/.test(name)) {
+        convention = "camelCase";
+    } else if (/^[A-Z][a-zA-Z0-9]*$/.test(name)) {
+        convention = "PascalCase";
+    } else if (/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(name)) {
+        convention = "snake_case";
+    } else if (/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/.test(name)) {
+        convention = "UPPER_SNAKE_CASE";
+    }
+
+    document.getElementById("analysisResult").innerHTML = `
+        <div class="result">
+            <h3>${valid ? "Valid Identifier" : "Invalid Identifier"}</h3>
+            <p>Convention: ${convention}</p>
+            <p>Character count: ${name.length}</p>
+            <p>JavaScript compatible: ${valid ? "Yes" : "No"}</p>
+        </div>
+    `;
+}
+
+// ==========================================
+// 12. RANDOM EXAMPLES
+// ==========================================
+
+function randomExample() {
+
+    const examples = [
+        "number of Mars colony residents",
+        "is rocket ready for launch",
+        "list of Saturn moons",
+        "total employee salary",
+        "customer account details",
+        "calculate rocket distance",
+        "current mission date",
+        "number of database records",
+        "user authentication status",
+        "array of starship coordinates"
+    ];
+
+    const random =
+        examples[Math.floor(Math.random() * examples.length)];
+
+    document.getElementById("description").value = random;
+
+    generateNames();
+}
+
+// ==========================================
+// 13. LIBRARY SEARCH
+// ==========================================
+
+function renderLibrary() {
+
+    const query =
+        document.getElementById("librarySearch")
+        .value.toLowerCase();
+
+    const filtered = library.filter(name =>
+        name.toLowerCase().includes(query)
+    );
+
+    document.getElementById("library").innerHTML =
+        filtered.map(name => `
+            <div class="library-item">
+                <code>${escapeHTML(name)}</code>
+                <button onclick="copyName('${escapeHTML(name)}')">
+                    Copy
+                </button>
+            </div>
+        `).join("");
+}
+
+// ==========================================
+// 14. HTML ESCAPING
+// ==========================================
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// ==========================================
+// 15. INITIALIZE PROJECT
+// ==========================================
+
+renderLibrary();
+
+</script>
+
+</body>
+</html>
