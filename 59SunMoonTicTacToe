@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sun vs Moon - Tic Tac Toe</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #e8d5b5;
+    color: #632329;
+    font-family: Georgia, serif;
+}
+
+header {
+    text-align: center;
+    padding: 35px 15px;
+}
+
+header h1 {
+    font-size: clamp(35px, 6vw, 60px);
+    color: #922e32;
+    letter-spacing: 6px;
+}
+
+header p {
+    margin-top: 12px;
+    letter-spacing: 3px;
+    color: #795b43;
+}
+
+.sky {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 110px;
+    padding: 20px;
+}
+
+.sun {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff2a8, #e99d2d, #bd4825);
+    box-shadow: 0 0 25px #e99d2d, 0 0 60px #e99d2d;
+    animation: sunGlow 3s infinite alternate,
+               rotateSun 15s linear infinite;
+}
+
+@keyframes sunGlow {
+    to { box-shadow: 0 0 50px #e99d2d, 0 0 85px #c94c24; }
+}
+
+@keyframes rotateSun {
+    to { rotate: 360deg; }
+}
+
+.moon {
+    width: 80px;
+    height: 80px;
+    background: #f9edd5;
+    border-radius: 50%;
+    box-shadow: 0 0 35px #a58a6a;
+    position: relative;
+    animation: float 4s infinite ease-in-out;
+}
+
+.moon::after {
+    content: "";
+    position: absolute;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #e8d5b5;
+    left: 25px;
+    top: -8px;
+}
+
+@keyframes float {
+    50% { transform: translateY(-13px); }
+}
+
+.game {
+    max-width: 580px;
+    margin: 20px auto 50px;
+    padding: 30px;
+    background: #f7ecd9;
+    border: 3px solid #8f292e;
+    outline: 4px double #ad895f;
+    box-shadow: 0 15px 35px #6a332c30;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    letter-spacing: 3px;
+}
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.score {
+    text-align: center;
+    padding: 15px;
+    background: #ead8b9;
+    border: 2px solid #b58b65;
+}
+
+.score h3 {
+    margin-bottom: 8px;
+}
+
+.score span {
+    font-size: 35px;
+    font-weight: bold;
+}
+
+.sun-text { color: #b85c20; }
+.moon-text { color: #902d37; }
+
+.status {
+    background: #812a30;
+    color: #fff0d5;
+    text-align: center;
+    padding: 16px;
+    margin-bottom: 20px;
+    min-height: 50px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    padding: 10px;
+    background: #b58a62;
+    border: 3px solid #80272c;
+    max-width: 390px;
+    margin: auto;
+}
+
+.cell {
+    aspect-ratio: 1;
+    border: 2px solid #b58b65;
+    background: #f9efd9;
+    cursor: pointer;
+    font-size: clamp(35px, 8vw, 65px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .3s;
+}
+
+.cell:hover:not(:disabled) {
+    background: #e8cfaa;
+    transform: scale(.96);
+}
+
+.cell:disabled {
+    cursor: default;
+}
+
+.cell.sun-mark {
+    text-shadow: 0 0 15px #edaa3c;
+}
+
+.cell.moon-mark {
+    text-shadow: 0 0 15px #b45a5a;
+}
+
+.cell.winner {
+    background: #c99873;
+    border: 4px solid #8c252d;
+    animation: winGlow .8s infinite alternate;
+}
+
+@keyframes winGlow {
+    to {
+        box-shadow: inset 0 0 25px #a52f32,
+                    0 0 15px #a52f32;
+        transform: scale(.96);
+    }
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+button.control {
+    background: #862b31;
+    color: #fff0d5;
+    border: 2px solid #862b31;
+    padding: 13px 22px;
+    cursor: pointer;
+    font-family: Georgia, serif;
+    transition: .3s;
+}
+
+button.control:hover {
+    background: #b64a43;
+    transform: translateY(-3px);
+}
+
+.info {
+    margin-top: 25px;
+    background: #ead8b9;
+    padding: 15px;
+    border-left: 5px solid #8c2b31;
+    line-height: 1.8;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    letter-spacing: 3px;
+    color: #795b43;
+}
+
+@media(max-width: 500px) {
+    .game {
+        margin: 10px;
+        padding: 16px;
+    }
+    .sky { gap: 70px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>SUN & MOON</h1>
+    <p>THE CELESTIAL TIC TAC TOE BATTLE</p>
+</header>
+
+<div class="sky">
+    <div class="sun"></div>
+    <div class="moon"></div>
+</div>
+
+<main class="game">
+
+    <h2>THREE IN A ROW</h2>
+
+    <div class="scoreboard">
+        <div class="score">
+            <h3 class="sun-text">☀️ HUMAN — SUN</h3>
+            <span class="sun-text" id="sunScore">0</span>
+        </div>
+
+        <div class="score">
+            <h3 class="moon-text">🌙 AI — MOON</h3>
+            <span class="moon-text" id="moonScore">0</span>
+        </div>
+    </div>
+
+    <div class="status" id="status">
+        ☀️ Your turn! Get three in a row.
+    </div>
+
+    <div class="board" id="board">
+        <button class="cell" data-index="0"></button>
+        <button class="cell" data-index="1"></button>
+        <button class="cell" data-index="2"></button>
+        <button class="cell" data-index="3"></button>
+        <button class="cell" data-index="4"></button>
+        <button class="cell" data-index="5"></button>
+        <button class="cell" data-index="6"></button>
+        <button class="cell" data-index="7"></button>
+        <button class="cell" data-index="8"></button>
+    </div>
+
+    <div class="controls">
+        <button class="control" onclick="resetGame()">
+            ↻ Reset Board
+        </button>
+
+        <button class="control" onclick="newGame()">
+            ✦ New Game
+        </button>
+    </div>
+
+    <div class="info">
+        <strong>MOON AI SYSTEM</strong>
+        <p id="aiStatus">AI: Waiting for your move.</p>
+        <p>Algorithm: Minimax</p>
+        <p>Winning condition: Three matching symbols in a row.</p>
+        <p>Directions: Horizontal, vertical, or diagonal.</p>
+    </div>
+
+</main>
+
+<footer>
+    LIGHT • DARKNESS • STRATEGY
+</footer>
+
+<script>
+
+// ======================================
+// 1. GAME VARIABLES
+// ======================================
+
+const cells = document.querySelectorAll(".cell");
+
+let board = Array(9).fill("");
+
+let human = "SUN";
+let ai = "MOON";
+
+let currentPlayer = human;
+
+let gameActive = true;
+let aiThinking = false;
+
+let sunScore = 0;
+let moonScore = 0;
+
+// ======================================
+// 2. WINNING COMBINATIONS
+// ======================================
+
+// Every possible THREE-IN-A-ROW combination.
+
+const winningCombinations = [
+
+    // Horizontal rows
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+
+    // Vertical columns
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+
+    // Diagonal rows
+    [0, 4, 8],
+    [2, 4, 6]
+
+];
+
+// ======================================
+// 3. CHECK FOR THREE MATCHING SYMBOLS
+// ======================================
+
+function checkWinner(position) {
+
+    for (const combination of winningCombinations) {
+
+        const [a, b, c] = combination;
+
+        // All THREE cells must contain the same symbol.
+
+        if (
+            position[a] !== "" &&
+            position[a] === position[b] &&
+            position[b] === position[c]
+        ) {
+
+            return {
+                winner: position[a],
+                winningCells: combination
+            };
+
+        }
+    }
+
+    return null;
+}
+
+// ======================================
+// 4. HUMAN PLAYER
+// ======================================
+
+function humanMove(index) {
+
+    if (
+        !gameActive ||
+        aiThinking ||
+        currentPlayer !== human ||
+        board[index] !== ""
+    ) return;
+
+    // Place the Sun.
+    board[index] = human;
+
+    renderBoard();
+
+    // Check for three in a row.
+    if (finishIfOver()) return;
+
+    // Switch to Moon.
+    currentPlayer = ai;
+
+    document.getElementById("status").textContent =
+        "🌙 Moon AI is thinking...";
+
+    document.getElementById("aiStatus").textContent =
+        "AI: Calculating the best move...";
+
+    aiThinking = true;
+    renderBoard();
+
+    setTimeout(makeAIMove, 500);
+}
+
+// ======================================
+// 5. MINIMAX ALGORITHM
+// ======================================
+
+function minimax(position, depth, maximizing) {
+
+    const result = checkWinner(position);
+
+    // AI has three in a row.
+    if (result && result.winner === ai) {
+        return 10 - depth;
+    }
+
+    // Human has three in a row.
+    if (result && result.winner === human) {
+        return depth - 10;
+    }
+
+    // Nobody wins.
+    if (position.every(cell => cell !== "")) {
+        return 0;
+    }
+
+    if (maximizing) {
+
+        let bestScore = -Infinity;
+
+        for (let i = 0; i < 9; i++) {
+
+            if (position[i] === "") {
+
+                position[i] = ai;
+
+                let score = minimax(
+                    position,
+                    depth + 1,
+                    false
+                );
+
+                position[i] = "";
+
+                bestScore = Math.max(bestScore, score);
+            }
+        }
+
+        return bestScore;
+
+    } else {
+
+        let bestScore = Infinity;
+
+        for (let i = 0; i < 9; i++) {
+
+            if (position[i] === "") {
+
+                position[i] = human;
+
+                let score = minimax(
+                    position,
+                    depth + 1,
+                    true
+                );
+
+                position[i] = "";
+
+                bestScore = Math.min(bestScore, score);
+            }
+        }
+
+        return bestScore;
+    }
+}
+
+// ======================================
+// 6. FIND THE AI'S BEST MOVE
+// ======================================
+
+function findBestMove() {
+
+    let bestScore = -Infinity;
+    let bestMoves = [];
+
+    for (let i = 0; i < 9; i++) {
+
+        if (board[i] === "") {
+
+            board[i] = ai;
+
+            const score = minimax(board, 0, false);
+
+            board[i] = "";
+
+            if (score > bestScore) {
+
+                bestScore = score;
+                bestMoves = [i];
+
+            } else if (score === bestScore) {
+
+                bestMoves.push(i);
+
+            }
+        }
+    }
+
+    // Choose randomly between equally good moves.
+    if (bestMoves.length === 0) return -1;
+
+    return bestMoves[
+        Math.floor(Math.random() * bestMoves.length)
+    ];
+}
+
+// ======================================
+// 7. MOON AI MOVE
+// ======================================
+
+function makeAIMove() {
+
+    if (!gameActive) {
+        aiThinking = false;
+        return;
+    }
+
+    const move = findBestMove();
+
+    if (move !== -1) {
+
+        board[move] = ai;
+
+        renderBoard();
+
+        if (finishIfOver()) {
+            aiThinking = false;
+            return;
+        }
+    }
+
+    aiThinking = false;
+
+    currentPlayer = human;
+
+    document.getElementById("aiStatus").textContent =
+        "AI: Move completed. Waiting for human.";
+
+    document.getElementById("status").textContent =
+        "☀️ Your turn! Get three in a row.";
+
+    renderBoard();
+}
+
+// ======================================
+// 8. RENDER THE GAME BOARD
+// ======================================
+
+function renderBoard() {
+
+    cells.forEach((cell, index) => {
+
+        cell.textContent =
+            board[index] === "SUN" ? "☀️" :
+            board[index] === "MOON" ? "🌙" : "";
+
+        cell.className = "cell";
+
+        if (board[index] === "SUN") {
+            cell.classList.add("sun-mark");
+        }
+
+        if (board[index] === "MOON") {
+            cell.classList.add("moon-mark");
+        }
+
+        cell.disabled =
+            !gameActive ||
+            aiThinking ||
+            currentPlayer !== human ||
+            board[index] !== "";
+
+    });
+}
+
+// ======================================
+// 9. END GAME
+// ======================================
+
+function finishIfOver() {
+
+    const result = checkWinner(board);
+
+    if (result) {
+
+        gameActive = false;
+
+        // Highlight EXACTLY the three winning cells.
+        result.winningCells.forEach(index => {
+            cells[index].classList.add("winner");
+        });
+
+        if (result.winner === human) {
+
+            sunScore++;
+
+            document.getElementById("sunScore").textContent =
+                sunScore;
+
+            document.getElementById("status").textContent =
+                "☀️ SUN WINS! THREE IN A ROW!";
+
+            document.getElementById("aiStatus").textContent =
+                "AI: Match lost. The Sun wins!";
+
+        } else {
+
+            moonScore++;
+
+            document.getElementById("moonScore").textContent =
+                moonScore;
+
+            document.getElementById("status").textContent =
+                "🌙 MOON WINS! THREE IN A ROW!";
+
+            document.getElementById("aiStatus").textContent =
+                "AI: Match won! Three matching symbols!";
+
+        }
+
+        renderBoard();
+
+        return true;
+    }
+
+    // Check draw.
+    if (board.every(cell => cell !== "")) {
+
+        gameActive = false;
+
+        document.getElementById("status").textContent =
+            "✨ DRAW! Neither player got three in a row.";
+
+        document.getElementById("aiStatus").textContent =
+            "AI: Match ended in a draw.";
+
+        renderBoard();
+
+        return true;
+    }
+
+    return false;
+}
+
+// ======================================
+// 10. RESET BOARD
+// ======================================
+
+function resetGame() {
+
+    board = Array(9).fill("");
+
+    currentPlayer = human;
+
+    gameActive = true;
+    aiThinking = false;
+
+    cells.forEach(cell => {
+        cell.textContent = "";
+        cell.className = "cell";
+    });
+
+    document.getElementById("status").textContent =
+        "☀️ Your turn! Get three in a row.";
+
+    document.getElementById("aiStatus").textContent =
+        "AI: Waiting for your move.";
+
+    renderBoard();
+}
+
+// ======================================
+// 11. NEW GAME
+// ======================================
+
+function newGame() {
+
+    sunScore = 0;
+    moonScore = 0;
+
+    document.getElementById("sunScore").textContent = 0;
+    document.getElementById("moonScore").textContent = 0;
+
+    resetGame();
+
+    document.getElementById("status").textContent =
+        "☀️ A new celestial battle begins!";
+}
+
+// ======================================
+// 12. EVENT LISTENERS
+// ======================================
+
+cells.forEach((cell, index) => {
+
+    cell.addEventListener("click", () => {
+        humanMove(index);
+    });
+
+});
+
+// ======================================
+// 13. START GAME
+// ======================================
+
+renderBoard();
+
+</script>
+
+</body>
+</html>
