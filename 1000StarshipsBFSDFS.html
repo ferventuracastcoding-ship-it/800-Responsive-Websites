@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1000 Starships | DFS & BFS Lab</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #090f16;
+    color: #e7edf5;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 25px;
+    text-align: center;
+    background: #111d29;
+    border-bottom: 2px solid #2686a5;
+}
+
+header h1 {
+    color: #51d5ef;
+    letter-spacing: 3px;
+}
+
+header p {
+    color: #91a7b8;
+    margin-top: 10px;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 20px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: #142331;
+    padding: 18px;
+    border: 1px solid #29465a;
+    border-radius: 8px;
+}
+
+.stat h3 {
+    color: #91a7b8;
+    font-size: 12px;
+}
+
+.stat p {
+    color: #50d8f0;
+    font-size: 25px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.panel {
+    background: #111d29;
+    border: 1px solid #29465a;
+    padding: 20px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #50d8f0;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+button, select, input {
+    padding: 12px;
+    background: #20384a;
+    color: white;
+    border: 1px solid #39728b;
+    border-radius: 5px;
+}
+
+button {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #287c9d;
+}
+
+.dfs {
+    background: #773e27;
+}
+
+.bfs {
+    background: #12677f;
+}
+
+#graph {
+    width: 100%;
+    height: 510px;
+    background: #070d13;
+    border: 1px solid #29465a;
+    border-radius: 8px;
+}
+
+.progress-track {
+    height: 13px;
+    background: #273847;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+#progress {
+    height: 100%;
+    width: 0%;
+    background: #39c6e5;
+    transition: width .2s;
+}
+
+.log {
+    background: #080e14;
+    height: 220px;
+    overflow-y: auto;
+    padding: 12px;
+    font-family: monospace;
+    color: #8be4b3;
+    font-size: 12px;
+}
+
+.log div {
+    padding: 4px;
+    border-bottom: 1px solid #172a36;
+}
+
+.ship-list {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.ship {
+    background: #172b3a;
+    padding: 8px;
+    font-size: 10px;
+    text-align: center;
+    border-radius: 4px;
+}
+
+.ship.visited {
+    background: #176a64;
+}
+
+.ship.current {
+    background: #a65c25;
+}
+
+@media(max-width:700px) {
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ship-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    #graph {
+        height: 350px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>STARSHIP NETWORK</h1>
+    <p>1000 Starships | Graph Traversal Algorithm Laboratory</p>
+</header>
+
+<div class="container">
+
+    <section class="dashboard">
+        <div class="stat">
+            <h3>TOTAL STARSHIPS</h3>
+            <p id="total">1000</p>
+        </div>
+
+        <div class="stat">
+            <h3>VISITED SHIPS</h3>
+            <p id="visited">0</p>
+        </div>
+
+        <div class="stat">
+            <h3>ACTIVE SHIP</h3>
+            <p id="active">---</p>
+        </div>
+
+        <div class="stat">
+            <h3>ALGORITHM</h3>
+            <p id="algorithm">IDLE</p>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Mission Control</h2>
+
+        <div class="controls">
+            <select id="start">
+                <option value="0">Starship-0001</option>
+            </select>
+
+            <select id="destination">
+                <option value="999">Starship-1000</option>
+            </select>
+
+            <button class="dfs" onclick="startSearch('DFS')">
+                RUN DFS
+            </button>
+
+            <button class="bfs" onclick="startSearch('BFS')">
+                RUN BFS
+            </button>
+
+            <button onclick="stepSearch()">STEP</button>
+            <button onclick="pauseSearch()">PAUSE</button>
+            <button onclick="resumeSearch()">RESUME</button>
+            <button onclick="resetSearch()">RESET</button>
+        </div>
+
+        <label>Animation Speed</label>
+        <input id="speed" type="range" min="1" max="100" value="50">
+
+        <div class="progress-track">
+            <div id="progress"></div>
+        </div>
+
+        <p id="status" style="margin-top:12px;color:#9db7c8">
+            Awaiting mission instructions...
+        </p>
+    </section>
+
+    <section class="panel">
+        <h2>Starship Graph Visualization</h2>
+        <canvas id="graph"></canvas>
+        <p style="color:#8ca7b8;margin-top:10px;font-size:12px">
+            Orange = Current ship | Green = Visited | Blue = Unvisited
+        </p>
+    </section>
+
+    <section class="panel">
+        <h2>Algorithm Information</h2>
+        <div id="explanation">
+            Select DFS or BFS to explore the graph.
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Mission Execution Log</h2>
+        <div class="log" id="log"></div>
+    </section>
+
+    <section class="panel">
+        <h2>Starship Directory (1000)</h2>
+        <div class="ship-list" id="ships"></div>
+    </section>
+
+</div>
+
+<script>
+
+// ======================================
+// 1. CREATE 1000 STARSHIPS
+// ======================================
+
+const TOTAL = 1000;
+const ships = [];
+const graph = Array.from({length: TOTAL}, () => []);
+
+for(let i = 0; i < TOTAL; i++) {
+
+    ships.push({
+        id: i,
+        name: "Starship-" + String(i + 1).padStart(4, "0"),
+        visited: false
+    });
+
+}
+
+// ======================================
+// 2. GENERATE GRAPH CONNECTIONS
+// ======================================
+
+function connect(a, b) {
+
+    if(a === b) return;
+
+    if(!graph[a].includes(b)) {
+        graph[a].push(b);
+        graph[b].push(a);
+    }
+
+}
+
+for(let i = 0; i < TOTAL; i++) {
+
+    // Connect neighboring starships.
+    if(i + 1 < TOTAL) connect(i, i + 1);
+
+    // Connect additional starships.
+    if(i + 7 < TOTAL) connect(i, i + 7);
+
+    if(i + 23 < TOTAL) connect(i, i + 23);
+
+    // Additional long-distance connections.
+    if(i + 50 < TOTAL && i % 4 === 0) {
+        connect(i, i + 50);
+    }
+
+}
+
+// ======================================
+// 3. POPULATE SELECT MENUS
+// ======================================
+
+const startSelect = document.getElementById("start");
+const destinationSelect = document.getElementById("destination");
+
+for(let i = 0; i < TOTAL; i++) {
+
+    const option1 = new Option(ships[i].name, i);
+    const option2 = new Option(ships[i].name, i);
+
+    startSelect.add(option1);
+    destinationSelect.add(option2);
+
+}
+
+destinationSelect.value = "999";
+
+// ======================================
+// 4. POPULATE SHIP DIRECTORY
+// ======================================
+
+const shipDirectory = document.getElementById("ships");
+
+ships.forEach(ship => {
+
+    const div = document.createElement("div");
+
+    div.className = "ship";
+    div.id = "ship-" + ship.id;
+    div.textContent = ship.name;
+
+    shipDirectory.appendChild(div);
+
+});
+
+// ======================================
+// 5. SEARCH VARIABLES
+// ======================================
+
+let frontier = [];
+let visited = new Set();
+let parent = new Array(TOTAL).fill(null);
+
+let current = null;
+let mode = "DFS";
+let running = false;
+let paused = false;
+let timer = null;
+let destination = 999;
+let startNode = 0;
+let completed = false;
+let pathFound = false;
+let steps = 0;
+
+// ======================================
+// 6. LOG SYSTEM
+// ======================================
+
+function log(message) {
+
+    const div = document.createElement("div");
+
+    div.textContent = "> " + message;
+
+    document.getElementById("log")
+        .prepend(div);
+
+}
+
+// ======================================
+// 7. START DFS OR BFS
+// ======================================
+
+function startSearch(type) {
+
+    resetSearch();
+
+    mode = type;
+
+    startNode = Number(startSelect.value);
+    destination = Number(destinationSelect.value);
+
+    frontier = [startNode];
+
+    visited.add(startNode);
+
+    ships[startNode].visited = true;
+
+    running = true;
+    paused = false;
+
+    document.getElementById("algorithm").textContent = type;
+
+    document.getElementById("explanation").innerHTML =
+        type === "DFS"
+        ? "<b>Depth-First Search:</b> Explores one branch deeply before backtracking. Uses a Stack (LIFO)."
+        : "<b>Breadth-First Search:</b> Explores neighboring ships level by level. Uses a Queue (FIFO).";
+
+    log(type + " initialized.");
+    log("Starting at " + ships[startNode].name);
+    log("Destination: " + ships[destination].name);
+
+    drawGraph();
+    updateUI();
+
+    timer = setInterval(() => {
+
+        if(running && !paused) {
+            stepSearch();
+        }
+
+    }, getDelay());
+
+}
+
+// ======================================
+// 8. GET ANIMATION SPEED
+// ======================================
+
+function getDelay() {
+
+    return 101 - Number(document.getElementById("speed").value);
+
+}
+
+// ======================================
+// 9. DEPTH-FIRST / BREADTH-FIRST STEP
+// ======================================
+
+function stepSearch() {
+
+    if(completed) return;
+
+    if(frontier.length === 0) {
+
+        finishSearch(false);
+        return;
+
+    }
+
+    // DFS removes the last item (Stack).
+    // BFS removes the first item (Queue).
+
+    if(mode === "DFS") {
+        current = frontier.pop();
+    } else {
+        current = frontier.shift();
+    }
+
+    steps++;
+
+    log(mode + " visiting " + ships[current].name);
+
+    if(current === destination) {
+
+        finishSearch(true);
+        return;
+
+    }
+
+    // Sort connections to keep traversal deterministic.
+    const neighbors = [...graph[current]].sort((a,b) => a-b);
+
+    if(mode === "DFS") {
+        neighbors.reverse();
+    }
+
+    for(const neighbor of neighbors) {
+
+        if(!visited.has(neighbor)) {
+
+            visited.add(neighbor);
+
+            ships[neighbor].visited = true;
+
+            parent[neighbor] = current;
+
+            frontier.push(neighbor);
+
+        }
+
+    }
+
+    updateUI();
+    drawGraph();
+
+    if(frontier.length === 0) {
+        finishSearch(false);
+    }
+
+}
+
+// ======================================
+// 10. FINISH SEARCH
+// ======================================
+
+function finishSearch(found) {
+
+    clearInterval(timer);
+
+    running = false;
+    completed = true;
+    pathFound = found;
+
+    if(found) {
+
+        log("DESTINATION FOUND!");
+
+        log("Reconstructing shortest/DFS discovery path.");
+
+        const path = [];
+
+        let node = destination;
+
+        while(node !== null) {
+            path.unshift(node);
+            node = parent[node];
+        }
+
+        log("Path length: " + path.length + " ships.");
+
+        log(path.map(n => ships[n].name).join(" → "));
+
+        document.getElementById("status").textContent =
+            "Destination reached: " + ships[destination].name;
+
+    } else {
+
+        log("Destination unreachable.");
+
+        document.getElementById("status").textContent =
+            "Search completed. Destination not found.";
+
+    }
+
+    updateUI();
+    drawGraph();
+
+}
+
+// ======================================
+// 11. PAUSE AND RESUME
+// ======================================
+
+function pauseSearch() {
+
+    paused = true;
+
+    log("Mission paused.");
+
+}
+
+function resumeSearch() {
+
+    if(completed) return;
+
+    if(frontier.length === 0) return;
+
+    if(!running) {
+
+        running = true;
+
+        timer = setInterval(() => {
+            if(!paused) stepSearch();
+        }, getDelay());
+
+    }
+
+    paused = false;
+
+    log("Mission resumed.");
+
+}
+
+// ======================================
+// 12. RESET SEARCH
+// ======================================
+
+function resetSearch() {
+
+    clearInterval(timer);
+
+    running = false;
+    paused = false;
+    completed = false;
+
+    frontier = [];
+    visited = new Set();
+    parent = new Array(TOTAL).fill(null);
+
+    current = null;
+    steps = 0;
+
+    ships.forEach(ship => {
+        ship.visited = false;
+
+        const element = document.getElementById("ship-" + ship.id);
+
+        if(element) element.className = "ship";
+    });
+
+    document.getElementById("log").innerHTML = "";
+
+    document.getElementById("progress").style.width = "0%";
+
+    document.getElementById("status").textContent =
+        "System reset. Awaiting mission instructions.";
+
+    document.getElementById("active").textContent = "---";
+    document.getElementById("visited").textContent = "0";
+    document.getElementById("algorithm").textContent = "IDLE";
+
+    updateUI();
+    drawGraph();
+
+}
+
+// ======================================
+// 13. UPDATE DASHBOARD
+// ======================================
+
+function updateUI() {
+
+    document.getElementById("visited").textContent =
+        visited.size;
+
+    document.getElementById("active").textContent =
+        current === null ? "---" : ships[current].name;
+
+    document.getElementById("progress").style.width =
+        (visited.size / TOTAL * 100) + "%";
+
+    ships.forEach(ship => {
+
+        const element = document.getElementById("ship-" + ship.id);
+
+        if(!element) return;
+
+        element.className = "ship";
+
+        if(visited.has(ship.id)) {
+            element.classList.add("visited");
+        }
+
+        if(ship.id === current) {
+            element.className = "ship current";
+        }
+
+    });
+
+}
+
+// ======================================
+// 14. GRAPH CANVAS VISUALIZATION
+// ======================================
+
+const canvas = document.getElementById("graph");
+const ctx = canvas.getContext("2d");
+
+const positions = [];
+
+for(let i = 0; i < TOTAL; i++) {
+
+    // Arrange 1000 ships in a circular network.
+    const angle = (i / TOTAL) * Math.PI * 2;
+
+    const ring = 0.3 + 0.7 * ((i % 100) / 100);
+
+    positions.push({
+        x: Math.cos(angle) * ring,
+        y: Math.sin(angle) * ring
+    });
+
+}
+
+function drawGraph() {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = rect.width;
+    const h = rect.height;
+
+    const centerX = w / 2;
+    const centerY = h / 2;
+
+    const radius = Math.min(w, h) * 0.43;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Draw graph connections.
+    ctx.strokeStyle = "rgba(61,140,170,0.19)";
+    ctx.lineWidth = 0.7;
+
+    for(let i = 0; i < TOTAL; i++) {
+
+        const a = positions[i];
+
+        for(const neighbor of graph[i]) {
+
+            if(neighbor <= i) continue;
+
+            const b = positions[neighbor];
+
+            ctx.beginPath();
+
+            ctx.moveTo(
+                centerX + a.x * radius,
+                centerY + a.y * radius
+            );
+
+            ctx.lineTo(
+                centerX + b.x * radius,
+                centerY + b.y * radius
+            );
+
+            ctx.stroke();
+
+        }
+
+    }
+
+    // Draw starships.
+    for(let i = 0; i < TOTAL; i++) {
+
+        const p = positions[i];
+
+        const x = centerX + p.x * radius;
+        const y = centerY + p.y * radius;
+
+        let color = "#3184a6";
+
+        if(visited.has(i)) color = "#38c9a0";
+
+        if(i === current) color = "#ff9c38";
+
+        if(i === destination) color = "#ffdf57";
+
+        ctx.beginPath();
+        ctx.arc(x, y, i === current ? 5 : 2.3, 0, Math.PI * 2);
+
+        ctx.fillStyle = color;
+        ctx.fill();
+
+    }
+
+    ctx.fillStyle = "#b8d5e5";
+    ctx.font = "12px Arial";
+    ctx.fillText("1000 STARSHIP GRAPH", 15, 22);
+
+}
+
+// ======================================
+// 15. INITIALIZE
+// ======================================
+
+window.addEventListener("resize", drawGraph);
+
+drawGraph();
+updateUI();
+
+log("1000 starships generated.");
+log("Graph connections established.");
+log("DFS and BFS systems online.");
+
+</script>
+
+</body>
+</html>
