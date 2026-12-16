@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Quote Generator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Consolas, monospace;
+    background: #071416;
+    color: #e8fafa;
+    padding: 25px;
+}
+
+header {
+    text-align: center;
+    padding: 30px 10px;
+}
+
+header h1 {
+    color: #35e6d0;
+    font-size: clamp(25px, 5vw, 42px);
+    margin-bottom: 12px;
+}
+
+header p {
+    color: #91b5b5;
+}
+
+.dashboard {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.stat, .panel {
+    background: #102426;
+    border: 1px solid #245052;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat h2 {
+    color: #35e6d0;
+    font-size: 28px;
+}
+
+.stat p {
+    color: #91b5b5;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.quote-box {
+    background: linear-gradient(145deg, #153536, #0b2022);
+    border: 1px solid #35a99f;
+    border-radius: 18px;
+    padding: 45px 25px;
+    text-align: center;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-bottom: 20px;
+    box-shadow: 0 0 25px #00d9c022;
+}
+
+.quote-mark {
+    font-size: 65px;
+    color: #35e6d0;
+    line-height: 1;
+}
+
+#quote {
+    font-size: clamp(19px, 3vw, 29px);
+    line-height: 1.6;
+    margin: 15px 0;
+    transition: opacity .2s;
+}
+
+#author {
+    color: #35e6d0;
+    font-size: 15px;
+}
+
+#category {
+    display: inline-block;
+    color: #a8c9c9;
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+button, select {
+    border: 1px solid #267e78;
+    background: #123638;
+    color: #e8ffff;
+    padding: 13px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: .2s;
+}
+
+button:hover {
+    background: #167b73;
+    transform: translateY(-2px);
+}
+
+button.primary {
+    background: #16a99c;
+    color: #031a19;
+    font-weight: bold;
+}
+
+button.primary:hover {
+    background: #35e6d0;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+select {
+    min-width: 170px;
+}
+
+.section-title {
+    color: #35e6d0;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.panel {
+    margin-bottom: 20px;
+}
+
+.quote-list {
+    display: grid;
+    gap: 10px;
+}
+
+.quote-item {
+    background: #0b1b1d;
+    border: 1px solid #244447;
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.quote-item small {
+    display: block;
+    color: #35e6d0;
+    margin-top: 8px;
+}
+
+.quote-item button {
+    padding: 7px 10px;
+    margin-top: 10px;
+    font-size: 11px;
+}
+
+.empty {
+    color: #789797;
+    text-align: center;
+    padding: 20px;
+}
+
+footer {
+    text-align: center;
+    color: #668888;
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
+    body { padding: 12px; }
+    .stats { grid-template-columns: 1fr; }
+    .quote-box { padding: 30px 15px; }
+    .controls button { flex: 1 1 40%; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<header>
+    <h1>✦ RANDOM QUOTE GENERATOR</h1>
+    <p>Discover words that inspire your next idea.</p>
+</header>
+
+<div class="stats">
+    <div class="stat">
+        <h2 id="totalQuotes">0</h2>
+        <p>TOTAL QUOTES</p>
+    </div>
+    <div class="stat">
+        <h2 id="viewedCount">0</h2>
+        <p>QUOTES VIEWED</p>
+    </div>
+    <div class="stat">
+        <h2 id="favoriteCount">0</h2>
+        <p>FAVORITES</p>
+    </div>
+</div>
+
+<section class="quote-box">
+    <div class="quote-mark">“</div>
+    <p id="quote">Click the button below to discover your first quote.</p>
+    <p id="author">— Quote Generator</p>
+    <span id="category">GENERAL</span>
+</section>
+
+<div class="controls">
+    <button class="primary" onclick="generateQuote()">
+        ✦ New Random Quote
+    </button>
+    <button onclick="copyQuote()">Copy Quote</button>
+    <button onclick="toggleFavorite()">♡ Favorite</button>
+    <button onclick="showRandomFavorite()">My Favorites</button>
+</div>
+
+<div class="panel">
+    <h3 class="section-title">QUOTE CATEGORY</h3>
+    <div class="controls">
+        <select id="categoryFilter" onchange="generateQuote()">
+            <option value="All">All Categories</option>
+            <option value="Motivation">Motivation</option>
+            <option value="Wisdom">Wisdom</option>
+            <option value="Success">Success</option>
+            <option value="Philosophy">Philosophy</option>
+            <option value="Discipline">Discipline</option>
+        </select>
+    </div>
+</div>
+
+<div class="panel">
+    <h3 class="section-title">QUOTE HISTORY</h3>
+    <div class="quote-list" id="history">
+        <p class="empty">Your quote history will appear here.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <h3 class="section-title">FAVORITE QUOTES</h3>
+    <div class="quote-list" id="favorites">
+        <p class="empty">No favorites saved yet.</p>
+    </div>
+</div>
+
+<footer>
+    RANDOM QUOTE GENERATOR · BUILT WITH HTML, CSS & JAVASCRIPT
+</footer>
+
+</div>
+
+<script>
+// QUOTE DATABASE
+const quotes = [
+    {
+        text: "The secret of getting ahead is getting started.",
+        author: "Mark Twain",
+        category: "Motivation"
+    },
+    {
+        text: "It always seems impossible until it's done.",
+        author: "Nelson Mandela",
+        category: "Motivation"
+    },
+    {
+        text: "Knowing yourself is the beginning of all wisdom.",
+        author: "Aristotle",
+        category: "Wisdom"
+    },
+    {
+        text: "The only true wisdom is in knowing you know nothing.",
+        author: "Socrates",
+        category: "Wisdom"
+    },
+    {
+        text: "Success is the sum of small efforts repeated day in and day out.",
+        author: "Robert Collier",
+        category: "Success"
+    },
+    {
+        text: "The future depends on what you do today.",
+        author: "Mahatma Gandhi",
+        category: "Success"
+    },
+    {
+        text: "The unexamined life is not worth living.",
+        author: "Socrates",
+        category: "Philosophy"
+    },
+    {
+        text: "I think, therefore I am.",
+        author: "René Descartes",
+        category: "Philosophy"
+    },
+    {
+        text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+        author: "Will Durant",
+        category: "Discipline"
+    },
+    {
+        text: "Discipline is the bridge between goals and accomplishment.",
+        author: "Jim Rohn",
+        category: "Discipline"
+    },
+    {
+        text: "Great things are done by a series of small things brought together.",
+        author: "Vincent van Gogh",
+        category: "Motivation"
+    },
+    {
+        text: "Well done is better than well said.",
+        author: "Benjamin Franklin",
+        category: "Success"
+    },
+    {
+        text: "Turn your wounds into wisdom.",
+        author: "Oprah Winfrey",
+        category: "Wisdom"
+    },
+    {
+        text: "Difficulties strengthen the mind, as labor does the body.",
+        author: "Seneca",
+        category: "Philosophy"
+    },
+    {
+        text: "The more I read, the more I acquire, the more certain I am that I know nothing.",
+        author: "Voltaire",
+        category: "Wisdom"
+    },
+    {
+        text: "Without hard work, nothing grows but weeds.",
+        author: "Gordon B. Hinckley",
+        category: "Discipline"
+    }
+];
+
+// APPLICATION STATE
+let currentQuote = null;
+let previousIndex = -1;
+let viewed = 0;
+let history = [];
+let favorites = [];
+
+// DOM ELEMENTS
+const quoteElement = document.getElementById("quote");
+const authorElement = document.getElementById("author");
+const categoryElement = document.getElementById("category");
+
+// GENERATE RANDOM QUOTE
+function generateQuote() {
+
+    const selectedCategory =
+        document.getElementById("categoryFilter").value;
+
+    const filteredQuotes = quotes.filter(q =>
+        selectedCategory === "All" ||
+        q.category === selectedCategory
+    );
+
+    if (filteredQuotes.length === 0) return;
+
+    let randomIndex = Math.floor(
+        Math.random() * filteredQuotes.length
+    );
+
+    // Avoid repeating the same quote when possible.
+    if (filteredQuotes.length > 1) {
+        while (
+            filteredQuotes[randomIndex] === currentQuote
+        ) {
+            randomIndex = Math.floor(
+                Math.random() * filteredQuotes.length
+            );
+        }
+    }
+
+    currentQuote = filteredQuotes[randomIndex];
+
+    quoteElement.style.opacity = 0;
+
+    setTimeout(() => {
+        quoteElement.textContent = currentQuote.text;
+        authorElement.textContent = "— " + currentQuote.author;
+        categoryElement.textContent =
+            currentQuote.category.toUpperCase();
+
+        quoteElement.style.opacity = 1;
+    }, 200);
+
+    viewed++;
+
+    history.unshift(currentQuote);
+
+    if (history.length > 10) {
+        history.pop();
+    }
+
+    updateDashboard();
+    renderHistory();
+    updateFavoriteButton();
+}
+
+// UPDATE DASHBOARD
+function updateDashboard() {
+    document.getElementById("totalQuotes").textContent =
+        quotes.length;
+
+    document.getElementById("viewedCount").textContent =
+        viewed;
+
+    document.getElementById("favoriteCount").textContent =
+        favorites.length;
+}
+
+// COPY QUOTE
+async function copyQuote() {
+
+    if (!currentQuote) {
+        alert("Generate a quote first!");
+        return;
+    }
+
+    const text =
+        `"${currentQuote.text}" — ${currentQuote.author}`;
+
+    try {
+        await navigator.clipboard.writeText(text);
+        alert("Quote copied to clipboard!");
+    } catch {
+        alert("Clipboard access is unavailable in this browser.");
+    }
+}
+
+// ADD OR REMOVE FAVORITE
+function toggleFavorite() {
+
+    if (!currentQuote) return;
+
+    const exists = favorites.some(q =>
+        q.text === currentQuote.text
+    );
+
+    if (exists) {
+        favorites = favorites.filter(q =>
+            q.text !== currentQuote.text
+        );
+    } else {
+        favorites.push(currentQuote);
+    }
+
+    updateDashboard();
+    renderFavorites();
+    updateFavoriteButton();
+}
+
+// UPDATE FAVORITE BUTTON
+function updateFavoriteButton() {
+
+    const button = document.querySelector(
+        ".controls button:nth-child(3)"
+    );
+
+    if (!currentQuote) return;
+
+    const exists = favorites.some(q =>
+        q.text === currentQuote.text
+    );
+
+    button.textContent = exists
+        ? "♥ Favorited"
+        : "♡ Favorite";
+}
+
+// RENDER QUOTE HISTORY
+function renderHistory() {
+
+    const container = document.getElementById("history");
+
+    if (history.length === 0) {
+        container.innerHTML =
+            '<p class="empty">No quotes viewed yet.</p>';
+        return;
+    }
+
+    container.innerHTML = history.map(q => `
+        <div class="quote-item">
+            "${escapeHTML(q.text)}"
+            <small>— ${escapeHTML(q.author)} · ${escapeHTML(q.category)}</small>
+        </div>
+    `).join("");
+}
+
+// RENDER FAVORITES
+function renderFavorites() {
+
+    const container = document.getElementById("favorites");
+
+    if (favorites.length === 0) {
+        container.innerHTML =
+            '<p class="empty">No favorites saved yet.</p>';
+        return;
+    }
+
+    container.innerHTML = favorites.map((q, index) => `
+        <div class="quote-item">
+            "${escapeHTML(q.text)}"
+            <small>— ${escapeHTML(q.author)}</small>
+            <button onclick="removeFavorite(${index})">
+                Remove
+            </button>
+        </div>
+    `).join("");
+}
+
+// ESCAPE USER-FACING TEXT BEFORE INSERTING HTML
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// REMOVE FAVORITE
+function removeFavorite(index) {
+    favorites.splice(index, 1);
+    renderFavorites();
+    updateDashboard();
+    updateFavoriteButton();
+}
+
+// SHOW RANDOM FAVORITE
+function showRandomFavorite() {
+
+    if (favorites.length === 0) {
+        alert("You have no favorite quotes yet!");
+        return;
+    }
+
+    currentQuote = favorites[
+        Math.floor(Math.random() * favorites.length)
+    ];
+
+    quoteElement.textContent = currentQuote.text;
+    authorElement.textContent = "— " + currentQuote.author;
+    categoryElement.textContent =
+        currentQuote.category.toUpperCase();
+
+    updateFavoriteButton();
+}
+
+// INITIALIZE APP
+updateDashboard();
+generateQuote();
+
+</script>
+
+</body>
+</html>
