@@ -1,0 +1,692 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Number Generator Lab</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #101820;
+    color: #eaf2f2;
+    font-family: Consolas, monospace;
+    padding: 25px;
+}
+
+header, .panel {
+    background: #192a32;
+    border: 1px solid #36545d;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+h1, h2 {
+    color: #42e6c5;
+    margin-bottom: 14px;
+}
+
+h1 { font-size: 29px; }
+
+p {
+    color: #a8bec0;
+    line-height: 1.7;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: #192a32;
+    border: 1px solid #36545d;
+    padding: 18px;
+    border-radius: 9px;
+}
+
+.stat strong {
+    display: block;
+    color: #42e6c5;
+    font-size: 27px;
+    margin-top: 8px;
+}
+
+input, select {
+    background: #0c171d;
+    color: white;
+    border: 1px solid #42616b;
+    padding: 13px;
+    width: 100%;
+    margin: 7px 0;
+    border-radius: 6px;
+}
+
+button {
+    background: #42e6c5;
+    color: #102027;
+    border: none;
+    padding: 12px 17px;
+    margin: 5px 3px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: white;
+    transform: translateY(-2px);
+}
+
+.secondary {
+    background: #354d58;
+    color: white;
+}
+
+.danger {
+    background: #d94e5b;
+    color: white;
+}
+
+.generator {
+    background: #080e12;
+    border: 1px solid #42e6c5;
+    border-radius: 12px;
+    padding: 35px 15px;
+    text-align: center;
+    margin-top: 15px;
+}
+
+#randomNumber {
+    font-size: clamp(45px, 10vw, 85px);
+    color: #42e6c5;
+    font-weight: bold;
+    margin: 20px 0;
+    overflow-wrap: anywhere;
+    transition: .2s;
+}
+
+.generating {
+    animation: pulse .12s infinite alternate;
+}
+
+@keyframes pulse {
+    from { opacity: .4; transform: scale(.97); }
+    to { opacity: 1; transform: scale(1.03); }
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.card {
+    background: #0c171d;
+    border: 1px solid #36545d;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.card strong {
+    display: block;
+    color: #f5c66b;
+    font-size: 24px;
+    margin-top: 12px;
+}
+
+#history {
+    background: #080e12;
+    border-radius: 8px;
+    padding: 15px;
+    min-height: 80px;
+    line-height: 2;
+    overflow-wrap: anywhere;
+}
+
+.history-item {
+    display: inline-block;
+    background: #263d46;
+    color: #42e6c5;
+    padding: 7px 12px;
+    border-radius: 5px;
+    margin: 4px;
+}
+
+.output {
+    background: #080e12;
+    color: #65e8a4;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+}
+
+#dice {
+    font-size: 75px;
+    text-align: center;
+    margin: 15px;
+}
+
+@media(max-width: 700px) {
+    body { padding: 12px; }
+    .dashboard { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>RANDOM NUMBER GENERATOR</h1>
+    <p>JavaScript Randomization / Probability / Number Algorithms</p>
+    <p>Generate random numbers, arrays, dice rolls, and statistical samples.</p>
+</header>
+
+<!-- DASHBOARD -->
+
+<section class="dashboard">
+    <div class="stat">Generations<strong id="total">0</strong></div>
+    <div class="stat">Highest<strong id="highest">-</strong></div>
+    <div class="stat">Lowest<strong id="lowest">-</strong></div>
+    <div class="stat">Average<strong id="average">-</strong></div>
+</section>
+
+<!-- MAIN GENERATOR -->
+
+<section class="panel">
+    <h2>01 / Random Number Generator</h2>
+
+    <label>Minimum Number</label>
+    <input type="number" id="min" value="1">
+
+    <label>Maximum Number</label>
+    <input type="number" id="max" value="100">
+
+    <label>Generation Type</label>
+    <select id="mode">
+        <option value="integer">Random Integer</option>
+        <option value="decimal">Random Decimal</option>
+    </select>
+
+    <div class="generator">
+        <p>YOUR RANDOM NUMBER</p>
+        <div id="randomNumber">?</div>
+
+        <button onclick="generate()">GENERATE NUMBER</button>
+        <button class="secondary" onclick="copyNumber()">COPY</button>
+    </div>
+</section>
+
+<!-- QUICK GENERATORS -->
+
+<section class="panel">
+    <h2>02 / Quick Number Generators</h2>
+
+    <button onclick="quickGenerate(1,10)">1 - 10</button>
+    <button onclick="quickGenerate(1,100)">1 - 100</button>
+    <button onclick="quickGenerate(1,1000)">1 - 1,000</button>
+    <button onclick="quickGenerate(1,10000)">1 - 10,000</button>
+    <button onclick="quickGenerate(-100,100)">-100 to 100</button>
+    <button onclick="quickGenerate(1900,2100)">1900 - 2100</button>
+</section>
+
+<!-- RANDOM ARRAY -->
+
+<section class="panel">
+    <h2>03 / Random Array Generator</h2>
+
+    <label>Number of Array Elements</label>
+    <input type="number" id="arraySize" value="10" min="1" max="500">
+
+    <label>Minimum Value</label>
+    <input type="number" id="arrayMin" value="1">
+
+    <label>Maximum Value</label>
+    <input type="number" id="arrayMax" value="100">
+
+    <button onclick="generateArray()">Generate Array</button>
+    <button class="secondary" onclick="sortArray()">Sort Array</button>
+
+    <div class="output" id="arrayOutput">
+        Random array will appear here.
+    </div>
+</section>
+
+<!-- DICE -->
+
+<section class="panel">
+    <h2>04 / Dice Simulator</h2>
+
+    <div id="dice">🎲</div>
+
+    <button onclick="rollDice(6)">Roll D6</button>
+    <button onclick="rollDice(12)">Roll D12</button>
+    <button onclick="rollDice(20)">Roll D20</button>
+
+    <div class="output" id="diceOutput">
+        Waiting for dice roll...
+    </div>
+</section>
+
+<!-- COIN -->
+
+<section class="panel">
+    <h2>05 / Coin Flip Simulator</h2>
+
+    <div class="generator">
+        <div id="coin" style="font-size:65px">🪙</div>
+        <h2 id="coinResult">Ready?</h2>
+        <button onclick="flipCoin()">FLIP COIN</button>
+    </div>
+</section>
+
+<!-- HISTORY -->
+
+<section class="panel">
+    <h2>06 / Generation History</h2>
+
+    <div id="history">No numbers generated yet.</div>
+
+    <button class="danger" onclick="clearHistory()">Clear History</button>
+</section>
+
+<!-- STATISTICS -->
+
+<section class="panel">
+    <h2>07 / Random Number Statistics</h2>
+
+    <button onclick="calculateStats()">Analyze Generated Numbers</button>
+
+    <div class="grid">
+        <div class="card">Total<strong id="statTotal">0</strong></div>
+        <div class="card">Sum<strong id="statSum">0</strong></div>
+        <div class="card">Median<strong id="statMedian">-</strong></div>
+        <div class="card">Range<strong id="statRange">-</strong></div>
+    </div>
+
+    <div class="output" id="statsOutput">
+        Statistics will appear here.
+    </div>
+</section>
+
+<script>
+
+// ==========================================
+// 1. GLOBAL DATA
+// ==========================================
+
+let history = [];
+let randomArray = [];
+let lastNumber = null;
+
+// ==========================================
+// 2. RANDOM INTEGER FUNCTION
+// ==========================================
+
+function randomInteger(min, max) {
+
+    return Math.floor(
+        Math.random() * (max - min + 1)
+    ) + min;
+}
+
+// ==========================================
+// 3. RANDOM DECIMAL FUNCTION
+// ==========================================
+
+function randomDecimal(min, max) {
+
+    return Math.random() * (max - min) + min;
+}
+
+// ==========================================
+// 4. VALIDATE RANGE
+// ==========================================
+
+function getRange(minId, maxId) {
+
+    const min = Number(document.getElementById(minId).value);
+    const max = Number(document.getElementById(maxId).value);
+
+    if (
+        !Number.isFinite(min) ||
+        !Number.isFinite(max) ||
+        min > max
+    ) {
+        throw new Error("Enter a valid minimum and maximum range.");
+    }
+
+    return { min, max };
+}
+
+// ==========================================
+// 5. MAIN GENERATOR
+// ==========================================
+
+function generate() {
+
+    try {
+
+        const {min, max} = getRange("min", "max");
+
+        const mode = document.getElementById("mode").value;
+
+        let number;
+
+        if (mode === "integer") {
+
+            if (
+                !Number.isSafeInteger(min) ||
+                !Number.isSafeInteger(max)
+            ) {
+                throw new Error("Integer mode requires safe integers.");
+            }
+
+            number = randomInteger(min, max);
+
+        } else {
+
+            number = randomDecimal(min, max);
+            number = Number(number.toFixed(6));
+
+        }
+
+        lastNumber = number;
+
+        history.push(number);
+
+        const display = document.getElementById("randomNumber");
+
+        display.classList.add("generating");
+        display.textContent = number;
+
+        setTimeout(() => {
+            display.classList.remove("generating");
+        }, 350);
+
+        renderHistory();
+        updateDashboard();
+
+    } catch(error) {
+
+        alert(error.message);
+
+    }
+}
+
+// ==========================================
+// 6. QUICK GENERATOR
+// ==========================================
+
+function quickGenerate(min, max) {
+
+    document.getElementById("min").value = min;
+    document.getElementById("max").value = max;
+
+    document.getElementById("mode").value = "integer";
+
+    generate();
+}
+
+// ==========================================
+// 7. ARRAY GENERATOR
+// ==========================================
+
+function generateArray() {
+
+    try {
+
+        const size = Number(
+            document.getElementById("arraySize").value
+        );
+
+        const {min, max} = getRange("arrayMin", "arrayMax");
+
+        if (!Number.isInteger(size) || size < 1 || size > 500) {
+            throw new Error("Array size must be between 1 and 500.");
+        }
+
+        if (
+            !Number.isSafeInteger(min) ||
+            !Number.isSafeInteger(max)
+        ) {
+            throw new Error("Array generator requires safe integers.");
+        }
+
+        randomArray = [];
+
+        for (let i = 0; i < size; i++) {
+
+            randomArray.push(randomInteger(min, max));
+
+        }
+
+        document.getElementById("arrayOutput").textContent =
+            "const randomNumbers = [\n" +
+            randomArray.join(", ") +
+            "\n];";
+
+    } catch(error) {
+
+        alert(error.message);
+
+    }
+}
+
+// ==========================================
+// 8. SORT ARRAY
+// ==========================================
+
+function sortArray() {
+
+    if (randomArray.length === 0) {
+        alert("Generate an array first.");
+        return;
+    }
+
+    randomArray.sort((a, b) => a - b);
+
+    document.getElementById("arrayOutput").textContent =
+        "Sorted Array:\n[" + randomArray.join(", ") + "]";
+}
+
+// ==========================================
+// 9. DICE SIMULATOR
+// ==========================================
+
+function rollDice(sides) {
+
+    const result = randomInteger(1, sides);
+
+    const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+    document.getElementById("dice").textContent =
+        sides === 6 ? faces[result - 1] : "🎲";
+
+    document.getElementById("diceOutput").textContent =
+        `Dice: D${sides}\nResult: ${result}`;
+
+    history.push(result);
+
+    renderHistory();
+    updateDashboard();
+}
+
+// ==========================================
+// 10. COIN FLIP
+// ==========================================
+
+function flipCoin() {
+
+    const result = Math.random() < 0.5
+        ? "HEADS"
+        : "TAILS";
+
+    document.getElementById("coin").textContent =
+        result === "HEADS" ? "🪙" : "🪙";
+
+    document.getElementById("coinResult").textContent =
+        result;
+
+    history.push(result === "HEADS" ? 1 : 0);
+
+    renderHistory();
+    updateDashboard();
+}
+
+// ==========================================
+// 11. COPY NUMBER
+// ==========================================
+
+function copyNumber() {
+
+    if (lastNumber === null) {
+        alert("Generate a number first.");
+        return;
+    }
+
+    navigator.clipboard.writeText(String(lastNumber))
+        .catch(() => alert("Clipboard access is unavailable."));
+}
+
+// ==========================================
+// 12. HISTORY
+// ==========================================
+
+function renderHistory() {
+
+    document.getElementById("history").innerHTML =
+        history.slice(-100).map(number =>
+
+            `<span class="history-item">${number}</span>`
+
+        ).join("");
+}
+
+// ==========================================
+// 13. DASHBOARD
+// ==========================================
+
+function updateDashboard() {
+
+    const numericHistory = history.filter(
+        value => typeof value === "number"
+    );
+
+    document.getElementById("total").textContent =
+        history.length;
+
+    if (numericHistory.length === 0) return;
+
+    document.getElementById("highest").textContent =
+        Math.max(...numericHistory);
+
+    document.getElementById("lowest").textContent =
+        Math.min(...numericHistory);
+
+    const average = numericHistory.reduce(
+        (sum, value) => sum + value, 0
+    ) / numericHistory.length;
+
+    document.getElementById("average").textContent =
+        average.toFixed(2);
+}
+
+// ==========================================
+// 14. STATISTICS
+// ==========================================
+
+function calculateStats() {
+
+    const numbers = history.filter(
+        value => typeof value === "number"
+    );
+
+    if (numbers.length === 0) {
+        alert("Generate numbers first.");
+        return;
+    }
+
+    const sorted = [...numbers].sort((a, b) => a - b);
+
+    const sum = numbers.reduce((a, b) => a + b, 0);
+
+    const middle = Math.floor(sorted.length / 2);
+
+    const median = sorted.length % 2 === 0
+        ? (sorted[middle - 1] + sorted[middle]) / 2
+        : sorted[middle];
+
+    const min = sorted[0];
+    const max = sorted[sorted.length - 1];
+
+    document.getElementById("statTotal").textContent =
+        numbers.length;
+
+    document.getElementById("statSum").textContent =
+        sum;
+
+    document.getElementById("statMedian").textContent =
+        median;
+
+    document.getElementById("statRange").textContent =
+        max - min;
+
+    document.getElementById("statsOutput").textContent =
+        `Minimum: ${min}
+Maximum: ${max}
+Mean: ${(sum / numbers.length).toFixed(2)}
+Median: ${median}
+Range: ${max - min}`;
+}
+
+// ==========================================
+// 15. CLEAR HISTORY
+// ==========================================
+
+function clearHistory() {
+
+    history = [];
+    lastNumber = null;
+
+    document.getElementById("randomNumber").textContent = "?";
+    document.getElementById("history").textContent =
+        "No numbers generated yet.";
+
+    document.getElementById("statTotal").textContent = 0;
+    document.getElementById("statSum").textContent = 0;
+    document.getElementById("statMedian").textContent = "-";
+    document.getElementById("statRange").textContent = "-";
+
+    document.getElementById("statsOutput").textContent =
+        "Statistics will appear here.";
+
+    updateDashboard();
+}
+
+// ==========================================
+// 16. INITIALIZATION
+// ==========================================
+
+updateDashboard();
+
+</script>
+
+</body>
+</html>
