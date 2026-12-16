@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5500 Rocket Array Laboratory</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #101820;
+    color: #ecf1f5;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    text-align: center;
+    padding: 30px 15px;
+    background: #192b38;
+    border-bottom: 3px solid #df783e;
+}
+
+header h1 {
+    color: #ff985e;
+    letter-spacing: 3px;
+}
+
+header p {
+    color: #a9bbc7;
+    margin-top: 10px;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat, .panel {
+    background: #1b2b37;
+    border: 1px solid #354c5b;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.stat h3 {
+    font-size: 12px;
+    color: #a6b7c4;
+}
+
+.stat p {
+    color: #ff985e;
+    font-size: 27px;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.panel {
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #ff985e;
+    margin-bottom: 16px;
+    font-size: 19px;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+button, input, select {
+    background: #263d4c;
+    border: 1px solid #557084;
+    border-radius: 5px;
+    padding: 11px;
+    color: white;
+}
+
+button {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #b85e32;
+}
+
+input {
+    min-width: 150px;
+}
+
+.rocket-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 9px;
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.rocket {
+    background: #273d4a;
+    border: 1px solid #405c6d;
+    border-radius: 5px;
+    padding: 12px 6px;
+    text-align: center;
+    font-size: 11px;
+}
+
+.rocket strong {
+    display: block;
+    color: #ffae79;
+    margin-bottom: 6px;
+}
+
+.rocket span {
+    color: #a8bdc9;
+}
+
+.rocket.selected {
+    background: #86502f;
+    border-color: #ffb078;
+}
+
+.log {
+    height: 180px;
+    overflow-y: auto;
+    background: #0b131a;
+    padding: 12px;
+    color: #80d7ae;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.log div {
+    margin-bottom: 7px;
+}
+
+.progress {
+    height: 12px;
+    background: #304453;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+#bar {
+    width: 0%;
+    height: 100%;
+    background: #ed8951;
+    transition: width .2s;
+}
+
+#output {
+    color: #9ed9bd;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+canvas {
+    width: 100%;
+    height: 250px;
+    background: #0b131a;
+    border-radius: 7px;
+}
+
+@media(max-width:750px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .rocket-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ROCKET ARRAY LAB</h1>
+    <p>5,500 Rocket Objects | JavaScript Data Structure Explorer</p>
+</header>
+
+<div class="container">
+
+<section class="stats">
+
+    <div class="stat">
+        <h3>TOTAL ROCKETS</h3>
+        <p id="total">5500</p>
+    </div>
+
+    <div class="stat">
+        <h3>ARRAY LENGTH</h3>
+        <p id="length">5500</p>
+    </div>
+
+    <div class="stat">
+        <h3>SEARCH RESULTS</h3>
+        <p id="results">0</p>
+    </div>
+
+    <div class="stat">
+        <h3>OPERATIONS</h3>
+        <p id="operations">0</p>
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>Rocket Array Operations</h2>
+
+    <div class="controls">
+        <button onclick="traverseArray()">Traverse Array</button>
+        <button onclick="sortRockets()">Sort IDs</button>
+        <button onclick="shuffleRockets()">Shuffle</button>
+        <button onclick="resetRockets()">Reset</button>
+        <button onclick="showFirstTen()">First 10</button>
+        <button onclick="showLastTen()">Last 10</button>
+    </div>
+
+    <div class="controls">
+        <input id="searchInput" placeholder="Search Rocket ID...">
+        <button onclick="searchRocket()">Search</button>
+    </div>
+
+    <div class="controls">
+        <select id="filter">
+            <option value="all">All Rocket Types</option>
+            <option value="explorer">Explorer</option>
+            <option value="cargo">Cargo</option>
+            <option value="research">Research</option>
+            <option value="passenger">Passenger</option>
+            <option value="military">Military</option>
+        </select>
+
+        <button onclick="filterRockets()">Filter</button>
+        <button onclick="showAll()">Show All</button>
+    </div>
+
+    <div class="controls">
+        <input id="newRocket" placeholder="New Rocket ID">
+        <button onclick="addRocket()">Push Rocket</button>
+        <button onclick="removeRocket()">Pop Rocket</button>
+    </div>
+
+    <div class="progress">
+        <div id="bar"></div>
+    </div>
+
+    <p id="output">Array initialized with 5,500 rockets.</p>
+
+</section>
+
+<section class="panel">
+
+    <h2>Rocket Array Visualization</h2>
+    <canvas id="chart"></canvas>
+
+</section>
+
+<section class="panel">
+
+    <h2>Rocket Database</h2>
+    <div class="rocket-grid" id="rocketGrid"></div>
+
+</section>
+
+<section class="panel">
+
+    <h2>JavaScript Console Log</h2>
+    <div class="log" id="log"></div>
+
+</section>
+
+</div>
+
+<script>
+
+// =======================================
+// 1. CREATE THE ROCKET ARRAY
+// =======================================
+
+const rocketTypes = [
+    "explorer",
+    "cargo",
+    "research",
+    "passenger",
+    "military"
+];
+
+const rockets = [];
+
+let operations = 0;
+let visibleRockets = rockets;
+
+// =======================================
+// 2. GENERATE 5,500 ROCKET OBJECTS
+// =======================================
+
+function generateRockets() {
+
+    rockets.length = 0;
+
+    for(let i = 0; i < 5500; i++) {
+
+        const rocket = {
+
+            id: i + 1,
+
+            name: "Rocket-" +
+                String(i + 1).padStart(4, "0"),
+
+            type: rocketTypes[i % rocketTypes.length],
+
+            fuel: 100 + (i % 900),
+
+            distance: 1000000 + (i * 50000),
+
+            status: i % 3 === 0
+                ? "In Orbit"
+                : "Ready",
+
+            destination: [
+                "Mars",
+                "Moon",
+                "Titan",
+                "Europa",
+                "Earth"
+            ][i % 5]
+
+        };
+
+        rockets.push(rocket);
+
+    }
+
+}
+
+// =======================================
+// 3. LOGGING
+// =======================================
+
+function log(message) {
+
+    const entry = document.createElement("div");
+
+    entry.textContent = "> " + message;
+
+    document.getElementById("log")
+        .prepend(entry);
+
+}
+
+// =======================================
+// 4. DISPLAY ARRAY
+// =======================================
+
+function renderRockets(data = rockets) {
+
+    visibleRockets = data;
+
+    const grid = document.getElementById("rocketGrid");
+
+    grid.innerHTML = "";
+
+    const fragment = document.createDocumentFragment();
+
+    data.forEach(rocket => {
+
+        const card = document.createElement("div");
+
+        card.className = "rocket";
+
+        card.innerHTML = `
+            <strong>${rocket.name}</strong>
+            <span>${rocket.type}</span><br>
+            <span>${rocket.destination}</span><br>
+            <span>${rocket.status}</span>
+        `;
+
+        fragment.appendChild(card);
+
+    });
+
+    grid.appendChild(fragment);
+
+    document.getElementById("results").textContent =
+        data.length;
+
+    updateDashboard();
+
+}
+
+// =======================================
+// 5. UPDATE DASHBOARD
+// =======================================
+
+function updateDashboard() {
+
+    document.getElementById("total").textContent =
+        rockets.length;
+
+    document.getElementById("length").textContent =
+        rockets.length;
+
+    document.getElementById("operations").textContent =
+        operations;
+
+    drawChart();
+
+}
+
+// =======================================
+// 6. ARRAY TRAVERSAL
+// =======================================
+
+function traverseArray() {
+
+    log("Starting array traversal...");
+
+    let count = 0;
+
+    for(let i = 0; i < rockets.length; i++) {
+
+        count++;
+
+    }
+
+    operations++;
+
+    document.getElementById("output").textContent =
+        "Traversed " + count + " rockets.";
+
+    document.getElementById("bar").style.width = "100%";
+
+    log("Traversal complete: " + count + " objects.");
+
+    updateDashboard();
+
+}
+
+// =======================================
+// 7. SEARCH BY ROCKET ID
+// =======================================
+
+function searchRocket() {
+
+    const query = document.getElementById("searchInput")
+        .value.trim().toLowerCase();
+
+    if(!query) return;
+
+    operations++;
+
+    const found = rockets.filter(rocket =>
+        rocket.name.toLowerCase().includes(query) ||
+        String(rocket.id) === query
+    );
+
+    renderRockets(found);
+
+    document.getElementById("output").textContent =
+        found.length
+        ? "Found " + found.length + " matching rockets."
+        : "No matching rockets.";
+
+    log("Search: " + query);
+
+    updateDashboard();
+
+}
+
+// =======================================
+// 8. FILTER BY ROCKET TYPE
+// =======================================
+
+function filterRockets() {
+
+    const type = document.getElementById("filter").value;
+
+    const filtered = type === "all"
+        ? rockets
+        : rockets.filter(rocket => rocket.type === type);
+
+    operations++;
+
+    renderRockets(filtered);
+
+    log("Filtered rocket category: " + type);
+
+}
+
+// =======================================
+// 9. SORT ARRAY
+// =======================================
+
+function sortRockets() {
+
+    rockets.sort((a, b) => a.id - b.id);
+
+    operations++;
+
+    renderRockets();
+
+    log("Rocket array sorted by ID.");
+
+}
+
+// =======================================
+// 10. SHUFFLE ARRAY
+// =======================================
+
+function shuffleRockets() {
+
+    for(let i = rockets.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [rockets[i], rockets[j]] =
+        [rockets[j], rockets[i]];
+
+    }
+
+    operations++;
+
+    renderRockets();
+
+    log("Rocket array shuffled.");
+
+}
+
+// =======================================
+// 11. PUSH - ADD NEW ROCKET
+// =======================================
+
+function addRocket() {
+
+    const idInput = document.getElementById("newRocket");
+
+    const name = idInput.value.trim();
+
+    const nextID = rockets.length
+        ? Math.max(...rockets.map(r => r.id)) + 1
+        : 1;
+
+    const rocket = {
+
+        id: nextID,
+
+        name: name || "Rocket-" +
+            String(nextID).padStart(4, "0"),
+
+        type: "explorer",
+
+        fuel: 500,
+
+        distance: 1000000,
+
+        status: "Ready",
+
+        destination: "Mars"
+
+    };
+
+    rockets.push(rocket);
+
+    operations++;
+
+    idInput.value = "";
+
+    renderRockets();
+
+    log("PUSH: " + rocket.name);
+
+}
+
+// =======================================
+// 12. POP - REMOVE LAST ROCKET
+// =======================================
+
+function removeRocket() {
+
+    if(rockets.length === 0) return;
+
+    const removed = rockets.pop();
+
+    operations++;
+
+    renderRockets();
+
+    log("POP: Removed " + removed.name);
+
+}
+
+// =======================================
+// 13. SHOW FIRST 10
+// =======================================
+
+function showFirstTen() {
+
+    renderRockets(rockets.slice(0, 10));
+
+    operations++;
+
+    log("Displaying first 10 rockets.");
+
+}
+
+// =======================================
+// 14. SHOW LAST 10
+// =======================================
+
+function showLastTen() {
+
+    renderRockets(rockets.slice(-10));
+
+    operations++;
+
+    log("Displaying last 10 rockets.");
+
+}
+
+// =======================================
+// 15. SHOW ALL ROCKETS
+// =======================================
+
+function showAll() {
+
+    renderRockets();
+
+    log("Displaying complete rocket array.");
+
+}
+
+// =======================================
+// 16. RESET ARRAY
+// =======================================
+
+function resetRockets() {
+
+    generateRockets();
+
+    operations = 0;
+
+    document.getElementById("log").innerHTML = "";
+
+    document.getElementById("bar").style.width = "0%";
+
+    renderRockets();
+
+    log("Rocket database restored: 5500 objects.");
+
+}
+
+// =======================================
+// 17. CANVAS DATA VISUALIZATION
+// =======================================
+
+function drawChart() {
+
+    const canvas = document.getElementById("chart");
+
+    const ctx = canvas.getContext("2d");
+
+    const rect = canvas.getBoundingClientRect();
+
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = rect.width * dpr;
+    canvas.height = 250 * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const width = rect.width;
+
+    ctx.clearRect(0, 0, width, 250);
+
+    const types = rocketTypes.map(type =>
+        rockets.filter(r => r.type === type).length
+    );
+
+    const max = Math.max(...types, 1);
+
+    const barWidth = Math.min(65, width / 9);
+
+    const spacing = width / 6;
+
+    types.forEach((value, i) => {
+
+        const height = (value / max) * 150;
+
+        const x = spacing * (i + 0.5);
+
+        ctx.fillStyle = "#e98751";
+
+        ctx.fillRect(
+            x,
+            190 - height,
+            barWidth,
+            height
+        );
+
+        ctx.fillStyle = "#ffffff";
+
+        ctx.font = "11px Arial";
+
+        ctx.fillText(
+            value,
+            x,
+            180 - height
+        );
+
+        ctx.fillText(
+            rocketTypes[i],
+            x - 5,
+            210
+        );
+
+    });
+
+}
+
+// =======================================
+// 18. INITIALIZE LABORATORY
+// =======================================
+
+generateRockets();
+
+renderRockets();
+
+log("5500 rocket objects generated.");
+log("JavaScript array initialized.");
+log("Rocket Array Laboratory online.");
+
+window.addEventListener("resize", drawChart);
+
+</script>
+
+</body>
+</html>
