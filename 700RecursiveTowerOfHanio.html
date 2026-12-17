@@ -1,0 +1,853 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recursive Tower of Hanoi Lab</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px 15px;
+    font-family: Arial, sans-serif;
+    background: #e9dfcc;
+    color: #352920;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+h1 {
+    color: #942e2b;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #766353;
+}
+
+.dashboard {
+    max-width: 1050px;
+    margin: auto;
+    background: #f9f2e6;
+    border: 2px solid #9d3932;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 8px 25px #513c2b20;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.stat {
+    padding: 15px 5px;
+    background: #e9ddca;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.stat strong {
+    display: block;
+    color: #982e2b;
+    font-size: 25px;
+}
+
+.stat span {
+    font-size: 12px;
+}
+
+.towers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 35px 0 20px;
+}
+
+.tower {
+    height: 290px;
+    position: relative;
+    background: #eee3d2;
+    border-radius: 8px;
+    border-bottom: 8px solid #73523b;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 8px;
+}
+
+.pole {
+    position: absolute;
+    bottom: 8px;
+    width: 9px;
+    height: 220px;
+    background: #73523b;
+    border-radius: 5px;
+}
+
+.disks {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    padding-bottom: 0;
+}
+
+.disk {
+    height: 24px;
+    border-radius: 7px;
+    border: 2px solid #ffffff70;
+    box-shadow: 0 3px 4px #0002;
+    transition: width .2s, background .2s;
+}
+
+.tower-label {
+    position: absolute;
+    top: -28px;
+    font-weight: bold;
+    color: #942e2b;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+    margin: 20px 0;
+}
+
+button {
+    background: #982f2c;
+    border: 0;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #62201d;
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+select, input {
+    padding: 10px;
+    border: 1px solid #a88b73;
+    border-radius: 5px;
+    background: #fffaf2;
+}
+
+.settings {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    align-items: center;
+}
+
+.progress {
+    height: 12px;
+    background: #d6c7b3;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.progress div {
+    height: 100%;
+    width: 0%;
+    background: #a03330;
+    transition: width .2s;
+}
+
+.panel {
+    background: #332a24;
+    color: #f0dfc5;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+.panel h3 {
+    margin-top: 0;
+    color: #f2bd67;
+}
+
+.log {
+    height: 190px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.log div {
+    border-bottom: 1px solid #ffffff16;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 220px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.stack-item {
+    background: #5b4034;
+    padding: 8px;
+    border-left: 4px solid #efb85d;
+}
+
+.explanation {
+    background: #eee3d2;
+    padding: 16px;
+    border-left: 4px solid #982f2c;
+    margin-top: 22px;
+    line-height: 1.7;
+}
+
+@media(max-width:600px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tower {
+        height: 235px;
+    }
+
+    .pole {
+        height: 175px;
+    }
+
+    .disk {
+        height: 18px;
+    }
+
+    .dashboard {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Recursive Tower of Hanoi</h1>
+    <p>Project 101 · JavaScript Recursion Algorithm Lab</p>
+</header>
+
+<main class="dashboard">
+
+    <div class="stats">
+        <div class="stat">
+            <strong id="moves">0</strong>
+            <span>Moves Completed</span>
+        </div>
+
+        <div class="stat">
+            <strong id="calls">0</strong>
+            <span>Recursive Calls</span>
+        </div>
+
+        <div class="stat">
+            <strong id="total">7</strong>
+            <span>Minimum Moves</span>
+        </div>
+
+        <div class="stat">
+            <strong id="depth">0</strong>
+            <span>Current Call Depth</span>
+        </div>
+    </div>
+
+    <h2 style="text-align:center">Three Tower Visualization</h2>
+
+    <div class="towers">
+        <div class="tower" id="towerA">
+            <span class="tower-label">TOWER A</span>
+            <div class="pole"></div>
+            <div class="disks" id="disksA"></div>
+        </div>
+
+        <div class="tower" id="towerB">
+            <span class="tower-label">TOWER B</span>
+            <div class="pole"></div>
+            <div class="disks" id="disksB"></div>
+        </div>
+
+        <div class="tower" id="towerC">
+            <span class="tower-label">TOWER C</span>
+            <div class="pole"></div>
+            <div class="disks" id="disksC"></div>
+        </div>
+    </div>
+
+    <div class="settings">
+        <label>
+            Disk Count:
+            <select id="diskCount">
+                <option value="3">3 Disks</option>
+                <option value="4">4 Disks</option>
+                <option value="5" selected>5 Disks</option>
+                <option value="6">6 Disks</option>
+                <option value="7">7 Disks</option>
+                <option value="8">8 Disks</option>
+            </select>
+        </label>
+
+        <label>
+            Speed:
+            <select id="speed">
+                <option value="1000">Slow</option>
+                <option value="500" selected>Normal</option>
+                <option value="150">Fast</option>
+                <option value="30">Very Fast</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="controls">
+        <button id="startBtn" onclick="startHanoi()">Start</button>
+        <button id="pauseBtn" onclick="togglePause()">Pause</button>
+        <button onclick="resetHanoi()">Reset</button>
+        <button onclick="stepForward()">Next Move</button>
+    </div>
+
+    <p id="status" style="text-align:center;font-weight:bold">
+        Ready to begin.
+    </p>
+
+    <div class="progress">
+        <div id="progressBar"></div>
+    </div>
+
+    <div class="panel">
+        <h3>Recursive Function Call Stack</h3>
+        <div class="stack" id="stack">
+            <div class="stack-item">Waiting for recursive calls...</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Algorithm Execution Log</h3>
+        <div class="log" id="log"></div>
+    </div>
+
+    <div class="explanation">
+        <h3>How Tower of Hanoi Recursion Works</h3>
+
+        <p><b>1. Base Case:</b> If there is only one disk, move it directly to the destination tower.</p>
+
+        <p><b>2. Recursive Call One:</b> Move the top n-1 disks from the source tower to the auxiliary tower.</p>
+
+        <p><b>3. Move the Largest Disk:</b> Move the remaining largest disk from the source to the destination.</p>
+
+        <p><b>4. Recursive Call Two:</b> Move the n-1 disks from the auxiliary tower to the destination.</p>
+
+        <p><b>5. Completion:</b> All disks are now stacked on the destination tower in their original order.</p>
+
+        <p><b>Minimum moves:</b> The formula is 2ⁿ − 1.</p>
+    </div>
+
+</main>
+
+<script>
+
+// =====================================
+// 1. GAME VARIABLES
+// =====================================
+
+let towers = {
+    A: [],
+    B: [],
+    C: []
+};
+
+let moves = 0;
+let recursiveCalls = 0;
+let currentDepth = 0;
+
+let moveQueue = [];
+let moveIndex = 0;
+
+let running = false;
+let paused = false;
+let stepMode = false;
+let generation = 0;
+
+// =====================================
+// 2. INITIALIZE TOWERS
+// =====================================
+
+function initializeTowers() {
+
+    const count = Number(
+        document.getElementById("diskCount").value
+    );
+
+    towers = {
+        A: [],
+        B: [],
+        C: []
+    };
+
+    // Add disks from largest to smallest.
+    for (let i = count; i >= 1; i--) {
+        towers.A.push(i);
+    }
+
+    moves = 0;
+    recursiveCalls = 0;
+    currentDepth = 0;
+
+    moveQueue = [];
+    moveIndex = 0;
+
+    updateDisplay();
+}
+
+// =====================================
+// 3. RECURSIVE HANOI ALGORITHM
+// =====================================
+
+function hanoi(n, source, destination, auxiliary, depth = 1) {
+
+    // Count every recursive function invocation.
+    recursiveCalls++;
+
+    // Update maximum recursion depth.
+    currentDepth = Math.max(currentDepth, depth);
+
+    addLog(
+        `CALL: hanoi(${n}, ${source}, ${destination}, ${auxiliary})`
+    );
+
+    updateStack(
+        `hanoi(${n}, ${source}, ${destination})`,
+        depth
+    );
+
+    // BASE CASE.
+    if (n === 1) {
+
+        moveQueue.push({
+            from: source,
+            to: destination,
+            disk: 1
+        });
+
+        addLog(`BASE CASE: Move disk from ${source} to ${destination}`);
+
+        return;
+    }
+
+    // RECURSIVE CALL ONE.
+    hanoi(
+        n - 1,
+        source,
+        auxiliary,
+        destination,
+        depth + 1
+    );
+
+    // MOVE THE LARGEST REMAINING DISK.
+    moveQueue.push({
+        from: source,
+        to: destination,
+        disk: n
+    });
+
+    addLog(`MOVE: Disk ${n} from ${source} to ${destination}`);
+
+    // RECURSIVE CALL TWO.
+    hanoi(
+        n - 1,
+        auxiliary,
+        destination,
+        source,
+        depth + 1
+    );
+
+    addLog(`RETURN: hanoi(${n}) completed`);
+}
+
+// =====================================
+// 4. VISUALIZE TOWERS
+// =====================================
+
+function updateDisplay() {
+
+    for (const name of ["A", "B", "C"]) {
+
+        const container = document.getElementById(
+            "disks" + name
+        );
+
+        container.innerHTML = "";
+
+        towers[name].forEach(disk => {
+
+            const element = document.createElement("div");
+
+            element.className = "disk";
+
+            const count = Number(
+                document.getElementById("diskCount").value
+            );
+
+            const width = 25 + (disk / count) * 65;
+
+            element.style.width = width + "%";
+
+            const colors = [
+                "#a63832",
+                "#d18b3f",
+                "#557c68",
+                "#547ca0",
+                "#b45d66",
+                "#77649c",
+                "#ba9852",
+                "#4f8e88"
+            ];
+
+            element.style.background =
+                colors[(disk - 1) % colors.length];
+
+            element.textContent = "D" + disk;
+
+            container.appendChild(element);
+        });
+    }
+
+    document.getElementById("moves").textContent = moves;
+
+    document.getElementById("calls").textContent =
+        recursiveCalls;
+
+    document.getElementById("depth").textContent =
+        currentDepth;
+
+    const total = Math.pow(
+        2,
+        Number(document.getElementById("diskCount").value)
+    ) - 1;
+
+    document.getElementById("total").textContent = total;
+
+    document.getElementById("progressBar").style.width =
+        (moves / total * 100) + "%";
+}
+
+// =====================================
+// 5. ACTUALLY MOVE A DISK
+// =====================================
+
+function executeMove(move) {
+
+    const disk = towers[move.from].pop();
+
+    if (disk === undefined) return false;
+
+    // Prevent placing a larger disk on a smaller disk.
+    const destinationTop = towers[move.to].at(-1);
+
+    if (
+        destinationTop !== undefined &&
+        destinationTop < disk
+    ) {
+        addLog("ERROR: Invalid disk movement.");
+        return false;
+    }
+
+    towers[move.to].push(disk);
+
+    moves++;
+
+    addLog(
+        `EXECUTED: Disk ${disk} moved ${move.from} → ${move.to}`
+    );
+
+    updateDisplay();
+
+    return true;
+}
+
+// =====================================
+// 6. LOGGING
+// =====================================
+
+function addLog(message) {
+
+    const log = document.getElementById("log");
+
+    const line = document.createElement("div");
+
+    line.textContent = "> " + message;
+
+    log.prepend(line);
+
+    while (log.children.length > 100) {
+        log.removeChild(log.lastChild);
+    }
+}
+
+// =====================================
+// 7. CALL STACK VISUALIZATION
+// =====================================
+
+function updateStack(functionName, depth) {
+
+    const stack = document.getElementById("stack");
+
+    const item = document.createElement("div");
+
+    item.className = "stack-item";
+
+    item.textContent =
+        `Depth ${depth}: ${functionName}`;
+
+    stack.prepend(item);
+
+    while (stack.children.length > 20) {
+        stack.removeChild(stack.lastChild);
+    }
+}
+
+// =====================================
+// 8. WAIT FUNCTION
+// =====================================
+
+async function waitForNext(token) {
+
+    while (
+        paused &&
+        running &&
+        token === generation
+    ) {
+        await new Promise(resolve =>
+            setTimeout(resolve, 50)
+        );
+    }
+
+    if (!running || token !== generation) {
+        throw new Error("Execution stopped");
+    }
+
+    if (stepMode) {
+        paused = true;
+        stepMode = false;
+
+        document.getElementById("status").textContent =
+            "Paused after one move.";
+
+        while (
+            paused &&
+            running &&
+            token === generation
+        ) {
+            await new Promise(resolve =>
+                setTimeout(resolve, 50)
+            );
+        }
+    }
+
+    if (!running || token !== generation) {
+        throw new Error("Execution stopped");
+    }
+
+    const delay = Number(
+        document.getElementById("speed").value
+    );
+
+    await new Promise(resolve =>
+        setTimeout(resolve, delay)
+    );
+}
+
+// =====================================
+// 9. START ANIMATION
+// =====================================
+
+async function startHanoi() {
+
+    if (running) return;
+
+    if (moveQueue.length === 0 || moveIndex >= moveQueue.length) {
+
+        initializeTowers();
+
+        const count = towers.A.length;
+
+        addLog("Generating recursive movement sequence.");
+
+        hanoi(count, "A", "C", "B");
+
+        addLog(
+            `Generated ${moveQueue.length} total moves.`
+        );
+    }
+
+    running = true;
+    paused = false;
+
+    const token = generation;
+
+    document.getElementById("startBtn").disabled = true;
+
+    document.getElementById("status").textContent =
+        "Running recursive Tower of Hanoi...";
+
+    try {
+
+        while (moveIndex < moveQueue.length) {
+
+            await waitForNext(token);
+
+            const move = moveQueue[moveIndex];
+
+            executeMove(move);
+
+            moveIndex++;
+
+        }
+
+        if (token === generation) {
+
+            document.getElementById("status").textContent =
+                "SUCCESS! All disks reached Tower C.";
+
+            addLog("MISSION COMPLETE.");
+
+        }
+
+    } catch (error) {
+
+        // The user stopped or reset the animation.
+
+    }
+
+    if (token === generation) {
+
+        running = false;
+        paused = false;
+
+        document.getElementById("startBtn").disabled = false;
+    }
+}
+
+// =====================================
+// 10. PAUSE AND RESUME
+// =====================================
+
+function togglePause() {
+
+    if (!running) return;
+
+    paused = !paused;
+
+    document.getElementById("pauseBtn").textContent =
+        paused ? "Resume" : "Pause";
+
+    document.getElementById("status").textContent =
+        paused ? "Algorithm paused." : "Algorithm running...";
+}
+
+// =====================================
+// 11. STEP FORWARD
+// =====================================
+
+async function stepForward() {
+
+    if (running) return;
+
+    if (moveQueue.length === 0) {
+
+        initializeTowers();
+
+        hanoi(towers.A.length, "A", "C", "B");
+
+        addLog("Sequence generated for manual stepping.");
+    }
+
+    if (moveIndex >= moveQueue.length) {
+
+        document.getElementById("status").textContent =
+            "All moves completed.";
+
+        return;
+    }
+
+    const move = moveQueue[moveIndex];
+
+    executeMove(move);
+
+    moveIndex++;
+
+    document.getElementById("status").textContent =
+        `Step ${moveIndex} of ${moveQueue.length}`;
+}
+
+// =====================================
+// 12. RESET
+// =====================================
+
+function resetHanoi() {
+
+    generation++;
+
+    running = false;
+    paused = false;
+    stepMode = false;
+
+    initializeTowers();
+
+    document.getElementById("log").innerHTML = "";
+
+    document.getElementById("stack").innerHTML =
+        '<div class="stack-item">Waiting for recursive calls...</div>';
+
+    document.getElementById("startBtn").disabled = false;
+
+    document.getElementById("pauseBtn").textContent =
+        "Pause";
+
+    document.getElementById("status").textContent =
+        "Puzzle reset. Ready to start.";
+
+    addLog("Towers reset.");
+}
+
+// =====================================
+// 13. INITIALIZE
+// =====================================
+
+initializeTowers();
+
+addLog("Tower of Hanoi initialized.");
+addLog("Waiting for Start command.");
+
+</script>
+
+</body>
+</html>
