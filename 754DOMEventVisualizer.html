@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOM Event Visualizer</title>
+
+<style>
+:root {
+    --red: #a32f30;
+    --dark: #302822;
+    --beige: #e9dfcc;
+    --panel: #faf5eb;
+    --yellow: #e6b64e;
+    --green: #527d60;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 22px;
+    background: var(--beige);
+    color: var(--dark);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: var(--dark);
+    color: white;
+    padding: 24px;
+    border-bottom: 5px solid var(--red);
+    border-radius: 9px;
+    margin-bottom: 18px;
+    animation: slideDown .6s ease;
+}
+
+header h1 {
+    margin: 0 0 8px;
+    color: var(--yellow);
+}
+
+header p {
+    margin-bottom: 0;
+    color: #d9c8ad;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.metric {
+    padding: 18px;
+    background: var(--panel);
+    border: 1px solid #cdbba1;
+    border-radius: 8px;
+    animation: fadeUp .5s ease both;
+}
+
+.metric strong {
+    display: block;
+    color: var(--red);
+    font-size: 26px;
+}
+
+.metric span {
+    font-size: 12px;
+    color: #796b5d;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid #cdbba1;
+    border-radius: 9px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.panel h2 {
+    margin-top: 0;
+    color: var(--red);
+    font-size: 19px;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.demo {
+    min-height: 110px;
+    background: #eee3d1;
+    border: 2px solid #d2bea4;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    transition: .25s;
+}
+
+.demo:hover {
+    border-color: var(--red);
+    box-shadow: 0 5px 15px #0002;
+}
+
+.demo small {
+    color: #78685a;
+    font-size: 11px;
+}
+
+button {
+    background: var(--red);
+    border: none;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: .2s;
+}
+
+button:hover {
+    background: #69201e;
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(.95);
+}
+
+input, select {
+    padding: 10px;
+    border: 1px solid #bba68e;
+    border-radius: 5px;
+    width: 100%;
+    max-width: 220px;
+}
+
+#hoverBox {
+    width: 85px;
+    height: 45px;
+    background: var(--red);
+    border-radius: 6px;
+    transition: .3s;
+}
+
+#hoverBox:hover {
+    background: var(--yellow);
+    transform: rotate(-5deg) scale(1.2);
+}
+
+.event-terminal {
+    height: 340px;
+    overflow-y: auto;
+    background: #27231f;
+    color: #e8d8be;
+    border-radius: 7px;
+    padding: 12px;
+    font: 12px/1.8 monospace;
+}
+
+.event-entry {
+    padding: 5px 7px;
+    border-bottom: 1px solid #ffffff17;
+    animation: eventFlash .35s ease;
+    overflow-wrap: anywhere;
+}
+
+.event-entry b {
+    color: #f2c16c;
+}
+
+.event-entry .type {
+    color: #8dc994;
+}
+
+.event-entry .target {
+    color: #a9c7ec;
+}
+
+.controls {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.secondary {
+    background: #51453a;
+}
+
+.event-flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 15px;
+    background: #eee3d1;
+    border-radius: 8px;
+    margin-top: 14px;
+}
+
+.flow-node {
+    background: white;
+    border: 2px solid var(--red);
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 12px;
+    text-align: center;
+    min-width: 80px;
+    transition: .3s;
+}
+
+.flow-node.active {
+    background: var(--yellow);
+    transform: scale(1.1);
+}
+
+.arrow {
+    color: var(--red);
+    font-weight: bold;
+}
+
+.explanation {
+    background: #eee3d1;
+    padding: 15px;
+    border-left: 4px solid var(--red);
+    border-radius: 5px;
+    margin-top: 15px;
+    line-height: 1.7;
+}
+
+.event-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.event-tag {
+    background: #e9dfcc;
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes eventFlash {
+    from { background: #74503c; }
+    to { background: transparent; }
+}
+
+@media(max-width:750px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width:430px) {
+    body {
+        padding: 10px;
+    }
+
+    .demo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>⚡ DOM EVENT VISUALIZER</h1>
+    <p>JavaScript Event Listeners · Event Propagation · Interactive Lab</p>
+</header>
+
+<section class="metrics">
+    <div class="metric">
+        <strong id="totalEvents">0</strong>
+        <span>Total Events</span>
+    </div>
+
+    <div class="metric">
+        <strong id="clickEvents">0</strong>
+        <span>Click Events</span>
+    </div>
+
+    <div class="metric">
+        <strong id="keyboardEvents">0</strong>
+        <span>Keyboard Events</span>
+    </div>
+
+    <div class="metric">
+        <strong id="mouseEvents">0</strong>
+        <span>Mouse Events</span>
+    </div>
+</section>
+
+<div class="layout">
+
+<!-- EVENT TEST AREA -->
+
+<section class="panel">
+    <h2>01. Interactive Event Playground</h2>
+
+    <div class="demo-grid">
+
+        <div class="demo">
+            <b>Click Event</b>
+            <button id="clickButton">Click Me</button>
+            <small>click</small>
+        </div>
+
+        <div class="demo">
+            <b>Double Click</b>
+            <button id="doubleButton">Double Click</button>
+            <small>dblclick</small>
+        </div>
+
+        <div class="demo">
+            <b>Mouse Hover</b>
+            <div id="hoverBox"></div>
+            <small>mouseenter / mouseleave</small>
+        </div>
+
+        <div class="demo">
+            <b>Mouse Movement</b>
+            <button id="moveButton">Move Mouse Here</button>
+            <small>mousemove</small>
+        </div>
+
+        <div class="demo">
+            <b>Keyboard Input</b>
+            <input id="keyboardInput" placeholder="Type something...">
+            <small>keydown / keyup / input</small>
+        </div>
+
+        <div class="demo">
+            <b>Change Event</b>
+            <select id="changeSelect">
+                <option>Select a language</option>
+                <option>JavaScript</option>
+                <option>Python</option>
+                <option>C++</option>
+                <option>Java</option>
+            </select>
+            <small>change</small>
+        </div>
+
+        <div class="demo">
+            <b>Focus Event</b>
+            <input id="focusInput" placeholder="Click to focus">
+            <small>focus / blur</small>
+        </div>
+
+        <div class="demo">
+            <b>Form Submit</b>
+            <button id="submitButton">Submit Test</button>
+            <small>submit</small>
+        </div>
+
+    </div>
+
+    <div class="explanation">
+        <b>Experiment:</b> Interact with every element. The event terminal will display the event type, target element, and timestamp.
+    </div>
+</section>
+
+<!-- EVENT TERMINAL -->
+
+<section class="panel">
+    <h2>02. Live Event Terminal</h2>
+
+    <div class="controls">
+        <button onclick="clearEvents()">Clear Log</button>
+        <button class="secondary" onclick="toggleLogging()" id="loggingButton">
+            Pause Logging
+        </button>
+    </div>
+
+    <div class="event-terminal" id="terminal">
+        <div class="event-entry">
+            <b>SYSTEM:</b> DOM Event Visualizer initialized.
+        </div>
+        <div class="event-entry">
+            <b>READY:</b> Waiting for user interaction...
+        </div>
+    </div>
+
+    <h3>Event Categories</h3>
+    <div class="event-counts">
+        <span class="event-tag">Mouse Events</span>
+        <span class="event-tag">Keyboard Events</span>
+        <span class="event-tag">Form Events</span>
+        <span class="event-tag">Focus Events</span>
+        <span class="event-tag">Pointer Events</span>
+    </div>
+</section>
+
+<!-- EVENT PROPAGATION -->
+
+<section class="panel">
+    <h2>03. Event Propagation</h2>
+
+    <p>Click the innermost box to see event bubbling travel through the DOM tree.</p>
+
+    <div id="outer" style="padding:25px;background:#ddc6a9;border-radius:8px;text-align:center">
+        <b>OUTER ELEMENT</b>
+
+        <div id="middle" style="padding:25px;background:#c9aa89;margin-top:15px;border-radius:8px">
+            <b>MIDDLE ELEMENT</b>
+
+            <div id="inner" style="padding:25px;background:#a33130;color:white;margin-top:15px;border-radius:8px;cursor:pointer">
+                INNER ELEMENT
+                <br><small>Click Here</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="event-flow">
+        <div class="flow-node" id="nodeInner">Inner</div>
+        <span class="arrow">→</span>
+        <div class="flow-node" id="nodeMiddle">Middle</div>
+        <span class="arrow">→</span>
+        <div class="flow-node" id="nodeOuter">Outer</div>
+    </div>
+</section>
+
+<!-- EVENT OBJECT -->
+
+<section class="panel">
+    <h2>04. JavaScript Event Object</h2>
+
+    <p>Click the button to inspect the event object properties.</p>
+
+    <button id="inspectButton">Inspect Event Object</button>
+
+    <pre id="eventObject" style="background:#302822;color:#e8d8be;padding:14px;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7">Waiting for event...</pre>
+
+    <div class="explanation">
+        <b>Important properties:</b>
+        <ul>
+            <li>event.type</li>
+            <li>event.target</li>
+            <li>event.currentTarget</li>
+            <li>event.clientX</li>
+            <li>event.clientY</li>
+            <li>event.key</li>
+            <li>event.timeStamp</li>
+        </ul>
+    </div>
+</section>
+
+</div>
+
+<section class="panel" style="margin-top:16px">
+    <h2>05. Event Listener Architecture</h2>
+
+    <div class="event-flow">
+        <div class="flow-node" id="flowUser">User Action</div>
+        <span class="arrow">→</span>
+        <div class="flow-node" id="flowDOM">DOM Element</div>
+        <span class="arrow">→</span>
+        <div class="flow-node" id="flowListener">Event Listener</div>
+        <span class="arrow">→</span>
+        <div class="flow-node" id="flowHandler">Handler Function</div>
+        <span class="arrow">→</span>
+        <div class="flow-node" id="flowResult">Result</div>
+    </div>
+</section>
+
+</div>
+
+<script>
+
+// ======================================
+// 1. GLOBAL EVENT STATISTICS
+// ======================================
+
+const statistics = {
+    total: 0,
+    clicks: 0,
+    keyboard: 0,
+    mouse: 0
+};
+
+let loggingEnabled = true;
+
+// ======================================
+// 2. EVENT LOGGING FUNCTION
+// ======================================
+
+function recordEvent(event) {
+
+    if (!loggingEnabled) return;
+
+    statistics.total++;
+
+    if (
+        event.type === "click" ||
+        event.type === "dblclick"
+    ) {
+        statistics.clicks++;
+    }
+
+    if (
+        event.type === "keydown" ||
+        event.type === "keyup"
+    ) {
+        statistics.keyboard++;
+    }
+
+    if (
+        event.type.startsWith("mouse") ||
+        event.type.startsWith("pointer")
+    ) {
+        statistics.mouse++;
+    }
+
+    updateStatistics();
+
+    const terminal = document.getElementById("terminal");
+
+    const entry = document.createElement("div");
+
+    entry.className = "event-entry";
+
+    const time = new Date().toLocaleTimeString();
+
+    entry.innerHTML = `
+        <span class="type">${escapeHTML(event.type)}</span>
+        |
+        <b>${escapeHTML(event.target.id || event.target.tagName)}</b>
+        |
+        <span class="target">${time}</span>
+    `;
+
+    terminal.prepend(entry);
+
+    while (terminal.children.length > 100) {
+        terminal.removeChild(terminal.lastChild);
+    }
+
+    animateArchitecture();
+}
+
+// ======================================
+// 3. UPDATE STATISTICS
+// ======================================
+
+function updateStatistics() {
+
+    document.getElementById("totalEvents").textContent =
+        statistics.total;
+
+    document.getElementById("clickEvents").textContent =
+        statistics.clicks;
+
+    document.getElementById("keyboardEvents").textContent =
+        statistics.keyboard;
+
+    document.getElementById("mouseEvents").textContent =
+        statistics.mouse;
+}
+
+// ======================================
+// 4. SAFE TEXT HANDLING
+// ======================================
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+// ======================================
+// 5. CLICK EVENT
+// ======================================
+
+document.getElementById("clickButton")
+.addEventListener("click", function(event) {
+
+    recordEvent(event);
+
+    this.textContent = "Clicked!";
+
+});
+
+// ======================================
+// 6. DOUBLE CLICK EVENT
+// ======================================
+
+document.getElementById("doubleButton")
+.addEventListener("dblclick", function(event) {
+
+    recordEvent(event);
+
+    this.textContent = "Double Clicked!";
+
+});
+
+// ======================================
+// 7. MOUSE HOVER EVENTS
+// ======================================
+
+const hoverBox = document.getElementById("hoverBox");
+
+hoverBox.addEventListener("mouseenter", recordEvent);
+
+hoverBox.addEventListener("mouseleave", recordEvent);
+
+// ======================================
+// 8. MOUSE MOVEMENT
+// ======================================
+
+let lastMouseLog = 0;
+
+document.getElementById("moveButton")
+.addEventListener("mousemove", function(event) {
+
+    const now = Date.now();
+
+    // Limit logging so the terminal remains readable.
+    if (now - lastMouseLog < 250) return;
+
+    lastMouseLog = now;
+
+    recordEvent(event);
+
+});
+
+// ======================================
+// 9. KEYBOARD EVENTS
+// ======================================
+
+const keyboardInput =
+    document.getElementById("keyboardInput");
+
+keyboardInput.addEventListener("keydown", function(event) {
+
+    recordEvent(event);
+
+});
+
+keyboardInput.addEventListener("keyup", function(event) {
+
+    recordEvent(event);
+
+});
+
+keyboardInput.addEventListener("input", function(event) {
+
+    recordEvent(event);
+
+});
+
+// ======================================
+// 10. CHANGE EVENT
+// ======================================
+
+document.getElementById("changeSelect")
+.addEventListener("change", function(event) {
+
+    recordEvent(event);
+
+});
+
+// ======================================
+// 11. FOCUS AND BLUR
+// ======================================
+
+const focusInput = document.getElementById("focusInput");
+
+focusInput.addEventListener("focus", recordEvent);
+
+focusInput.addEventListener("blur", recordEvent);
+
+// ======================================
+// 12. SUBMIT EVENT
+// ======================================
+
+document.getElementById("submitButton")
+.addEventListener("click", function(event) {
+
+    recordEvent(event);
+
+});
+
+// ======================================
+// 13. EVENT PROPAGATION
+// ======================================
+
+const outer = document.getElementById("outer");
+const middle = document.getElementById("middle");
+const inner = document.getElementById("inner");
+
+const propagationNodes = {
+    inner: "nodeInner",
+    middle: "nodeMiddle",
+    outer: "nodeOuter"
+};
+
+// Register bubbling listeners.
+[inner, middle, outer].forEach(element => {
+
+    element.addEventListener("click", function(event) {
+
+        recordEvent(event);
+
+        const node = document.getElementById(
+            propagationNodes[element.id]
+        );
+
+        node.classList.add("active");
+
+        setTimeout(() => {
+            node.classList.remove("active");
+        }, 500);
+
+    });
+
+});
+
+// ======================================
+// 14. INSPECT EVENT OBJECT
+// ======================================
+
+document.getElementById("inspectButton")
+.addEventListener("click", function(event) {
+
+    recordEvent(event);
+
+    const information = {
+        type: event.type,
+        target: event.target.tagName,
+        currentTarget: event.currentTarget.id,
+        bubbles: event.bubbles,
+        cancelable: event.cancelable,
+        timestamp: event.timeStamp,
+        isTrusted: event.isTrusted
+    };
+
+    document.getElementById("eventObject").textContent =
+        JSON.stringify(information, null, 2);
+
+});
+
+// ======================================
+// 15. ANIMATE EVENT ARCHITECTURE
+// ======================================
+
+function animateArchitecture() {
+
+    const nodes = [
+        "flowUser",
+        "flowDOM",
+        "flowListener",
+        "flowHandler",
+        "flowResult"
+    ];
+
+    nodes.forEach((id, index) => {
+
+        setTimeout(() => {
+
+            const node = document.getElementById(id);
+
+            node.classList.add("active");
+
+            setTimeout(() => {
+                node.classList.remove("active");
+            }, 220);
+
+        }, index * 80);
+
+    });
+
+}
+
+// ======================================
+// 16. CLEAR EVENT LOG
+// ======================================
+
+function clearEvents() {
+
+    document.getElementById("terminal").innerHTML = "";
+
+    statistics.total = 0;
+    statistics.clicks = 0;
+    statistics.keyboard = 0;
+    statistics.mouse = 0;
+
+    updateStatistics();
+
+}
+
+// ======================================
+// 17. PAUSE EVENT LOGGING
+// ======================================
+
+function toggleLogging() {
+
+    loggingEnabled = !loggingEnabled;
+
+    document.getElementById("loggingButton").textContent =
+        loggingEnabled ? "Pause Logging" : "Resume Logging";
+
+}
+
+// ======================================
+// 18. INITIALIZATION
+// ======================================
+
+updateStatistics();
+
+console.log("DOM Event Visualizer initialized.");
+
+</script>
+
+</body>
+</html>
