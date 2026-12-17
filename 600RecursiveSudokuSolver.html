@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recursive Sudoku Solver</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px 15px;
+    font-family: Arial, sans-serif;
+    background: #e9dfcc;
+    color: #30251e;
+    text-align: center;
+}
+
+h1 {
+    color: #8d2929;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #66564b;
+    margin-bottom: 25px;
+}
+
+.dashboard {
+    max-width: 850px;
+    margin: auto;
+    background: #f8f1e5;
+    padding: 24px;
+    border: 2px solid #9d3b32;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px #5c3b3025;
+}
+
+.sudoku {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    width: min(100%, 495px);
+    margin: 20px auto;
+    border: 3px solid #392c26;
+}
+
+.cell {
+    width: 100%;
+    aspect-ratio: 1;
+    min-width: 0;
+    border: 1px solid #b7a998;
+    background: #fffaf1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(14px, 4vw, 24px);
+    font-weight: bold;
+    color: #30251e;
+    cursor: pointer;
+}
+
+.cell:nth-child(3n) {
+    border-right: 3px solid #392c26;
+}
+
+.cell:nth-child(9n) {
+    border-right: 0;
+}
+
+.cell:nth-child(n+19):nth-child(-n+27),
+.cell:nth-child(n+46):nth-child(-n+54) {
+    border-bottom: 3px solid #392c26;
+}
+
+.cell.fixed {
+    background: #e8d7bd;
+}
+
+.cell.active {
+    background: #f5c65b;
+}
+
+.cell.solved {
+    color: #a12d2d;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+button {
+    border: none;
+    background: #982f2c;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #64201e;
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.stat {
+    padding: 15px 5px;
+    background: #e9ddc9;
+    border-radius: 7px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 22px;
+    color: #922e2b;
+}
+
+.stat span {
+    font-size: 12px;
+}
+
+.progress {
+    height: 12px;
+    background: #d3c4b0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #a33330;
+    transition: width .15s;
+}
+
+.log {
+    text-align: left;
+    background: #302923;
+    color: #e9d7b9;
+    padding: 15px;
+    border-radius: 7px;
+    height: 150px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.explanation {
+    text-align: left;
+    line-height: 1.7;
+    margin-top: 25px;
+    padding: 15px;
+    background: #eee2cf;
+    border-left: 4px solid #982f2c;
+}
+
+@media(max-width:500px) {
+    .dashboard {
+        padding: 12px;
+    }
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Recursive Sudoku Solver</h1>
+<p class="subtitle">Project 101 · Backtracking Algorithm Lab</p>
+
+<div class="dashboard">
+
+    <h2>9 × 9 Sudoku Grid</h2>
+
+    <div class="sudoku" id="sudoku"></div>
+
+    <div class="controls">
+        <button id="solveBtn" onclick="solveSudoku()">Solve Puzzle</button>
+        <button id="pauseBtn" onclick="togglePause()">Pause</button>
+        <button onclick="resetPuzzle()">Reset</button>
+        <button onclick="newPuzzle()">New Puzzle</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <strong id="attempts">0</strong>
+            <span>Attempts</span>
+        </div>
+        <div class="stat">
+            <strong id="recursiveCalls">0</strong>
+            <span>Recursive Calls</span>
+        </div>
+        <div class="stat">
+            <strong id="filled">0</strong>
+            <span>Filled Cells</span>
+        </div>
+    </div>
+
+    <p id="status">Ready to solve.</p>
+
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <h3>Algorithm Activity Log</h3>
+    <div class="log" id="log"></div>
+
+    <div class="explanation">
+        <h3>How Recursive Backtracking Works</h3>
+        <p><b>1. Find an empty cell:</b> Search the grid for a cell containing zero.</p>
+        <p><b>2. Try a number:</b> Test numbers from 1 through 9.</p>
+        <p><b>3. Validate:</b> Check the row, column, and 3 × 3 box.</p>
+        <p><b>4. Recurse:</b> If the number is valid, recursively solve the next empty cell.</p>
+        <p><b>5. Backtrack:</b> If no number works, reset the cell to zero and return to the previous recursive call.</p>
+    </div>
+</div>
+
+<script>
+// The original Sudoku puzzle.
+const originalPuzzle = [
+    [5,3,0,0,7,0,0,0,0],
+    [6,0,0,1,9,5,0,0,0],
+    [0,9,8,0,0,0,0,6,0],
+    [8,0,0,0,6,0,0,0,3],
+    [4,0,0,8,0,3,0,0,1],
+    [7,0,0,0,2,0,0,0,6],
+    [0,6,0,0,0,0,2,8,0],
+    [0,0,0,4,1,9,0,0,5],
+    [0,0,0,0,8,0,0,7,9]
+];
+
+let board = [];
+let fixedCells = [];
+let attempts = 0;
+let recursiveCalls = 0;
+let running = false;
+let paused = false;
+let generation = 0;
+
+// Copy the original puzzle.
+function resetData() {
+    board = originalPuzzle.map(row => [...row]);
+    fixedCells = board.map(row => row.map(value => value !== 0));
+    attempts = 0;
+    recursiveCalls = 0;
+    generation++;
+}
+
+// Draw the Sudoku grid.
+function renderBoard(activeRow = -1, activeCol = -1) {
+    const grid = document.getElementById("sudoku");
+    grid.innerHTML = "";
+
+    let filled = 0;
+
+    for (let row = 0; row < 9; row++) {
+        for (let col = 0; col < 9; col++) {
+            const cell = document.createElement("div");
+
+            cell.className = "cell";
+
+            if (fixedCells[row][col]) {
+                cell.classList.add("fixed");
+            }
+
+            if (row === activeRow && col === activeCol) {
+                cell.classList.add("active");
+            }
+
+            if (board[row][col] !== 0) {
+                cell.textContent = board[row][col];
+                filled++;
+            }
+
+            grid.appendChild(cell);
+        }
+    }
+
+    document.getElementById("attempts").textContent = attempts;
+    document.getElementById("recursiveCalls").textContent = recursiveCalls;
+    document.getElementById("filled").textContent = filled;
+
+    document.getElementById("progressBar").style.width =
+        (filled / 81 * 100) + "%";
+}
+
+// Write a message to the activity log.
+function logMessage(message) {
+    const log = document.getElementById("log");
+    const line = document.createElement("div");
+
+    line.textContent = "> " + message;
+    log.prepend(line);
+
+    while (log.children.length > 50) {
+        log.removeChild(log.lastChild);
+    }
+}
+
+// Check whether a number can be placed in a cell.
+function isValid(row, col, num) {
+
+    // Check the row.
+    for (let i = 0; i < 9; i++) {
+        if (board[row][i] === num) {
+            return false;
+        }
+    }
+
+    // Check the column.
+    for (let i = 0; i < 9; i++) {
+        if (board[i][col] === num) {
+            return false;
+        }
+    }
+
+    // Find the starting coordinates of the 3x3 box.
+    const boxRow = Math.floor(row / 3) * 3;
+    const boxCol = Math.floor(col / 3) * 3;
+
+    // Check the 3x3 box.
+    for (let r = boxRow; r < boxRow + 3; r++) {
+        for (let c = boxCol; c < boxCol + 3; c++) {
+            if (board[r][c] === num) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+// Wait between visual algorithm steps.
+async function waitStep(token) {
+    while (paused && running && token === generation) {
+        await new Promise(resolve => setTimeout(resolve, 50));
+    }
+
+    if (!running || token !== generation) {
+        throw new Error("Solver stopped");
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 12));
+}
+
+// Find an empty cell.
+function findEmptyCell() {
+    for (let row = 0; row < 9; row++) {
+        for (let col = 0; col < 9; col++) {
+            if (board[row][col] === 0) {
+                return [row, col];
+            }
+        }
+    }
+
+    return null;
+}
+
+// Recursive Sudoku backtracking algorithm.
+async function backtrack(token) {
+
+    recursiveCalls++;
+
+    await waitStep(token);
+
+    // Find the next empty cell.
+    const empty = findEmptyCell();
+
+    // Base case: no empty cells remain.
+    if (empty === null) {
+        return true;
+    }
+
+    const [row, col] = empty;
+
+    // Highlight the active cell.
+    renderBoard(row, col);
+
+    // Try numbers from 1 through 9.
+    for (let num = 1; num <= 9; num++) {
+
+        await waitStep(token);
+
+        attempts++;
+
+        // Test whether this number is valid.
+        if (isValid(row, col, num)) {
+
+            // Make a choice.
+            board[row][col] = num;
+
+            logMessage(`Placed ${num} at row ${row + 1}, column ${col + 1}`);
+
+            renderBoard(row, col);
+
+            // Recursive call: solve the remaining puzzle.
+            if (await backtrack(token)) {
+                return true;
+            }
+
+            // Backtrack: undo the choice.
+            board[row][col] = 0;
+
+            logMessage(`Backtracking at row ${row + 1}, column ${col + 1}`);
+
+            renderBoard(row, col);
+        }
+    }
+
+    // No number worked in this cell.
+    return false;
+}
+
+// Start solving the puzzle.
+async function solveSudoku() {
+
+    if (running) return;
+
+    running = true;
+    paused = false;
+
+    const token = generation;
+
+    document.getElementById("solveBtn").disabled = true;
+    document.getElementById("status").textContent = "Solving puzzle...";
+
+    logMessage("Starting recursive backtracking algorithm.");
+
+    try {
+        const solved = await backtrack(token);
+
+        if (token !== generation) return;
+
+        if (solved) {
+            document.getElementById("status").textContent =
+                "Puzzle solved successfully!";
+
+            logMessage("SUCCESS: All 81 cells have been solved.");
+        } else {
+            document.getElementById("status").textContent =
+                "No solution exists for this puzzle.";
+
+            logMessage("No valid solution found.");
+        }
+
+        renderBoard();
+    } catch (error) {
+        if (token === generation) {
+            document.getElementById("status").textContent =
+                "Solver stopped.";
+        }
+    }
+
+    if (token === generation) {
+        running = false;
+        paused = false;
+        document.getElementById("solveBtn").disabled = false;
+    }
+}
+
+// Pause or resume the solver.
+function togglePause() {
+
+    if (!running) return;
+
+    paused = !paused;
+
+    document.getElementById("pauseBtn").textContent =
+        paused ? "Resume" : "Pause";
+
+    document.getElementById("status").textContent =
+        paused ? "Solver paused." : "Solver running...";
+}
+
+// Reset the puzzle.
+function resetPuzzle() {
+
+    generation++;
+    running = false;
+    paused = false;
+
+    resetData();
+
+    document.getElementById("solveBtn").disabled = false;
+    document.getElementById("pauseBtn").textContent = "Pause";
+    document.getElementById("status").textContent = "Puzzle reset.";
+
+    document.getElementById("log").innerHTML = "";
+
+    logMessage("Puzzle reset to its original state.");
+
+    renderBoard();
+}
+
+// Generate a new randomized, solvable puzzle.
+function newPuzzle() {
+
+    generation++;
+    running = false;
+    paused = false;
+
+    const values = [1,2,3,4,5,6,7,8,9];
+
+    // Randomize the first row of a valid Sudoku pattern.
+    for (let i = values.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [values[i], values[j]] = [values[j], values[i]];
+    }
+
+    // Generate a complete valid Sudoku solution using a pattern.
+    const solution = [];
+
+    for (let row = 0; row < 9; row++) {
+        const newRow = [];
+
+        for (let col = 0; col < 9; col++) {
+            const index = (row * 3 + Math.floor(row / 3) + col) % 9;
+            newRow.push(values[index]);
+        }
+
+        solution.push(newRow);
+    }
+
+    // Remove random cells to create a puzzle.
+    board = solution.map(row => [...row]);
+
+    for (let i = 0; i < 48; i++) {
+        const row = Math.floor(Math.random() * 9);
+        const col = Math.floor(Math.random() * 9);
+        board[row][col] = 0;
+    }
+
+    fixedCells = board.map(row => row.map(value => value !== 0));
+
+    attempts = 0;
+    recursiveCalls = 0;
+
+    document.getElementById("solveBtn").disabled = false;
+    document.getElementById("pauseBtn").textContent = "Pause";
+    document.getElementById("status").textContent = "New puzzle generated.";
+
+    document.getElementById("log").innerHTML = "";
+
+    logMessage("New randomized Sudoku puzzle generated.");
+
+    renderBoard();
+}
+
+// Initialize the application.
+resetData();
+renderBoard();
+
+logMessage("Sudoku engine initialized.");
+logMessage("Waiting for Solve Puzzle command.");
+</script>
+
+</body>
+</html>
