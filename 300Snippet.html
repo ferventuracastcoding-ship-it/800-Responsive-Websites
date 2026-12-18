@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Hoisting & Lexical Scope Lab</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101820;
+ color:#e8f1f5;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+header{
+ background:#182b38;
+ padding:25px;
+ border:1px solid #287b89;
+ border-radius:12px;
+ text-align:center;
+}
+h1{color:#53d8df}
+h2{color:#f5c56b}
+.container{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+ gap:18px;
+ margin-top:20px;
+}
+.panel{
+ background:#1b2935;
+ border:1px solid #34505d;
+ border-radius:10px;
+ padding:18px;
+ min-width:0;
+}
+button{
+ background:#176b78;
+ color:white;
+ border:0;
+ padding:11px 15px;
+ margin:4px;
+ border-radius:6px;
+ cursor:pointer;
+}
+button:hover{background:#269cab}
+pre{
+ background:#0b1218;
+ color:#9cf5bd;
+ padding:14px;
+ border-radius:7px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.6;
+}
+#output{
+ min-height:130px;
+ background:#090f14;
+ padding:15px;
+ border-radius:8px;
+ color:#9cf5bd;
+ line-height:1.8;
+}
+.scope{
+ border:2px dashed #40b7c3;
+ padding:15px;
+ margin:12px 0;
+ border-radius:9px;
+}
+.global{border-color:#f5c56b}
+.local{border-color:#65d995}
+.child{border-color:#c18cff}
+.variable{
+ display:inline-block;
+ background:#263f4c;
+ padding:8px;
+ margin:5px;
+ border-radius:5px;
+ animation:appear .5s ease;
+}
+@keyframes appear{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.status{color:#f5c56b}
+</style>
+</head>
+<body>
+
+<header>
+<h1>JavaScript Hoisting & Lexical Scope</h1>
+<p>Interactive JavaScript Execution Environment</p>
+<p>Explore how JavaScript manages variables and scope.</p>
+</header>
+
+<div class="container">
+
+<section class="panel">
+<h2>01. Function Hoisting</h2>
+<p>Function declarations can be called before they appear in the source code.</p>
+<pre>
+sayHello();
+
+function sayHello(){
+ console.log("Hello JavaScript!");
+}
+</pre>
+<button onclick="functionDemo()">Run Function Hoisting</button>
+</section>
+
+<section class="panel">
+<h2>02. Var Hoisting</h2>
+<p>The declaration is hoisted, but its assignment stays in place.</p>
+<pre>
+console.log(score);
+
+var score = 100;
+
+// Output: undefined
+</pre>
+<button onclick="varDemo()">Run Var Hoisting</button>
+</section>
+
+<section class="panel">
+<h2>03. Let & Const</h2>
+<p>Accessing let or const before initialization causes a ReferenceError.</p>
+<pre>
+console.log(level);
+
+let level = 5;
+
+// ReferenceError
+</pre>
+<button onclick="letDemo()">Run TDZ Example</button>
+</section>
+
+<section class="panel">
+<h2>04. Lexical Scope</h2>
+<p>A nested function can access variables from its parent scope.</p>
+<pre>
+let planet = "Mars";
+
+function mission(){
+ let rocket = "Starship";
+
+ function launch(){
+  console.log(planet);
+  console.log(rocket);
+ }
+
+ launch();
+}
+
+mission();
+</pre>
+<button onclick="lexicalDemo()">Run Lexical Scope</button>
+</section>
+
+<section class="panel">
+<h2>05. Scope Chain</h2>
+<p>JavaScript looks outward through parent scopes when resolving variables.</p>
+<pre>
+let galaxy = "Milky Way";
+
+function solarSystem(){
+ let star = "Sun";
+
+ function planet(){
+  let name = "Earth";
+
+  console.log(name);
+  console.log(star);
+  console.log(galaxy);
+ }
+
+ planet();
+}
+
+solarSystem();
+</pre>
+<button onclick="chainDemo()">Run Scope Chain</button>
+</section>
+
+<section class="panel">
+<h2>06. Closure Example</h2>
+<p>A closure remembers variables from its outer function even after that function returns.</p>
+<pre>
+function createCounter(){
+ let count = 0;
+
+ return function(){
+  count++;
+  return count;
+ };
+}
+
+const counter = createCounter();
+
+counter(); // 1
+counter(); // 2
+counter(); // 3
+</pre>
+<button onclick="closureDemo()">Run Closure</button>
+</section>
+
+</div>
+
+<div class="container">
+<section class="panel">
+<h2>Execution Console</h2>
+<div id="output">Waiting for JavaScript execution...</div>
+<button onclick="clearOutput()">Clear Console</button>
+</section>
+
+<section class="panel">
+<h2>Visual Scope Explorer</h2>
+<div class="scope global">
+<strong>GLOBAL SCOPE</strong>
+<div class="variable">galaxy = Milky Way</div>
+<div class="scope local">
+<strong>FUNCTION SCOPE</strong>
+<div class="variable">star = Sun</div>
+<div class="scope child">
+<strong>BLOCK / NESTED SCOPE</strong>
+<div class="variable">planet = Earth</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+<script>
+const output = document.getElementById("output");
+
+function log(message){
+ output.innerHTML += message + "<br>";
+}
+
+function clearOutput(){
+ output.innerHTML = "Console cleared.<br>";
+}
+
+// 01 FUNCTION HOISTING
+function functionDemo(){
+ clearOutput();
+
+ sayHello();
+
+ function sayHello(){
+  log("Hello JavaScript!");
+  log("Function declaration successfully hoisted.");
+ }
+}
+
+// 02 VAR HOISTING
+function varDemo(){
+ clearOutput();
+
+ var score;
+
+ log("Before assignment: " + score);
+
+ score = 100;
+
+ log("After assignment: " + score);
+ log("var declaration was hoisted.");
+}
+
+// 03 LET TEMPORAL DEAD ZONE
+function letDemo(){
+ clearOutput();
+
+ try{
+  // Demonstrate TDZ safely in a separate function.
+  (function(){
+   log("Attempting to access let before initialization...");
+   log(level);
+   let level = 5;
+  })();
+ }catch(error){
+  log(error.name + ": " + error.message);
+ }
+}
+
+// 04 LEXICAL SCOPE
+function lexicalDemo(){
+ clearOutput();
+
+ let planet = "Mars";
+
+ function mission(){
+  let rocket = "Starship";
+
+  function launch(){
+   log("Planet: " + planet);
+   log("Rocket: " + rocket);
+   log("Nested function can access parent variables.");
+  }
+
+  launch();
+ }
+
+ mission();
+}
+
+// 05 SCOPE CHAIN
+function chainDemo(){
+ clearOutput();
+
+ let galaxy = "Milky Way";
+
+ function solarSystem(){
+  let star = "Sun";
+
+  function planet(){
+   let name = "Earth";
+
+   log("Local: " + name);
+   log("Parent: " + star);
+   log("Global outer scope: " + galaxy);
+  }
+
+  planet();
+ }
+
+ solarSystem();
+}
+
+// 06 CLOSURES
+function closureDemo(){
+ clearOutput();
+
+ function createCounter(){
+  let count = 0;
+
+  return function(){
+   count++;
+   return count;
+  };
+ }
+
+ const counter = createCounter();
+
+ log("Counter: " + counter());
+ log("Counter: " + counter());
+ log("Counter: " + counter());
+ log("Closure remembers its outer variable!");
+}
+</script>
+
+</body>
+</html>
