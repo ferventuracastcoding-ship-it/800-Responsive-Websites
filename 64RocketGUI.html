@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gray Rocket Mission Control</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#252a30;color:#eee;
+ font-family:"Segoe UI",Arial,sans-serif;
+ min-height:100vh;padding:15px;
+ display:flex;align-items:center;justify-content:center
+}
+.window{
+ width:1050px;max-width:100%;
+ background:#41474f;border:2px solid #9299a2;
+ border-radius:9px;overflow:hidden;
+ box-shadow:0 20px 70px #000
+}
+.titlebar{
+ height:43px;background:#555c65;
+ display:flex;align-items:center;justify-content:space-between;
+ padding-left:15px;font-size:13px
+}
+.window-icons{display:flex;height:100%}
+.window-icons button{
+ width:42px;border:0;background:transparent;color:white;
+ font-size:18px;cursor:pointer
+}
+.window-icons button:hover{background:#777f89}
+.window-icons .close:hover{background:#c53c3c}
+.header{
+ padding:17px 20px;background:#353b43;
+ border-bottom:1px solid #707984
+}
+.header h2{margin:0;color:#dce5ee;letter-spacing:2px}
+.header p{color:#aab5c1;font-size:11px}
+.dashboard{
+ display:grid;grid-template-columns:minmax(0,1fr) 245px;
+ gap:15px;padding:17px
+}
+.grid-title{font-size:12px;color:#c6d0da;margin-bottom:9px}
+.grid{
+ display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+ gap:4px;padding:8px;background:#22282e;
+ border:1px solid #89939d;border-radius:5px
+}
+.cell{
+ aspect-ratio:1;background:#535d67;
+ border:1px solid #79838e;border-radius:3px;
+ display:flex;align-items:center;justify-content:center;
+ font-size:clamp(8px,2vw,19px);
+ transition:background .2s,box-shadow .2s
+}
+.cell.ocean{background:#344e60}
+.cell.path{background:#718b9c}
+.cell.rocket{
+ background:#d9a34e;
+ box-shadow:0 0 15px #ffc46b;
+ animation:pulse .5s infinite alternate
+}
+.cell.landing{
+ background:#23a6bd;box-shadow:0 0 20px #32dfff
+}
+.cell.radar{background:#397e91;box-shadow:inset 0 0 10px #83dfff}
+@keyframes pulse{to{box-shadow:0 0 25px #ffc46b}}
+.sidebar{
+ background:#353c44;border:1px solid #828c97;
+ border-radius:6px;padding:12px
+}
+.sidebar h3{
+ font-size:12px;color:#d8e2ec;
+ letter-spacing:1px;border-bottom:1px solid #68737e;
+ padding-bottom:7px
+}
+.action{
+ width:100%;padding:11px 5px;margin:4px 0;
+ color:#f4f7fa;background:#59636e;
+ border:1px solid #a5b0bb;border-radius:4px;
+ cursor:pointer;font-weight:bold;font-size:12px;
+ transition:.2s
+}
+.action:hover{background:#778590;transform:translateY(-1px)}
+.launch{background:#247d9d;border-color:#8adfff}
+.launch:hover{background:#319dbd}
+.abort{background:#963f45;border-color:#e49a9a}
+.stat{
+ background:#252d35;padding:9px;margin:6px 0;
+ border-radius:4px;font-size:11px
+}
+.stat span{float:right;color:#8edcf1}
+.log{
+ height:105px;overflow-y:auto;background:#20272e;
+ color:#a8d9b8;padding:8px;font-size:10px;line-height:1.8
+}
+.footer{
+ padding:12px;background:#30373e;color:#bac4ce;
+ display:flex;justify-content:space-between;font-size:10px
+}
+.progress{height:7px;background:#222;margin:8px 0}
+.progress div{
+ height:100%;width:0%;background:#55c9eb;transition:width .3s
+}
+@media(max-width:680px){
+ .dashboard{grid-template-columns:1fr}
+ .sidebar{display:block}
+}
+</style>
+</head>
+<body>
+
+<div class="window" id="window">
+
+<div class="titlebar">
+ <span>☕ Java Application — Rocket Mission Control</span>
+ <div class="window-icons">
+  <button onclick="minimize()">−</button>
+  <button onclick="maximize()">□</button>
+  <button class="close" onclick="closeWindow()">×</button>
+ </div>
+</div>
+
+<div class="header">
+ <h2>🚀 ROCKET COMMAND CENTER</h2>
+ <p>FLIGHT CONTROL SYSTEM / OCEAN LANDING OPERATIONS / VERSION 2.0</p>
+</div>
+
+<div class="dashboard">
+ <div>
+  <div class="grid-title">12 × 12 FLIGHT SIMULATION GRID — 144 CELLS</div>
+  <div class="grid" id="grid"></div>
+  <br>
+  <div class="grid-title">MISSION PROGRESS</div>
+  <div class="progress"><div id="progress"></div></div>
+ </div>
+
+ <div class="sidebar">
+  <h3>MISSION CONTROLS</h3>
+
+  <button class="action launch" onclick="launch(false)">🚀 ROCKET LAUNCH</button>
+  <button class="action launch" onclick="launch(true)">〰️ CURVE LAUNCH</button>
+  <button class="action" onclick="orbitView()">🛰️ ORBIT VIEW</button>
+  <button class="action" onclick="oceanRadar()">🌊 OCEAN RADAR</button>
+  <button class="action abort" onclick="abortMission()">⚠ EMERGENCY ABORT</button>
+  <button class="action" onclick="autoPilot()">🤖 AUTO PILOT</button>
+  <button class="action" onclick="resetMission()">↻ RESET MISSION</button>
+
+  <h3>FLIGHT TELEMETRY</h3>
+  <div class="stat">Altitude <span id="altitude">0 km</span></div>
+  <div class="stat">Speed <span id="speed">0 km/h</span></div>
+  <div class="stat">Fuel <span id="fuel">100%</span></div>
+  <div class="stat">Status <span id="status">READY</span></div>
+  <div class="stat">Coordinates <span id="position">1, 6</span></div>
+
+  <h3>MISSION LOG</h3>
+  <div class="log" id="log">
+   System initialized.<br>
+   Landing coordinates loaded.<br>
+   Awaiting launch...
+  </div>
+ </div>
+</div>
+
+<div class="footer">
+ <span>JAVA SIMULATION ENGINE</span>
+ <span>EARTH → OCEAN / FLIGHT CONTROL ACTIVE</span>
+</div>
+</div>
+
+<script>
+const grid=document.getElementById("grid");
+const cells=[];
+let running=false;
+let timer=null;
+let frame=0;
+let trajectory=[];
+let mode="STRAIGHT";
+let orbit=false;
+
+// Create the 144 cells.
+function createGrid(){
+ grid.innerHTML="";
+ cells.length=0;
+
+ for(let i=0;i<144;i++){
+  const cell=document.createElement("div");
+  cell.className="cell";
+
+  if(Math.floor(i/12)>=10)cell.classList.add("ocean");
+
+  grid.appendChild(cell);
+  cells.push(cell);
+ }
+}
+
+function clearGrid(){
+ cells.forEach((c,i)=>{
+  c.textContent="";
+  c.className="cell";
+  if(Math.floor(i/12)>=10)c.classList.add("ocean");
+ });
+}
+
+function draw(row,col,emoji,cls){
+ if(row<0||row>11||col<0||col>11)return;
+ const cell=cells[row*12+col];
+ cell.textContent=emoji;
+ cell.className="cell "+cls;
+}
+
+function log(message){
+ const box=document.getElementById("log");
+ box.innerHTML+="<br>› "+message;
+ box.scrollTop=box.scrollHeight;
+}
+
+// Generate a curved path using a quadratic Bezier curve.
+function makePath(curved){
+ const points=[];
+ const start={x:5,y:0};
+ const end={x:8,y:10};
+ const control=curved?{x:11,y:3}:{x:6.5,y:5};
+
+ for(let i=0;i<=40;i++){
+  const t=i/40;
+  const inv=1-t;
+
+  const x=inv*inv*start.x+
+   2*inv*t*control.x+t*t*end.x;
+
+  const y=inv*inv*start.y+
+   2*inv*t*control.y+t*t*end.y;
+
+  points.push({
+   row:Math.min(11,Math.round(y)),
+   col:Math.max(0,Math.min(11,Math.round(x)))
+  });
+ }
+ return points;
+}
+
+function launch(curved){
+ if(running)return;
+
+ clearGrid();
+ running=true;
+ frame=0;
+ mode=curved?"CURVED":"STRAIGHT";
+ trajectory=makePath(curved);
+
+ log(curved?"Curved trajectory selected.":"Straight trajectory selected.");
+ log("Ignition sequence initiated.");
+
+ document.getElementById("status").textContent="IGNITION";
+
+ timer=setInterval(()=>{
+  if(!running)return;
+
+  clearGrid();
+
+  const p=trajectory[frame];
+
+  // Draw the previous trajectory as a glowing trail.
+  for(let j=0;j<frame;j+=2){
+   const previous=trajectory[j];
+   draw(previous.row,previous.col,"","path");
+  }
+
+  draw(p.row,p.col,"🚀","rocket");
+
+  const altitude=Math.round((1-frame/40)*120);
+  const speed=Math.round(850*(1-frame/40));
+  const fuel=Math.max(0,100-Math.round(frame/40*100));
+
+  document.getElementById("altitude").textContent=altitude+" km";
+  document.getElementById("speed").textContent=speed+" km/h";
+  document.getElementById("fuel").textContent=fuel+"%";
+  document.getElementById("position").textContent=
+   (p.row+1)+", "+(p.col+1);
+
+  document.getElementById("status").textContent="IN FLIGHT";
+  document.getElementById("progress").style.width=
+   (frame/40*100)+"%";
+
+  if(frame===10)log("Flight trajectory established.");
+  if(frame===20)log("Ocean landing zone approaching.");
+  if(frame===30)log("Landing guidance activated.");
+
+  frame++;
+
+  if(frame>=trajectory.length){
+   clearInterval(timer);
+   landRocket();
+  }
+ },120);
+}
+
+function landRocket(){
+ running=false;
+
+ const p=trajectory[trajectory.length-1];
+
+ draw(p.row,p.col,"🚀","landing");
+
+ document.getElementById("status").textContent="LANDED";
+ document.getElementById("speed").textContent="0 km/h";
+ document.getElementById("altitude").textContent="0 km";
+ document.getElementById("fuel").textContent="0%";
+
+ log("Rocket entered ocean landing zone!");
+ log("Splashdown confirmed!");
+ log("MISSION SUCCESSFUL!");
+
+ // Create animated water splashes.
+ const splash=[
+  [p.row-1,p.col-1],[p.row-1,p.col],
+  [p.row-1,p.col+1],[p.row,p.col-1],
+  [p.row,p.col+1],[p.row+1,p.col]
+ ];
+
+ let visible=true;
+ const splashTimer=setInterval(()=>{
+  visible=!visible;
+  splash.forEach(([r,c])=>{
+   if(r>=0&&r<12&&c>=0&&c<12){
+    const cell=cells[r*12+c];
+    cell.textContent=visible?"💦":"";
+   }
+  });
+ },250);
+
+ setTimeout(()=>clearInterval(splashTimer),2500);
+}
+
+function orbitView(){
+ orbit=!orbit;
+ clearGrid();
+
+ if(orbit){
+  log("Satellite orbit visualization enabled.");
+
+  for(let c=0;c<12;c++){
+   draw(1,c,"·","path");
+   draw(2,c,"·","path");
+  }
+  draw(1,5,"🛰️","rocket");
+ }else{
+  log("Orbit view disabled.");
+ }
+}
+
+function oceanRadar(){
+ clearGrid();
+ log("Ocean radar scanning landing zone...");
+
+ for(let r=9;r<12;r++){
+  for(let c=0;c<12;c++){
+   draw(r,c,"","radar");
+  }
+ }
+
+ draw(10,8,"🎯","landing");
+ document.getElementById("status").textContent="RADAR ACTIVE";
+}
+
+function abortMission(){
+ if(!running){
+  log("No active flight to abort.");
+  return;
+ }
+
+ clearInterval(timer);
+ running=false;
+
+ document.getElementById("status").textContent="ABORTED";
+ document.getElementById("speed").textContent="0 km/h";
+
+ log("EMERGENCY ABORT ACTIVATED!");
+ log("Flight simulation terminated.");
+}
+
+function autoPilot(){
+ if(running)return;
+ log("AUTOPILOT ENGAGED.");
+ launch(true);
+}
+
+function resetMission(){
+ clearInterval(timer);
+ running=false;
+ frame=0;
+ orbit=false;
+
+ clearGrid();
+
+ document.getElementById("altitude").textContent="0 km";
+ document.getElementById("speed").textContent="0 km/h";
+ document.getElementById("fuel").textContent="100%";
+ document.getElementById("status").textContent="READY";
+ document.getElementById("position").textContent="1, 6";
+ document.getElementById("progress").style.width="0%";
+ document.getElementById("log").innerHTML=
+  "System reset.<br>Awaiting launch command.";
+
+ log("Landing coordinates loaded.");
+}
+
+function minimize(){
+ const win=document.getElementById("window");
+ win.style.display="none";
+
+ const restore=document.createElement("button");
+ restore.textContent="🚀 Restore Mission Control";
+ restore.className="action";
+ restore.style.cssText="position:fixed;bottom:15px;width:auto;padding:15px";
+ restore.onclick=()=>{
+  win.style.display="";
+  restore.remove();
+ };
+ document.body.appendChild(restore);
+}
+
+function maximize(){
+ const win=document.getElementById("window");
+ win.style.width=win.style.width==="100%"?"1050px":"100%";
+}
+
+function closeWindow(){
+ clearInterval(timer);
+ running=false;
+ document.getElementById("window").innerHTML=`
+ <div style="padding:60px;text-align:center">
+ <h2>MISSION CONTROL CLOSED</h2>
+ <p>Rocket simulation terminated.</p>
+ <button class="action launch" onclick="location.reload()">
+ REOPEN APPLICATION
+ </button></div>`;
+}
+
+createGrid();
+</script>
+</body>
+</html>
