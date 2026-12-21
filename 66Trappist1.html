@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TRAPPIST-1 Exploration Center</title>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: #eafaff;
+  background: #08131e;
+}
+
+header {
+  padding: 25px;
+  text-align: center;
+  background: linear-gradient(
+    110deg,
+    #9b3024,
+    #343e4d,
+    #086b82,
+    #06394c
+  );
+  border-bottom: 2px solid #4fc9e4;
+}
+
+header h1 {
+  letter-spacing: 4px;
+  font-size: clamp(24px, 5vw, 43px);
+}
+
+header p {
+  color: #c5eaf3;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 12px;
+  background: #102536;
+  padding: 16px;
+}
+
+.metric {
+  text-align: center;
+  min-width: 120px;
+}
+
+.metric strong {
+  display: block;
+  font-size: 22px;
+  color: #65e7ff;
+  margin-top: 5px;
+}
+
+.section-title {
+  padding: 15px 20px;
+  color: #69e8ff;
+  letter-spacing: 2px;
+}
+
+/* =================================
+   WINDOW 1: SOLAR SYSTEM
+================================= */
+
+.window {
+  margin: 20px;
+  border: 1px solid #32667b;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b1926;
+  box-shadow: 0 0 25px #031d2b;
+}
+
+.window-bar {
+  background: linear-gradient(90deg,#283e4b,#102b3b);
+  padding: 13px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #427b90;
+}
+
+.window-buttons {
+  display: flex;
+  gap: 7px;
+}
+
+.window-buttons span {
+  width: 11px;
+  height: 11px;
+  display: block;
+  border-radius: 50%;
+  background: #e56b55;
+}
+
+.window-buttons span:nth-child(2) {
+  background: #e7bc5b;
+}
+
+.window-buttons span:nth-child(3) {
+  background: #59c998;
+}
+
+.universe {
+  position: relative;
+  width: 100%;
+  height: 650px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      #743c2b 0%,
+      #382d31 20%,
+      #162c40 48%,
+      #0b3c51 78%,
+      #062c42 100%
+    );
+}
+
+.universe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background-image:
+    radial-gradient(white 1px, transparent 1px);
+
+  background-size: 45px 45px;
+  opacity: .4;
+}
+
+/* STAR */
+
+.star {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  z-index: 5;
+  border-radius: 50%;
+
+  background:
+    radial-gradient(circle,#fff9cb,#ffad50,#e64d28);
+
+  box-shadow:
+    0 0 30px #ffb34d,
+    0 0 70px #ff632d,
+    0 0 120px #d34b2c;
+
+  animation: starPulse 3s infinite alternate;
+}
+
+@keyframes starPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.2); }
+}
+
+/* KEEP ORIGINAL CIRCULAR ORBIT ANIMATION */
+
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+
+  border: 1px solid rgba(134,220,255,.38);
+  border-radius: 50%;
+
+  transform-origin: center center;
+
+  animation: orbitSpin linear infinite;
+}
+
+@keyframes orbitSpin {
+  from { transform: translate(-50%,-50%) rotate(0deg); }
+  to { transform: translate(-50%,-50%) rotate(360deg); }
+}
+
+/* PLANET MARKERS */
+
+.planet-marker {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+}
+
+.planet {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.p1 { background: #b96a4d; }
+.p2 { background: #d6a27a; }
+.p3 { background: #a8b5c7; }
+.p4 { background: #39c7db; }
+.p5 { background: #c0dfe7; }
+.p6 { background: #80c8d3; }
+.p7 { background: #b7b4a9; }
+
+.p4 {
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 0 20px #50f5ff;
+}
+
+.orbit-label {
+  position: absolute;
+  color: white;
+  font-size: 11px;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.system-controls {
+  padding: 15px;
+  text-align: center;
+  background: #102535;
+}
+
+button {
+  background: #123c53;
+  border: 1px solid #48c5e2;
+  color: #e9faff;
+  padding: 11px 16px;
+  border-radius: 7px;
+  margin: 5px;
+  cursor: pointer;
+  transition: .25s;
+}
+
+button:hover,
+button.active {
+  background: #087f98;
+  box-shadow: 0 0 13px #28c6e8;
+}
+
+/* =================================
+   WINDOW 2: PLANET GALLERY
+================================= */
+
+.gallery-window {
+  margin: 20px;
+  border: 1px solid #3a859c;
+  border-radius: 12px;
+  background: #0c1c2a;
+  overflow: hidden;
+}
+
+.gallery-heading {
+  padding: 20px;
+  background: linear-gradient(100deg,#183b4b,#092a3c);
+}
+
+.gallery-heading h2 {
+  margin: 0;
+  color: #6cecff;
+}
+
+.gallery-heading p {
+  color: #a5c8d4;
+}
+
+.gallery-tools {
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  background: #102738;
+}
+
+/* HORIZONTAL SCROLL GALLERY */
+
+.gallery {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 25px;
+  scroll-behavior: smooth;
+  scrollbar-color: #34b6d1 #102333;
+}
+
+.planet-card {
+  flex: 0 0 260px;
+  min-height: 420px;
+  border-radius: 13px;
+  overflow: hidden;
+  background: linear-gradient(160deg,#19394b,#091522);
+  border: 1px solid #32647a;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.planet-card:hover {
+  transform: translateY(-7px);
+  border-color: #6cecff;
+  box-shadow: 0 0 20px #155b73;
+}
+
+.planet-art {
+  height: 230px;
+  background: radial-gradient(circle,#213b4b,#081522);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* LARGE CSS PLANETS */
+
+.moon {
+  position: relative;
+  width: 155px;
+  height: 155px;
+  border-radius: 50%;
+  overflow: hidden;
+
+  background: var(--planet-color);
+
+  box-shadow:
+    inset -27px -10px 35px rgba(0,0,0,.75),
+    inset 12px 8px 20px rgba(255,255,255,.25),
+    0 0 25px var(--glow);
+
+  animation: planetFloat 5s ease-in-out infinite alternate;
+}
+
+/* Planet surface details */
+
+.moon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    radial-gradient(ellipse at 25% 30%,
+      rgba(255,255,255,.3) 0 4%,
+      transparent 5%),
+    radial-gradient(ellipse at 65% 60%,
+      rgba(0,0,0,.22) 0 9%,
+      transparent 10%),
+    radial-gradient(ellipse at 30% 75%,
+      rgba(255,255,255,.16) 0 7%,
+      transparent 8%),
+    repeating-linear-gradient(
+      35deg,
+      transparent 0 15px,
+      rgba(255,255,255,.08) 16px 18px
+    );
+}
+
+.moon::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+
+  background:
+    linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(0,0,0,.4) 90%
+    );
+}
+
+/* INDIVIDUAL SURFACE STYLES */
+
+.planet-b {
+  --planet-color: #a75b3e;
+  --glow: #b65d39;
+}
+
+.planet-c {
+  --planet-color: #c99b7b;
+  --glow: #bd825b;
+}
+
+.planet-d {
+  --planet-color: #8399ae;
+  --glow: #809db9;
+}
+
+.planet-e {
+  --planet-color: linear-gradient(135deg,#187d8a,#62b7b7,#1c4b65);
+  --glow: #36e8ff;
+}
+
+.planet-f {
+  --planet-color: #8eb8c5;
+  --glow: #8dd6e6;
+}
+
+.planet-g {
+  --planet-color: #6699a7;
+  --glow: #6ac8e0;
+}
+
+.planet-h {
+  --planet-color: #8c8c88;
+  --glow: #b9c3c9;
+}
+
+/* EXTRA EARTH-LIKE OCEAN PATTERN */
+
+.planet-e::before {
+  background:
+    radial-gradient(ellipse at 30% 35%,#8bc99c 0 10%,transparent 11%),
+    radial-gradient(ellipse at 70% 65%,#7cba91 0 13%,transparent 14%),
+    radial-gradient(ellipse at 60% 20%,#b7d5e5 0 8%,transparent 9%),
+    repeating-linear-gradient(40deg,
+      transparent 0 20px,
+      rgba(255,255,255,.12) 21px 23px);
+}
+
+@keyframes planetFloat {
+  from { transform: translateY(-5px) rotate(-5deg); }
+  to { transform: translateY(5px) rotate(5deg); }
+}
+
+.card-content {
+  padding: 17px;
+}
+
+.card-content h3 {
+  color: #6cecff;
+  margin-top: 0;
+}
+
+.card-content p {
+  color: #c0d7e1;
+  line-height: 1.5;
+  font-size: 13px;
+}
+
+.card-content button {
+  width: 100%;
+  margin: 5px 0;
+}
+
+/* =================================
+   PLANET INSPECTOR WINDOW
+================================= */
+
+.inspector {
+  margin: 20px;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #38778e;
+  background: linear-gradient(130deg,#163747,#0b1927);
+}
+
+.inspector h2 {
+  color: #6cecff;
+}
+
+.inspector-layout {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.inspector-planet {
+  width: 150px;
+  height: 150px;
+  margin: auto;
+  border-radius: 50%;
+  background: linear-gradient(130deg,#54aab0,#164d68);
+  box-shadow:
+    inset -25px -15px 35px #061b29,
+    0 0 30px #34c8e4;
+  animation: planetFloat 4s infinite alternate;
+}
+
+.inspector-stats {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+}
+
+.inspector-stats div {
+  padding: 12px;
+  background: #102b3b;
+  border-radius: 7px;
+}
+
+.inspector-stats span {
+  display: block;
+  color: #6cecff;
+  margin-top: 5px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  background: #050e17;
+  color: #90b5c4;
+}
+
+@media(max-width:600px) {
+  .universe {
+    height: 520px;
+  }
+
+  .inspector-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .inspector-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .planet-card {
+    flex-basis: 235px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>TRAPPIST-1 EXPLORATION CENTER</h1>
+  <p>SEVEN WORLDS • ONE RED DWARF STAR • 39.5 LIGHT-YEARS</p>
+</header>
+
+<div class="topbar">
+  <div class="metric">
+    STAR SYSTEM
+    <strong>TRAPPIST-1</strong>
+  </div>
+  <div class="metric">
+    KNOWN PLANETS
+    <strong>07</strong>
+  </div>
+  <div class="metric">
+    EARTH DISTANCE
+    <strong>39.5 LY</strong>
+  </div>
+  <div class="metric">
+    STAR TYPE
+    <strong>M-DWARF</strong>
+  </div>
+</div>
+
+<!-- WINDOW 1 -->
+
+<section class="window">
+
+  <div class="window-bar">
+    <span>01 / SOLAR SYSTEM ORBITAL VIEW</span>
+
+    <div class="window-buttons">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="universe">
+
+    <div class="star"></div>
+
+    <div class="orbit" style="width:115px;height:115px;animation-duration:8s">
+      <div class="planet-marker">
+        <div class="planet p1" onclick="selectPlanet('b')">
+          <span class="orbit-label">b</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="orbit" style="width:165px;height:165px;animation-duration:12s">
+      <div class="planet-marker">
+        <div class="planet p2" onclick="selectPlanet('c')">
+          <span class="orbit-label">c</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="orbit" style="width:225px;height:225px;animation-duration:17s">
+      <div class="planet-marker">
+        <div class="planet p3" onclick="selectPlanet('d')">
+          <span class="orbit-label">d</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="orbit" style="width:295px;height:295px;animation-duration:23s">
+      <div class="planet-marker">
+        <div class="planet p4" onclick="selectPlanet('e')">
+          <span class="orbit-label">e</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="orbit" style="width:365px;height:365px;animation-duration:29s">
+      <div class="planet-marker">
+        <div class="planet p5" onclick="selectPlanet('f')">
+          <span class="orbit-label">f</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="orbit" style="width:435px;height:435px;animation-duration:36s">
+      <div class="planet-marker">
+        <div class="planet p6" onclick="selectPlanet('g')">
+          <span class="orbit-label">g</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="orbit" style="width:505px;height:505px;animation-duration:45s">
+      <div class="planet-marker">
+        <div class="planet p7" onclick="selectPlanet('h')">
+          <span class="orbit-label">h</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="system-controls">
+    <button id="pause">PAUSE ORBITS</button>
+    <button onclick="resetOrbits()">RESET ANIMATION</button>
+    <button onclick="selectPlanet('e')">LOCATE TRAPPIST-1e</button>
+  </div>
+
+</section>
+
+<!-- WINDOW 2: CSS PLANET GALLERY -->
+
+<section class="gallery-window">
+
+  <div class="window-bar">
+    <span>02 / PLANET CLOSE-UP GALLERY</span>
+    <div class="window-buttons">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="gallery-heading">
+    <h2>PLANETARY SURFACE ARCHIVE</h2>
+    <p>Scroll horizontally to explore each planet up close.</p>
+  </div>
+
+  <div class="gallery-tools">
+    <button id="previous">← PREVIOUS PLANET</button>
+    <button id="next">NEXT PLANET →</button>
+  </div>
+
+  <div class="gallery" id="gallery">
+
+    <article class="planet-card" data-id="b">
+      <div class="planet-art">
+        <div class="moon planet-b"></div>
+      </div>
+      <div class="card-content">
+        <h3>TRAPPIST-1b</h3>
+        <p>Hot rocky world nearest to the red dwarf star.</p>
+        <p>Orbital period: 1.51 days</p>
+        <button onclick="selectPlanet('b')">INSPECT PLANET</button>
+      </div>
+    </article>
+
+    <article class="planet-card" data-id="c">
+      <div class="planet-art">
+        <div class="moon planet-c"></div>
+      </div>
+      <div class="card-content">
+        <h3>TRAPPIST-1c</h3>
+        <p>Rocky planet with a relatively large radius.</p>
+        <p>Orbital period: 2.42 days</p>
+        <button onclick="selectPlanet('c')">INSPECT PLANET</button>
+      </div>
+    </article>
+
+    <article class="planet-card" data-id="d">
+      <div class="planet-art">
+        <div class="moon planet-d"></div>
+      </div>
+      <div class="card-content">
+        <h3>TRAPPIST-1d</h3>
+        <p>Smaller rocky planet with uncertain surface conditions.</p>
+        <p>Orbital period: 4.05 days</p>
+        <button onclick="selectPlanet('d')">INSPECT PLANET</button>
+      </div>
+    </article>
+
+    <article class="planet-card" data-id="e">
+      <div class="planet-art">
+        <div class="moon planet-e"></div>
+      </div>
+      <div class="card-content">
+        <h3>TRAPPIST-1e</h3>
+        <p>Promising Earth-sized world in the habitable zone.</p>
+        <p>Orbital period: 6.10 days</p>
+        <button onclick="selectPlanet('e')">INSPECT PLANET</button>
+      </div>
+    </article>
+
+    <article class="planet-card" data-id="f">
+      <div class="planet-art">
+        <div class="moon planet-f"></div>
+      </div>
+      <div class="card-content">
+        <h3>TRAPPIST-1f</h3>
+        <p>Cooler world farther from its parent star.</p>
+        <p>Orbital period: 9.21 days</p>
+        <button onclick="selectPlanet('f')">INSPECT PLANET</button>
+      </div>
+    </article>
+
+    <article class="planet-card" data-id="g">
+      <div class="planet-art">
+        <div class="moon planet-g"></div>
+      </div>
+      <div class="card-content">
+        <h3>TRAPPIST-1g</h3>
+        <p>A relatively large outer planet.</p>
+        <p>Orbital period: 12.35 days</p>
+        <button onclick="selectPlanet('g')">INSPECT PLANET</button>
+      </div>
+    </article>
+
+    <article class="planet-card" data-id="h">
+      <div class="planet-art">
+        <div class="moon planet-h"></div>
+      </div>
+      <div class="card-content">
+        <h3>TRAPPIST-1h</h3>
+        <p>The cold outermost planet of the system.</p>
+        <p>Orbital period: 18.77 days</p>
+        <button onclick="selectPlanet('h')">INSPECT PLANET</button>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- WINDOW 3: PLANET INSPECTOR -->
+
+<section class="inspector">
+
+  <div class="window-bar">
+    <span>03 / PLANET RESEARCH TERMINAL</span>
+    <span>LIVE SELECTION</span>
+  </div>
+
+  <h2 id="planetTitle">TRAPPIST-1e</h2>
+
+  <div class="inspector-layout">
+
+    <div class="inspector-planet" id="inspectVisual"></div>
+
+    <div>
+      <p id="description">
+        An Earth-sized rocky planet in the habitable zone.
+      </p>
+
+      <div class="inspector-stats">
+
+        <div>
+          ORBITAL PERIOD
+          <span id="period">6.10 days</span>
+        </div>
+
+        <div>
+          PLANET RADIUS
+          <span id="radius">0.920 Earth radii</span>
+        </div>
+
+        <div>
+          STAR DISTANCE
+          <span id="starDistance">0.029 AU</span>
+        </div>
+
+        <div>
+          HABITABILITY
+          <span id="zone">Habitable zone candidate</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<footer>
+  TRAPPIST-1 EXPLORATION CENTER
+  <p>Seven Worlds. One Star. Endless Possibilities.</p>
+  <p>Educational visualization — not to scale.</p>
+</footer>
+
+<script>
+
+// =====================================
+// PLANET DATABASE
+// =====================================
+
+const planets = {
+
+ b: {
+  name:"TRAPPIST-1b",
+  period:"1.51 days",
+  radius:"1.116 Earth radii",
+  distance:"0.0115 AU",
+  zone:"Hot inner world",
+  color:"planet-b",
+  description:"The innermost world. It receives intense stellar radiation and is not considered a likely temperate surface environment."
+ },
+
+ c: {
+  name:"TRAPPIST-1c",
+  period:"2.42 days",
+  radius:"1.097 Earth radii",
+  distance:"0.0158 AU",
+  zone:"Hot inner world",
+  color:"planet-c",
+  description:"A rocky world with a radius close to Earth's. Its atmosphere and surface conditions are still being studied."
+ },
+
+ d: {
+  name:"TRAPPIST-1d",
+  period:"4.05 days",
+  radius:"0.788 Earth radii",
+  distance:"0.0223 AU",
+  zone:"Inner region",
+  color:"planet-d",
+  description:"A relatively small rocky planet. Its climate and atmospheric composition remain uncertain."
+ },
+
+ e: {
+  name:"TRAPPIST-1e",
+  period:"6.10 days",
+  radius:"0.920 Earth radii",
+  distance:"0.0293 AU",
+  zone:"Habitable zone candidate",
+  color:"planet-e",
+  description:"One of the most promising planets for studying potential Earth-like conditions. Liquid water is possible under suitable atmospheric conditions, but oceans have not been confirmed."
+ },
+
+ f: {
+  name:"TRAPPIST-1f",
+  period:"9.21 days",
+  radius:"1.045 Earth radii",
+  distance:"0.0385 AU",
+  zone:"Outer habitable zone candidate",
+  color:"planet-f",
+  description:"A rocky planet farther from its star. It receives less energy and could have a colder surface environment."
+ },
+
+ g: {
+  name:"TRAPPIST-1g",
+  period:"12.35 days",
+  radius:"1.129 Earth radii",
+  distance:"0.0469 AU",
+  zone:"Cool outer region",
+  color:"planet-g",
+  description:"One of the largest worlds in the system. Its atmosphere could play an important role in determining surface temperatures."
+ },
+
+ h: {
+  name:"TRAPPIST-1h",
+  period:"18.77 days",
+  radius:"0.755 Earth radii",
+  distance:"0.0619 AU",
+  zone:"Cold outer planet",
+  color:"planet-h",
+  description:"The outermost known planet, receiving very little stellar energy compared with the inner worlds."
+ }
+
+};
+
+// =====================================
+// PLANET SELECTION
+// =====================================
+
+function selectPlanet(id) {
+
+ const p = planets[id];
+
+ $("#planetTitle").text(p.name);
+
+ $("#period").text(p.period);
+
+ $("#radius").text(p.radius);
+
+ $("#starDistance").text(p.distance);
+
+ $("#zone").text(p.zone);
+
+ $("#description").text(p.description);
+
+ // Update the CSS planet appearance.
+
+ $("#inspectVisual")
+   .removeClass(
+     "planet-b planet-c planet-d planet-e planet-f planet-g planet-h"
+   )
+   .addClass(p.color);
+
+ // Highlight the selected gallery card.
+
+ $(".planet-card").css({
+   borderColor:"#32647a"
+ });
+
+ $('.planet-card[data-id="' + id + '"]').css({
+   borderColor:"#6cecff",
+   boxShadow:"0 0 20px #155b73"
+ });
+
+ // Highlight selected orbit button.
+
+ console.log("Selected planet:",p.name);
+
+}
+
+// =====================================
+// JQUERY GALLERY SCROLLING
+// =====================================
+
+$("#next").on("click",function() {
+
+ $("#gallery").animate({
+   scrollLeft: $("#gallery").scrollLeft() + 285
+ },500);
+
+});
+
+$("#previous").on("click",function() {
+
+ $("#gallery").animate({
+   scrollLeft: $("#gallery").scrollLeft() - 285
+ },500);
+
+});
+
+// Select card when clicked.
+
+$(".planet-card").on("click",function(event) {
+
+ if ($(event.target).is("button")) return;
+
+ const id = $(this).data("id");
+
+ selectPlanet(id);
+
+});
+
+// =====================================
+// PAUSE / RESUME ORIGINAL ORBITS
+// =====================================
+
+let paused = false;
+
+$("#pause").on("click",function() {
+
+ paused = !paused;
+
+ $(".orbit").css(
+   "animation-play-state",
+   paused ? "paused" : "running"
+ );
+
+ $(this).text(
+   paused ? "RESUME ORBITS" : "PAUSE ORBITS"
+ );
+
+});
+
+// =====================================
+// RESET ORBIT ANIMATION
+// =====================================
+
+function resetOrbits() {
+
+ $(".orbit").each(function() {
+
+   this.style.animation = "none";
+
+   this.offsetHeight;
+
+   this.style.animation = "";
+
+ });
+
+ paused = false;
+
+ $(".orbit").css("animation-play-state","running");
+
+ $("#pause").text("PAUSE ORBITS");
+
+}
+
+// INITIAL PLANET
+
+selectPlanet("e");
+
+</script>
+
+</body>
+</html>
