@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRAPPIST-1e | Trappist World Explorer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:#160e25;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  overflow-x:hidden;
+}
+
+header{
+  padding:20px;
+  text-align:center;
+  background:#21142e;
+  border-bottom:1px solid #ff9dcf55;
+}
+
+header h1{
+  color:#ffb4d9;
+  letter-spacing:4px;
+  font-size:clamp(20px,4vw,34px);
+  text-shadow:0 0 20px #ff68b4;
+}
+
+header p{
+  color:#d8a9c9;
+  font-size:11px;
+  letter-spacing:3px;
+  margin-top:8px;
+}
+
+main{
+  width:min(1200px,96%);
+  margin:20px auto;
+}
+
+.scene{
+  position:relative;
+  height:min(690px,75vh);
+  min-height:440px;
+  overflow:hidden;
+  border:1px solid #f58bc8;
+  border-radius:15px;
+  background:linear-gradient(
+    to bottom,
+    #351c48 0%,
+    #a94f83 30%,
+    #ef9bb5 65%,
+    #b56a7c 100%
+  );
+  isolation:isolate;
+}
+
+/* Pink alien atmosphere */
+.atmosphere{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 50% 50%,#ffd3dd33,transparent 60%),
+    linear-gradient(135deg,#ff9acb33,transparent);
+  z-index:-1;
+}
+
+/* Stars */
+#stars{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+
+/* Three distant planets */
+.planet{
+  position:absolute;
+  border-radius:50%;
+  z-index:1;
+  box-shadow:inset -25px -15px 35px #25142b99,
+             0 0 35px #ffd6e477;
+  animation:float 8s ease-in-out infinite;
+}
+
+.planet.one{
+  width:clamp(75px,12vw,145px);
+  height:clamp(75px,12vw,145px);
+  left:10%;
+  top:13%;
+  background:
+    radial-gradient(circle at 30% 25%,#e9f6d4 0 9%,transparent 10%),
+    radial-gradient(ellipse at 60% 40%,#5d9d8e 0 12%,transparent 13%),
+    radial-gradient(ellipse at 35% 70%,#4d8279 0 17%,transparent 18%),
+    #b8cdb6;
+}
+
+.planet.two{
+  width:clamp(110px,19vw,220px);
+  height:clamp(110px,19vw,220px);
+  left:42%;
+  top:7%;
+  background:
+    radial-gradient(ellipse at 30% 35%,#e6d8a6 0 12%,transparent 13%),
+    radial-gradient(ellipse at 65% 60%,#a65f65 0 18%,transparent 19%),
+    repeating-linear-gradient(165deg,#e5a5a0 0 15px,#b76f82 16px 30px);
+  box-shadow:0 0 65px #ffc6df77,inset -30px -20px 40px #542d4c;
+  animation-delay:1s;
+}
+
+.planet.three{
+  width:clamp(65px,10vw,120px);
+  height:clamp(65px,10vw,120px);
+  right:9%;
+  top:20%;
+  background:
+    radial-gradient(ellipse at 30% 30%,#d3e6db 0 12%,transparent 13%),
+    radial-gradient(ellipse at 65% 60%,#477e93 0 18%,transparent 19%),
+    #9ac2bd;
+  animation-delay:2s;
+}
+
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-12px)}
+}
+
+.planet-label{
+  position:absolute;
+  top:calc(100% + 8px);
+  left:50%;
+  transform:translateX(-50%);
+  color:#fff;
+  font-size:10px;
+  white-space:nowrap;
+  letter-spacing:1px;
+  text-shadow:0 2px 5px #35142c;
+}
+
+/* Distant mountains */
+.mountains{
+  position:absolute;
+  bottom:22%;
+  width:100%;
+  height:34%;
+  background:#74475f;
+  clip-path:polygon(
+    0 80%,10% 45%,18% 68%,30% 10%,
+    40% 65%,53% 20%,66% 70%,78% 15%,
+    90% 60%,100% 30%,100% 100%,0 100%
+  );
+  opacity:.8;
+  z-index:2;
+}
+
+.mountains.back{
+  bottom:20%;
+  height:30%;
+  background:#a45e79;
+  transform:scaleX(-1);
+  opacity:.6;
+}
+
+/* Alien ground */
+.ground{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:26%;
+  background:
+    radial-gradient(ellipse at 40% 0%,#d98b94,transparent 50%),
+    linear-gradient(#8d4b5d,#422c43);
+  clip-path:polygon(0 20%,20% 0,45% 18%,70% 0,100% 15%,100% 100%,0 100%);
+  z-index:3;
+}
+
+.ground::after{
+  content:"";
+  position:absolute;
+  inset:30% 0 0;
+  background:repeating-linear-gradient(
+    170deg,transparent 0 35px,#ffb5c422 36px 38px
+  );
+}
+
+/* Polygon spacecraft */
+.ship{
+  position:absolute;
+  width:clamp(160px,25vw,270px);
+  height:auto;
+  left:50%;
+  top:55%;
+  z-index:5;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 15px #ffd6ee);
+  animation:hoverShip 3s ease-in-out infinite;
+}
+
+@keyframes hoverShip{
+  0%,100%{translate:0 0}
+  50%{translate:0 -10px}
+}
+
+.ship svg{width:100%;overflow:visible}
+
+.engine-flame{
+  animation:flame .2s infinite alternate;
+  transform-origin:top;
+}
+
+@keyframes flame{
+  from{opacity:.5;transform:scaleY(.7)}
+  to{opacity:1;transform:scaleY(1.3)}
+}
+
+.ship-label{
+  position:absolute;
+  top:calc(100% + 4px);
+  width:100%;
+  text-align:center;
+  font-size:10px;
+  color:#ffe2f1;
+  letter-spacing:2px;
+}
+
+/* HUD */
+.hud{
+  position:absolute;
+  top:15px;
+  left:15px;
+  z-index:8;
+  font:11px/1.8 monospace;
+  color:#fff1f7;
+  text-shadow:0 1px 4px #42142c;
+}
+
+.hud.right{
+  left:auto;
+  right:15px;
+  text-align:right;
+}
+
+.hud strong{color:#ffe2a8}
+
+.controls{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-top:15px;
+}
+
+button{
+  padding:14px 8px;
+  border:1px solid #d878a8;
+  background:#321c38;
+  color:#ffd4e9;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
+}
+
+button:hover{
+  background:#8e426e;
+  box-shadow:0 0 15px #ff8cc7;
+  transform:translateY(-2px);
+}
+
+.info{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:15px;
+}
+
+.card{
+  padding:17px;
+  background:#281a32;
+  border:1px solid #a85d87;
+  border-radius:9px;
+}
+
+.card small{
+  color:#e7a9ca;
+  letter-spacing:2px;
+}
+
+.card h2{
+  color:#ffbedb;
+  font-size:22px;
+  margin-top:8px;
+}
+
+.log{
+  margin-top:15px;
+  background:#21152b;
+  border-left:3px solid #ff8cc7;
+  padding:15px;
+  color:#e9b9d2;
+  font:12px monospace;
+}
+
+@media(max-width:650px){
+  .scene{min-height:440px;height:62vh}
+  .controls{grid-template-columns:repeat(2,1fr)}
+  .info{grid-template-columns:1fr}
+  .hud{font-size:9px}
+  .ship{top:60%}
+}
+
+@media(max-width:380px){
+  .planet.two{left:39%}
+  .planet.one{left:5%}
+  .planet.three{right:4%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>TRAPPIST-1e</h1>
+  <p>EXOPLANET COLONIZATION AND FLIGHT EXPLORATION</p>
+</header>
+
+<main>
+
+<section class="scene" id="scene">
+
+  <div class="atmosphere"></div>
+  <canvas id="stars"></canvas>
+
+  <!-- Three Earth-like worlds in the alien sky -->
+  <div class="planet one">
+    <span class="planet-label">PLANET A</span>
+  </div>
+
+  <div class="planet two">
+    <span class="planet-label">PLANET B</span>
+  </div>
+
+  <div class="planet three">
+    <span class="planet-label">PLANET C</span>
+  </div>
+
+  <div class="hud">
+    <div>MISSION: <strong>TRAPPIST EXPEDITION</strong></div>
+    <div>LOCATION: TRAPPIST-1e</div>
+    <div>ATMOSPHERE: PINK / ALIEN</div>
+    <div id="flightStatus">FLIGHT: HOVERING</div>
+  </div>
+
+  <div class="hud right">
+    <div>SHIP: POLYGON-01</div>
+    <div>SHIELD: 100%</div>
+    <div>ENGINE: <span id="engineStatus">ONLINE</span></div>
+    <div>SECTOR: 01-E</div>
+  </div>
+
+  <div class="mountains back"></div>
+  <div class="mountains"></div>
+
+  <!-- Spacecraft geometry -->
+  <div class="ship" id="ship">
+    <svg viewBox="0 0 260 240">
+
+      <!-- Rear wings -->
+      <polygon points="90,105 15,165 70,155 110,135"
+        fill="#596b85" stroke="#f7c8e3" stroke-width="3"/>
+
+      <polygon points="170,105 245,165 190,155 150,135"
+        fill="#596b85" stroke="#f7c8e3" stroke-width="3"/>
+
+      <!-- Central spacecraft body -->
+      <polygon points="130,10 184,85 174,175 130,205 86,175 76,85"
+        fill="#bdc6d7" stroke="#ffffff" stroke-width="4"/>
+
+      <!-- Hull shading -->
+      <polygon points="130,10 130,205 86,175 76,85"
+        fill="#647a9b"/>
+
+      <polygon points="130,10 184,85 174,175 130,205"
+        fill="#d9ddea"/>
+
+      <!-- Cockpit -->
+      <polygon points="130,42 157,91 130,119 103,91"
+        fill="#183f60" stroke="#8ef4ff" stroke-width="4"/>
+
+      <polygon points="130,51 148,89 130,108"
+        fill="#83d8ec" opacity=".7"/>
+
+      <!-- Polygon center -->
+      <polygon points="130,125 155,151 130,179 105,151"
+        fill="#304e6d" stroke="#ffb8d8" stroke-width="3"/>
+
+      <!-- Engine housings -->
+      <rect x="85" y="167" width="30" height="22" rx="5"
+        fill="#26364d" stroke="#b7d8ef"/>
+      <rect x="145" y="167" width="30" height="22" rx="5"
+        fill="#26364d" stroke="#b7d8ef"/>
+
+      <!-- Engine fire -->
+      <g class="engine-flame" id="flames">
+        <polygon points="89,188 111,188 100,239"
+          fill="#ff9a46"/>
+        <polygon points="149,188 171,188 160,239"
+          fill="#ff9a46"/>
+        <polygon points="96,190 104,190 100,225"
+          fill="#7df5ff"/>
+        <polygon points="156,190 164,190 160,225"
+          fill="#7df5ff"/>
+      </g>
+
+      <!-- Navigation lights -->
+      <circle cx="80" cy="140" r="5" fill="#ff8dbb"/>
+      <circle cx="180" cy="140" r="5" fill="#7cf6ff"/>
+
+    </svg>
+    <div class="ship-label">POLYGON EXPLORER</div>
+  </div>
+
+  <div class="ground"></div>
+
+</section>
+
+<section class="controls">
+  <button onclick="moveShip('up')">▲ ASCEND</button>
+  <button onclick="moveShip('down')">▼ DESCEND</button>
+  <button onclick="moveShip('left')">◀ LEFT</button>
+  <button onclick="moveShip('right')">RIGHT ▶</button>
+  <button onclick="toggleEngine()">ENGINE TOGGLE</button>
+  <button onclick="togglePlanets()">PLANET VISIBILITY</button>
+  <button onclick="toggleStars()">STARFIELD</button>
+  <button onclick="resetShip()">RESET FLIGHT</button>
+</section>
+
+<section class="info">
+  <div class="card">
+    <small>ALTITUDE</small>
+    <h2 id="altitude">1,200 m</h2>
+  </div>
+  <div class="card">
+    <small>VELOCITY</small>
+    <h2 id="velocity">0 km/s</h2>
+  </div>
+  <div class="card">
+    <small>HEADING</small>
+    <h2 id="heading">000°</h2>
+  </div>
+</section>
+
+<div class="log" id="log">
+  SYSTEM READY // POLYGON SPACECRAFT IS HOVERING ABOVE TRAPPIST-1e.
+</div>
+
+</main>
+
+<script>
+// =====================================
+// TRAPPIST-1e SPACECRAFT FLIGHT SYSTEM
+// =====================================
+
+const ship = document.getElementById("ship");
+const flames = document.getElementById("flames");
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+let x = 50;
+let y = 58;
+let angle = 0;
+let velocity = 0;
+let altitude = 1200;
+let engine = true;
+let planetsVisible = true;
+let starsVisible = true;
+
+// Draw a responsive starfield
+let stars = [];
+
+function resizeStars() {
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * devicePixelRatio;
+  canvas.height = rect.height * devicePixelRatio;
+
+  ctx.setTransform(
+    devicePixelRatio,0,0,
+    devicePixelRatio,0,0
+  );
+
+  stars = [];
+
+  for (let i = 0; i < 160; i++) {
+    stars.push({
+      x: Math.random() * rect.width,
+      y: Math.random() * rect.height,
+      radius: Math.random() * 1.5 + .3,
+      alpha: Math.random() * .8 + .2
+    });
+  }
+
+  drawStars();
+}
+
+function drawStars() {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+
+  ctx.clearRect(0,0,w,h);
+
+  if (!starsVisible) return;
+
+  stars.forEach(star => {
+    ctx.fillStyle = `rgba(255,255,255,${star.alpha})`;
+    ctx.beginPath();
+    ctx.arc(star.x,star.y,star.radius,0,Math.PI*2);
+    ctx.fill();
+  });
+}
+
+// Update spacecraft position
+function updateShip() {
+  ship.style.left = x + "%";
+  ship.style.top = y + "%";
+  ship.style.transform =
+    `translate(-50%,-50%) rotate(${angle}deg)`;
+
+  document.getElementById("altitude").textContent =
+    Math.round(altitude).toLocaleString() + " m";
+
+  document.getElementById("velocity").textContent =
+    velocity.toFixed(1) + " km/s";
+
+  document.getElementById("heading").textContent =
+    String(((angle % 360 + 360) % 360)).padStart(3,"0") + "°";
+}
+
+// Flight controls
+function moveShip(direction) {
+  if (!engine) {
+    log("WARNING // ENGINE OFF. IGNITE ENGINES FIRST.");
+    return;
+  }
+
+  if (direction === "up") {
+    y -= 4;
+    altitude += 150;
+    velocity += .5;
+  }
+
+  if (direction === "down") {
+    y += 4;
+    altitude = Math.max(100,altitude - 150);
+    velocity = Math.max(0,velocity - .2);
+  }
+
+  if (direction === "left") {
+    x -= 4;
+    angle -= 15;
+  }
+
+  if (direction === "right") {
+    x += 4;
+    angle += 15;
+  }
+
+  x = Math.max(10,Math.min(90,x));
+  y = Math.max(15,Math.min(85,y));
+
+  updateShip();
+  log("FLIGHT CONTROL // " + direction.toUpperCase());
+}
+
+// Engine controls
+function toggleEngine() {
+  engine = !engine;
+
+  flames.style.display = engine ? "block" : "none";
+
+  document.getElementById("engineStatus").textContent =
+    engine ? "ONLINE" : "OFFLINE";
+
+  document.getElementById("flightStatus").textContent =
+    engine ? "FLIGHT: POWERED" : "FLIGHT: ENGINE OFF";
+
+  log(engine
+    ? "MAIN ENGINES IGNITED."
+    : "MAIN ENGINES SHUT DOWN.");
+}
+
+// Show or hide the three planets
+function togglePlanets() {
+  planetsVisible = !planetsVisible;
+
+  document.querySelectorAll(".planet").forEach(p => {
+    p.style.display = planetsVisible ? "block" : "none";
+  });
+
+  log("PLANET DISPLAY " + (planetsVisible ? "ON" : "OFF"));
+}
+
+// Starfield visibility
+function toggleStars() {
+  starsVisible = !starsVisible;
+  drawStars();
+  log("STARFIELD " + (starsVisible ? "ENABLED" : "DISABLED"));
+}
+
+// Return to starting position
+function resetShip() {
+  x = 50;
+  y = 58;
+  angle = 0;
+  velocity = 0;
+  altitude = 1200;
+
+  updateShip();
+  log("NAVIGATION RESET // LANDING ZONE RESTORED.");
+}
+
+// Mission log
+function log(message) {
+  document.getElementById("log").textContent =
+    "MISSION LOG // " + message;
+}
+
+// Keyboard flight controls
+document.addEventListener("keydown", e => {
+  const keys = {
+    ArrowUp:"up",
+    ArrowDown:"down",
+    ArrowLeft:"left",
+    ArrowRight:"right"
+  };
+
+  if (keys[e.key]) {
+    e.preventDefault();
+    moveShip(keys[e.key]);
+  }
+});
+
+// Responsive starfield
+window.addEventListener("resize",resizeStars);
+
+// Initialize
+resizeStars();
+updateShip();
+
+</script>
+
+</body>
+</html>
