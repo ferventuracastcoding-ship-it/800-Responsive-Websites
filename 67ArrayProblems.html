@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Array Algorithm Laboratory</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 25px;
+  background: #101820;
+  color: #e8f0f5;
+  font-family: Consolas, monospace;
+}
+
+header {
+  text-align: center;
+  padding: 25px;
+  background: linear-gradient(120deg,#142d3c,#203f50);
+  border: 1px solid #326078;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  color: #55d6ff;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: #9db8c7;
+}
+
+.stats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.stat {
+  background: #1b2b36;
+  border: 1px solid #34566a;
+  padding: 12px 22px;
+  border-radius: 8px;
+  color: #55d6ff;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+input, select, button {
+  font-family: inherit;
+}
+
+input, select {
+  background: #1b2b36;
+  border: 1px solid #42677a;
+  padding: 12px;
+  color: white;
+  border-radius: 6px;
+}
+
+input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(8,minmax(0,1fr));
+  gap: 10px;
+}
+
+.problem {
+  min-height: 115px;
+  padding: 12px 7px;
+  background: linear-gradient(145deg,#203747,#142630);
+  border: 1px solid #34566a;
+  border-radius: 9px;
+  color: #eaf7ff;
+  cursor: pointer;
+  transition: .25s;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.problem:hover {
+  transform: translateY(-5px) scale(1.025);
+  border-color: #55d6ff;
+  background: #254a60;
+  box-shadow: 0 8px 25px #0008;
+}
+
+.number {
+  display: block;
+  color: #55d6ff;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.problem-name {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.level {
+  display: block;
+  color: #8ca9b8;
+  font-size: 10px;
+  margin-top: 10px;
+}
+
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.82);
+  z-index: 10;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  backdrop-filter: blur(6px);
+}
+
+.overlay.show {
+  display: flex;
+}
+
+.modal {
+  background: #15232d;
+  border: 1px solid #55d6ff;
+  border-radius: 14px;
+  width: 850px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
+  animation: popup .3s ease;
+  box-shadow: 0 0 45px #1686b055;
+}
+
+@keyframes popup {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.modal h2 {
+  color: #55d6ff;
+}
+
+.close {
+  background: #9d3434;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.description {
+  color: #b5cbd7;
+  line-height: 1.7;
+  margin: 15px 0;
+}
+
+pre {
+  background: #090f14;
+  border: 1px solid #294555;
+  color: #a8edc2;
+  padding: 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+.example {
+  background: #203442;
+  padding: 15px;
+  border-radius: 8px;
+  color: #e1f5ff;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  padding: 12px 20px;
+  background: #087da6;
+  border: none;
+  color: white;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.action-btn:hover {
+  background: #0aa9df;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #7999a9;
+}
+
+@media(max-width:850px) {
+  .grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+}
+
+@media(max-width:500px) {
+  body { padding: 10px; }
+  .grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>ARRAY ALGORITHM LAB</h1>
+  <div class="subtitle">
+    JAVASCRIPT DATA STRUCTURES // 64 CHALLENGES
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat">PROBLEMS: 64</div>
+  <div class="stat">GRID: 8 × 8</div>
+  <div class="stat">LANGUAGE: JS</div>
+  <div class="stat" id="completed">VIEWED: 0</div>
+</div>
+
+<div class="toolbar">
+  <input
+    id="search"
+    placeholder="Search array problems..."
+    oninput="renderGrid()"
+  >
+
+  <select id="difficulty" onchange="renderGrid()">
+    <option value="All">All Difficulties</option>
+    <option value="Easy">Easy</option>
+    <option value="Medium">Medium</option>
+    <option value="Hard">Hard</option>
+  </select>
+
+  <button class="action-btn" onclick="resetViews()">
+    Reset Views
+  </button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- SOLUTION MODAL -->
+
+<div class="overlay" id="overlay" onclick="outsideClose(event)">
+  <div class="modal">
+
+    <div class="modal-header">
+      <h2 id="modalTitle">Array Problem</h2>
+      <button class="close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div id="modalDescription" class="description"></div>
+
+    <div id="modalLevel"></div>
+
+    <h3>JavaScript Solution</h3>
+    <pre><code id="solutionCode"></code></pre>
+
+    <h3>Example</h3>
+    <div class="example" id="example"></div>
+
+    <div class="actions">
+      <button class="action-btn" onclick="copyCode()">
+        Copy JavaScript
+      </button>
+
+      <button class="action-btn" onclick="closeModal()">
+        Close Solution
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  JAVASCRIPT ARRAY LABORATORY · 64 ALGORITHMS
+</footer>
+
+<script>
+
+// ============================================
+// 64 ARRAY PROBLEMS AND THEIR SOLUTIONS
+// ============================================
+
+const problems = [
+
+{
+name:"Reverse an Array",
+level:"Easy",
+description:"Reverse the order of elements without using reverse().",
+code:`function reverseArray(arr) {
+  let left = 0;
+  let right = arr.length - 1;
+
+  while (left < right) {
+    [arr[left], arr[right]] =
+      [arr[right], arr[left]];
+
+    left++;
+    right--;
+  }
+
+  return arr;
+}
+
+console.log(reverseArray([1,2,3,4,5]));`,
+example:"Input: [1,2,3,4,5] → Output: [5,4,3,2,1]"
+},
+
+{
+name:"Find Maximum Element",
+level:"Easy",
+description:"Find the largest number in an array.",
+code:`function findMax(arr) {
+  let max = arr[0];
+
+  for (let num of arr) {
+    if (num > max) {
+      max = num;
+    }
+  }
+
+  return max;
+}
+
+console.log(findMax([4,9,2,15,7]));`,
+example:"Input: [4,9,2,15,7] → Output: 15"
+},
+
+{
+name:"Find Minimum Element",
+level:"Easy",
+description:"Find the smallest number in an array.",
+code:`function findMin(arr) {
+  let min = arr[0];
+
+  for (let num of arr) {
+    if (num < min) {
+      min = num;
+    }
+  }
+
+  return min;
+}
+
+console.log(findMin([8,3,12,1,6]));`,
+example:"Input: [8,3,12,1,6] → Output: 1"
+},
+
+{
+name:"Find Second Largest",
+level:"Medium",
+description:"Find the second largest distinct number.",
+code:`function secondLargest(arr) {
+  let first = -Infinity;
+  let second = -Infinity;
+
+  for (let num of arr) {
+    if (num > first) {
+      second = first;
+      first = num;
+    } else if (num > second && num < first) {
+      second = num;
+    }
+  }
+
+  return second === -Infinity ? null : second;
+}
+
+console.log(secondLargest([10,5,20,8,15]));`,
+example:"Input: [10,5,20,8,15] → Output: 15"
+},
+
+{
+name:"Find Second Smallest",
+level:"Medium",
+description:"Find the second smallest distinct number.",
+code:`function secondSmallest(arr) {
+  let first = Infinity;
+  let second = Infinity;
+
+  for (let num of arr) {
+    if (num < first) {
+      second = first;
+      first = num;
+    } else if (num < second && num > first) {
+      second = num;
+    }
+  }
+
+  return second === Infinity ? null : second;
+}
+
+console.log(secondSmallest([8,2,5,1,9]));`,
+example:"Input: [8,2,5,1,9] → Output: 2"
+},
+
+{
+name:"Calculate Array Sum",
+level:"Easy",
+description:"Add all numbers in an array.",
+code:`function arraySum(arr) {
+  let sum = 0;
+
+  for (let num of arr) {
+    sum += num;
+  }
+
+  return sum;
+}
+
+console.log(arraySum([10,20,30,40]));`,
+example:"Output: 100"
+},
+
+{
+name:"Calculate Average",
+level:"Easy",
+description:"Calculate the average of an array.",
+code:`function average(arr) {
+  if (arr.length === 0) return null;
+
+  let sum = 0;
+
+  for (let num of arr) {
+    sum += num;
+  }
+
+  return sum / arr.length;
+}
+
+console.log(average([10,20,30]));`,
+example:"Output: 20"
+},
+
+{
+name:"Count Even Numbers",
+level:"Easy",
+description:"Count how many even numbers exist.",
+code:`function countEven(arr) {
+  let count = 0;
+
+  for (let num of arr) {
+    if (num % 2 === 0) {
+      count++;
+    }
+  }
+
+  return count;
+}
+
+console.log(countEven([1,2,3,4,5,6]));`,
+example:"Output: 3"
+},
+
+{
+name:"Count Odd Numbers",
+level:"Easy",
+description:"Count the odd numbers.",
+code:`function countOdd(arr) {
+  return arr.filter(num => num % 2 !== 0).length;
+}
+
+console.log(countOdd([1,2,3,4,5,6]));`,
+example:"Output: 3"
+},
+
+{
+name:"Find an Array Element",
+level:"Easy",
+description:"Find the index of a target number.",
+code:`function findElement(arr, target) {
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] === target) {
+      return i;
+    }
+  }
+
+  return -1;
+}
+
+console.log(findElement([5,10,15,20],15));`,
+example:"Output: 2"
+},
+
+{
+name:"Linear Search",
+level:"Easy",
+description:"Search an array one element at a time.",
+code:`function linearSearch(arr, target) {
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] === target) return i;
+  }
+
+  return -1;
+}
+
+console.log(linearSearch([3,7,9,12],9));`,
+example:"Output: 2"
+},
+
+{
+name:"Binary Search",
+level:"Medium",
+description:"Search a sorted array using divide and conquer.",
+code:`function binarySearch(arr, target) {
+  let left = 0;
+  let right = arr.length - 1;
+
+  while (left <= right) {
+    let mid = Math.floor((left + right) / 2);
+
+    if (arr[mid] === target) return mid;
+
+    if (arr[mid] < target) {
+      left = mid + 1;
+    } else {
+      right = mid - 1;
+    }
+  }
+
+  return -1;
+}
+
+console.log(binarySearch([1,3,5,7,9],7));`,
+example:"Output: 3"
+},
+
+{
+name:"Remove Duplicates",
+level:"Easy",
+description:"Return an array containing unique elements.",
+code:`function removeDuplicates(arr) {
+  return [...new Set(arr)];
+}
+
+console.log(removeDuplicates([1,2,2,3,3,4]));`,
+example:"Output: [1,2,3,4]"
+},
+
+{
+name:"Find Duplicate Numbers",
+level:"Medium",
+description:"Find numbers appearing more than once.",
+code:`function findDuplicates(arr) {
+  const seen = new Set();
+  const duplicates = new Set();
+
+  for (let num of arr) {
+    if (seen.has(num)) {
+      duplicates.add(num);
+    } else {
+      seen.add(num);
+    }
+  }
+
+  return [...duplicates];
+}
+
+console.log(findDuplicates([1,2,3,2,4,1]));`,
+example:"Output: [2,1]"
+},
+
+{
+name:"Frequency Counter",
+level:"Easy",
+description:"Count the frequency of each element.",
+code:`function frequency(arr) {
+  const result = {};
+
+  for (let num of arr) {
+    result[num] = (result[num] || 0) + 1;
+  }
+
+  return result;
+}
+
+console.log(frequency([1,2,2,3,3,3]));`,
+example:"Output: {1:1, 2:2, 3:3}"
+},
+
+{
+name:"Move Zeros to End",
+level:"Medium",
+description:"Move all zero values to the end while maintaining other elements' order.",
+code:`function moveZeros(arr) {
+  let position = 0;
+
+  for (let num of arr) {
+    if (num !== 0) {
+      arr[position++] = num;
+    }
+  }
+
+  while (position < arr.length) {
+    arr[position++] = 0;
+  }
+
+  return arr;
+}
+
+console.log(moveZeros([0,1,0,3,12]));`,
+example:"Output: [1,3,12,0,0]"
+},
+
+{
+name:"Rotate Array Left",
+level:"Medium",
+description:"Rotate the array left by k positions.",
+code:`function rotateLeft(arr, k) {
+  if (arr.length === 0) return [];
+
+  k %= arr.length;
+
+  return [...arr.slice(k), ...arr.slice(0,k)];
+}
+
+console.log(rotateLeft([1,2,3,4,5],2));`,
+example:"Output: [3,4,5,1,2]"
+},
+
+{
+name:"Rotate Array Right",
+level:"Medium",
+description:"Rotate the array right by k positions.",
+code:`function rotateRight(arr, k) {
+  if (arr.length === 0) return [];
+
+  k %= arr.length;
+
+  return [
+    ...arr.slice(-k || arr.length),
+    ...arr.slice(0,-k || arr.length)
+  ];
+}
+
+console.log(rotateRight([1,2,3,4,5],2));`,
+example:"Output: [4,5,1,2,3]"
+},
+
+{
+name:"Merge Two Arrays",
+level:"Easy",
+description:"Combine two arrays into one.",
+code:`function mergeArrays(a, b) {
+  return [...a, ...b];
+}
+
+console.log(mergeArrays([1,2,3],[4,5,6]));`,
+example:"Output: [1,2,3,4,5,6]"
+},
+
+{
+name:"Merge Sorted Arrays",
+level:"Medium",
+description:"Merge two sorted arrays into a sorted result.",
+code:`function mergeSorted(a, b) {
+  let i = 0, j = 0;
+  const result = [];
+
+  while (i < a.length && j < b.length) {
+    if (a[i] <= b[j]) {
+      result.push(a[i++]);
+    } else {
+      result.push(b[j++]);
+    }
+  }
+
+  return result.concat(a.slice(i), b.slice(j));
+}
+
+console.log(mergeSorted([1,3,5],[2,4,6]));`,
+example:"Output: [1,2,3,4,5,6]"
+},
+
+{
+name:"Intersection of Arrays",
+level:"Medium",
+description:"Find values shared by both arrays.",
+code:`function intersection(a, b) {
+  const setB = new Set(b);
+
+  return [...new Set(a)].filter(x => setB.has(x));
+}
+
+console.log(intersection([1,2,3],[2,3,4]));`,
+example:"Output: [2,3]"
+},
+
+{
+name:"Array Union",
+level:"Easy",
+description:"Combine arrays without duplicates.",
+code:`function union(a, b) {
+  return [...new Set([...a,...b])];
+}
+
+console.log(union([1,2,3],[3,4,5]));`,
+example:"Output: [1,2,3,4,5]"
+},
+
+{
+name:"Array Difference",
+level:"Medium",
+description:"Find values in the first array that are absent from the second.",
+code:`function difference(a, b) {
+  const setB = new Set(b);
+
+  return a.filter(x => !setB.has(x));
+}
+
+console.log(difference([1,2,3,4],[2,4]));`,
+example:"Output: [1,3]"
+},
+
+{
+name:"Check Sorted Array",
+level:"Easy",
+description:"Check whether an array is sorted in ascending order.",
+code:`function isSorted(arr) {
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i] < arr[i - 1]) return false;
+  }
+
+  return true;
+}
+
+console.log(isSorted([1,2,3,4]));`,
+example:"Output: true"
+},
+
+{
+name:"Bubble Sort",
+level:"Medium",
+description:"Sort numbers using repeated adjacent swaps.",
+code:`function bubbleSort(arr) {
+  arr = [...arr];
+
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = 0; j < arr.length-i-1; j++) {
+      if (arr[j] > arr[j+1]) {
+        [arr[j],arr[j+1]] = [arr[j+1],arr[j]];
+      }
+    }
+  }
+
+  return arr;
+}
+
+console.log(bubbleSort([5,2,8,1]));`,
+example:"Output: [1,2,5,8]"
+},
+
+{
+name:"Selection Sort",
+level:"Medium",
+description:"Sort by repeatedly selecting the smallest remaining element.",
+code:`function selectionSort(arr) {
+  arr = [...arr];
+
+  for (let i = 0; i < arr.length; i++) {
+    let min = i;
+
+    for (let j = i+1; j < arr.length; j++) {
+      if (arr[j] < arr[min]) min = j;
+    }
+
+    [arr[i],arr[min]] = [arr[min],arr[i]];
+  }
+
+  return arr;
+}
+
+console.log(selectionSort([9,4,7,2]));`,
+example:"Output: [2,4,7,9]"
+},
+
+{
+name:"Insertion Sort",
+level:"Medium",
+description:"Build a sorted array one element at a time.",
+code:`function insertionSort(arr) {
+  arr = [...arr];
+
+  for (let i = 1; i < arr.length; i++) {
+    let current = arr[i];
+    let j = i-1;
+
+    while (j >= 0 && arr[j] > current) {
+      arr[j+1] = arr[j];
+      j--;
+    }
+
+    arr[j+1] = current;
+  }
+
+  return arr;
+}
+
+console.log(insertionSort([5,3,4,1]));`,
+example:"Output: [1,3,4,5]"
+},
+
+{
+name:"Find Missing Number",
+level:"Medium",
+description:"Find the missing number from the sequence 0 through n.",
+code:`function missingNumber(arr) {
+  const n = arr.length;
+  const expected = n * (n+1) / 2;
+
+  return expected - arr.reduce((a,b) => a+b,0);
+}
+
+console.log(missingNumber([3,0,1]));`,
+example:"Output: 2"
+},
+
+{
+name:"Find Pair with Target Sum",
+level:"Medium",
+description:"Find two numbers that add up to a target.",
+code:`function twoSum(arr, target) {
+  const map = new Map();
+
+  for (let i = 0; i < arr.length; i++) {
+    const needed = target - arr[i];
+
+    if (map.has(needed)) {
+      return [map.get(needed),i];
+    }
+
+    map.set(arr[i],i);
+  }
+
+  return [];
+}
+
+console.log(twoSum([2,7,11,15],9));`,
+example:"Output: [0,1]"
+},
+
+{
+name:"Three Sum",
+level:"Hard",
+description:"Find unique triplets that add up to zero.",
+code:`function threeSum(nums) {
+  nums = [...nums].sort((a,b) => a-b);
+  const result = [];
+
+  for (let i = 0; i < nums.length-2; i++) {
+    if (i > 0 && nums[i] === nums[i-1]) continue;
+
+    let left = i+1;
+    let right = nums.length-1;
+
+    while (left < right) {
+      const sum = nums[i]+nums[left]+nums[right];
+
+      if (sum === 0) {
+        result.push([nums[i],nums[left],nums[right]]);
+        left++;
+        right--;
+
+        while (left < right && nums[left] === nums[left-1]) left++;
+        while (left < right && nums[right] === nums[right+1]) right--;
+      } else if (sum < 0) left++;
+      else right--;
+    }
+  }
+
+  return result;
+}
+
+console.log(threeSum([-1,0,1,2,-1,-4]));`,
+example:"Output: [[-1,-1,2],[-1,0,1]]"
+},
+
+{
+name:"Maximum Subarray Sum",
+level:"Hard",
+description:"Find the largest contiguous subarray sum using Kadane's algorithm.",
+code:`function maxSubarray(arr) {
+  let current = arr[0];
+  let best = arr[0];
+
+  for (let i = 1; i < arr.length; i++) {
+    current = Math.max(arr[i],current+arr[i]);
+    best = Math.max(best,current);
+  }
+
+  return best;
+}
+
+console.log(maxSubarray([-2,1,-3,4,-1,2,1,-5,4]));`,
+example:"Output: 6"
+},
+
+{
+name:"Product Except Self",
+level:"Medium",
+description:"Return products of all other elements without division.",
+code:`function productExceptSelf(arr) {
+  const result = Array(arr.length).fill(1);
+
+  let prefix = 1;
+
+  for (let i = 0; i < arr.length; i++) {
+    result[i] = prefix;
+    prefix *= arr[i];
+  }
+
+  let suffix = 1;
+
+  for (let i = arr.length-1; i >= 0; i--) {
+    result[i] *= suffix;
+    suffix *= arr[i];
+  }
+
+  return result;
+}
+
+console.log(productExceptSelf([1,2,3,4]));`,
+example:"Output: [24,12,8,6]"
+},
+
+{
+name:"Find Peak Element",
+level:"Medium",
+description:"Find an element greater than its adjacent neighbors.",
+code:`function findPeak(arr) {
+  for (let i = 0; i < arr.length; i++) {
+    const left = i === 0 || arr[i] > arr[i-1];
+    const right = i === arr.length-1 || arr[i] > arr[i+1];
+
+    if (left && right) return i;
+  }
+
+  return -1;
+}
+
+console.log(findPeak([1,3,5,2,1]));`,
+example:"Output: 2"
+},
+
+{
+name:"Find Majority Element",
+level:"Medium",
+description:"Find the element appearing more than n/2 times.",
+code:`function majorityElement(arr) {
+  let candidate = null;
+  let count = 0;
+
+  for (let num of arr) {
+    if (count === 0) candidate = num;
+
+    count += num === candidate ? 1 : -1;
+  }
+
+  const frequency = arr.filter(x => x === candidate).length;
+
+  return frequency > arr.length/2 ? candidate : null;
+}
+
+console.log(majorityElement([2,2,1,2,3,2,2]));`,
+example:"Output: 2"
+},
+
+{
+name:"Sort Zeros Ones Twos",
+level:"Medium",
+description:"Sort an array containing only 0, 1, and 2 using the Dutch National Flag algorithm.",
+code:`function sortColors(arr) {
+  let low = 0;
+  let mid = 0;
+  let high = arr.length-1;
+
+  while (mid <= high) {
+    if (arr[mid] === 0) {
+      [arr[low],arr[mid]] = [arr[mid],arr[low]];
+      low++;
+      mid++;
+    } else if (arr[mid] === 1) {
+      mid++;
+    } else {
+      [arr[mid],arr[high]] = [arr[high],arr[mid]];
+      high--;
+    }
+  }
+
+  return arr;
+}
+
+console.log(sortColors([2,0,2,1,1,0]));`,
+example:"Output: [0,0,1,1,2,2]"
+},
+
+{
+name:"Longest Consecutive Sequence",
+level:"Hard",
+description:"Find the length of the longest consecutive integer sequence.",
+code:`function longestConsecutive(nums) {
+  const set = new Set(nums);
+  let longest = 0;
+
+  for (let num of set) {
+    if (!set.has(num-1)) {
+      let current = num;
+      let length = 1;
+
+      while (set.has(current+1)) {
+        current++;
+        length++;
+      }
+
+      longest = Math.max(longest,length);
+    }
+  }
+
+  return longest;
+}
+
+console.log(longestConsecutive([100,4,200,1,3,2]));`,
+example:"Output: 4"
+},
+
+{
+name:"Subarray with Given Sum",
+level:"Medium",
+description:"Find a contiguous subarray with the given sum. Assumes positive integers.",
+code:`function subarraySum(arr, target) {
+  let sum = 0;
+  let left = 0;
+
+  for (let right = 0; right < arr.length; right++) {
+    sum += arr[right];
+
+    while (sum > target && left <= right) {
+      sum -= arr[left++];
+    }
+
+    if (sum === target) {
+      return arr.slice(left,right+1);
+    }
+  }
+
+  return [];
+}
+
+console.log(subarraySum([1,2,3,7,5],12));`,
+example:"Output: [2,3,7]"
+},
+
+{
+name:"Maximum Product Subarray",
+level:"Hard",
+description:"Find the maximum product of a contiguous subarray.",
+code:`function maxProduct(arr) {
+  let max = arr[0];
+  let min = arr[0];
+  let answer = arr[0];
+
+  for (let i = 1; i < arr.length; i++) {
+    const num = arr[i];
+
+    if (num < 0) [max,min] = [min,max];
+
+    max = Math.max(num,max*num);
+    min = Math.min(num,min*num);
+
+    answer = Math.max(answer,max);
+  }
+
+  return answer;
+}
+
+console.log(maxProduct([2,3,-2,4]));`,
+example:"Output: 6"
+},
+
+{
+name:"Rotate Matrix",
+level:"Medium",
+description:"Rotate a square matrix 90 degrees clockwise.",
+code:`function rotateMatrix(matrix) {
+  const n = matrix.length;
+
+  const result = Array.from(
+    {length:n},
+    () => Array(n)
+  );
+
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      result[c][n-1-r] = matrix[r][c];
+    }
+  }
+
+  return result;
+}
+
+console.log(rotateMatrix([[1,2],[3,4]]));`,
+example:"Output: [[3,1],[4,2]]"
+},
+
+{
+name:"Transpose Matrix",
+level:"Medium",
+description:"Convert matrix rows into columns.",
+code:`function transpose(matrix) {
+  return matrix[0].map((_,col) =>
+    matrix.map(row => row[col])
+  );
+}
+
+console.log(transpose([[1,2,3],[4,5,6]]));`,
+example:"Output: [[1,4],[2,5],[3,6]]"
+},
+
+{
+name:"Spiral Matrix Traversal",
+level:"Medium",
+description:"Return matrix elements in clockwise spiral order.",
+code:`function spiralOrder(matrix) {
+  const result = [];
+  let top = 0, bottom = matrix.length-1;
+  let left = 0, right = matrix[0].length-1;
+
+  while (top <= bottom && left <= right) {
+    for (let i = left; i <= right; i++)
+      result.push(matrix[top][i]);
+    top++;
+
+    for (let i = top; i <= bottom; i++)
+      result.push(matrix[i][right]);
+    right--;
+
+    if (top <= bottom) {
+      for (let i = right; i >= left; i--)
+        result.push(matrix[bottom][i]);
+      bottom--;
+    }
+
+    if (left <= right) {
+      for (let i = bottom; i >= top; i--)
+        result.push(matrix[i][left]);
+      left++;
+    }
+  }
+
+  return result;
+}
+
+console.log(spiralOrder([[1,2,3],[4,5,6],[7,8,9]]));`,
+example:"Output: [1,2,3,6,9,8,7,4,5]"
+},
+
+{
+name:"Diagonal Sum",
+level:"Easy",
+description:"Calculate the sum of both diagonals of a square matrix without double-counting the center.",
+code:`function diagonalSum(matrix) {
+  let sum = 0;
+  const n = matrix.length;
+
+  for (let i = 0; i < n; i++) {
+    sum += matrix[i][i];
+    if (i !== n-1-i) {
+      sum += matrix[i][n-1-i];
+    }
+  }
+
+  return sum;
+}
+
+console.log(diagonalSum([[1,2,3],[4,5,6],[7,8,9]]));`,
+example:"Output: 25"
+},
+
+{
+name:"Flatten Nested Array",
+level:"Medium",
+description:"Convert a nested array into a single-level array recursively.",
+code:`function flatten(arr) {
+  const result = [];
+
+  for (let item of arr) {
+    if (Array.isArray(item)) {
+      result.push(...flatten(item));
+    } else {
+      result.push(item);
+    }
+  }
+
+  return result;
+}
+
+console.log(flatten([1,[2,[3,4]],5]));`,
+example:"Output: [1,2,3,4,5]"
+},
+
+{
+name:"Chunk an Array",
+level:"Easy",
+description:"Divide an array into smaller arrays of a specified size.",
+code:`function chunkArray(arr, size) {
+  if (size <= 0) throw new Error("Invalid size");
+
+  const result = [];
+
+  for (let i = 0; i < arr.length; i += size) {
+    result.push(arr.slice(i,i+size));
+  }
+
+  return result;
+}
+
+console.log(chunkArray([1,2,3,4,5],2));`,
+example:"Output: [[1,2],[3,4],[5]]"
+},
+
+{
+name:"Find All Pairs",
+level:"Medium",
+description:"Find all unique index pairs whose values add up to a target.",
+code:`function allPairs(arr, target) {
+  const result = [];
+
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = i+1; j < arr.length; j++) {
+      if (arr[i]+arr[j] === target) {
+        result.push([arr[i],arr[j]]);
+      }
+    }
+  }
+
+  return result;
+}
+
+console.log(allPairs([1,2,3,4,5],6));`,
+example:"Output: [[1,5],[2,4]]"
+},
+
+{
+name:"Find Common Elements",
+level:"Easy",
+description:"Find elements shared across three sorted arrays.",
+code:`function commonElements(a,b,c) {
+  const setB = new Set(b);
+  const setC = new Set(c);
+
+  return [...new Set(a)].filter(
+    x => setB.has(x) && setC.has(x)
+  );
+}
+
+console.log(commonElements([1,2,3],[2,3,4],[3,4,5]));`,
+example:"Output: [3]"
+},
+
+{
+name:"Remove a Specific Element",
+level:"Easy",
+description:"Remove all occurrences of a specified value.",
+code:`function removeElement(arr, target) {
+  return arr.filter(num => num !== target);
+}
+
+console.log(removeElement([1,2,3,2,4],2));`,
+example:"Output: [1,3,4]"
+},
+
+{
+name:"Insert Element at Index",
+level:"Easy",
+description:"Insert a value at a specified index.",
+code:`function insertAt(arr, index, value) {
+  const result = [...arr];
+
+  result.splice(index,0,value);
+
+  return result;
+}
+
+console.log(insertAt([1,2,4,5],2,3));`,
+example:"Output: [1,2,3,4,5]"
+},
+
+{
+name:"Delete Element at Index",
+level:"Easy",
+description:"Remove an element at a given position.",
+code:`function deleteAt(arr, index) {
+  return arr.filter((_,i) => i !== index);
+}
+
+console.log(deleteAt([10,20,30,40],2));`,
+example:"Output: [10,20,40]"
+},
+
+{
+name:"Find First Repeating Element",
+level:"Medium",
+description:"Find the first element that occurs more than once.",
+code:`function firstRepeating(arr) {
+  const seen = new Set();
+
+  for (let num of arr) {
+    if (seen.has(num)) return num;
+    seen.add(num);
+  }
+
+  return null;
+}
+
+console.log(firstRepeating([10,5,3,4,3,5]));`,
+example:"Output: 3"
+},
+
+{
+name:"Find First Non-Repeating Element",
+level:"Medium",
+description:"Find the first element with a frequency of one.",
+code:`function firstUnique(arr) {
+  const counts = new Map();
+
+  for (let num of arr) {
+    counts.set(num,(counts.get(num)||0)+1);
+  }
+
+  return arr.find(num => counts.get(num) === 1) ?? null;
+}
+
+console.log(firstUnique([4,5,1,2,1,4]));`,
+example:"Output: 5"
+},
+
+{
+name:"Find Equilibrium Index",
+level:"Medium",
+description:"Find an index where the left and right sums are equal.",
+code:`function equilibriumIndex(arr) {
+  let right = arr.reduce((a,b) => a+b,0);
+  let left = 0;
+
+  for (let i = 0; i < arr.length; i++) {
+    right -= arr[i];
+
+    if (left === right) return i;
+
+    left += arr[i];
+  }
+
+  return -1;
+}
+
+console.log(equilibriumIndex([1,3,5,2,2]));`,
+example:"Output: 2"
+},
+
+{
+name:"Prefix Sum Array",
+level:"Easy",
+description:"Build an array containing cumulative sums.",
+code:`function prefixSum(arr) {
+  const result = [];
+  let sum = 0;
+
+  for (let num of arr) {
+    sum += num;
+    result.push(sum);
+  }
+
+  return result;
+}
+
+console.log(prefixSum([1,2,3,4]));`,
+example:"Output: [1,3,6,10]"
+},
+
+{
+name:"Range Sum Query",
+level:"Medium",
+description:"Calculate the sum between two inclusive indices.",
+code:`function rangeSum(arr, left, right) {
+  const prefix = [0];
+
+  for (let num of arr) {
+    prefix.push(prefix[prefix.length-1]+num);
+  }
+
+  return prefix[right+1]-prefix[left];
+}
+
+console.log(rangeSum([1,2,3,4,5],1,3));`,
+example:"Output: 9"
+},
+
+{
+name:"Sliding Window Maximum",
+level:"Hard",
+description:"Find the maximum of every contiguous window of size k.",
+code:`function slidingMaximum(nums,k) {
+  const deque = [];
+  const result = [];
+
+  for (let i = 0; i < nums.length; i++) {
+    while (deque.length && deque[0] <= i-k) {
+      deque.shift();
+    }
+
+    while (deque.length &&
+      nums[deque[deque.length-1]] <= nums[i]) {
+      deque.pop();
+    }
+
+    deque.push(i);
+
+    if (i >= k-1) {
+      result.push(nums[deque[0]]);
+    }
+  }
+
+  return result;
+}
+
+console.log(slidingMaximum([1,3,-1,-3,5,3,6,7],3));`,
+example:"Output: [3,3,5,5,6,7]"
+},
+
+{
+name:"Longest Increasing Subsequence",
+level:"Hard",
+description:"Find the length of the longest strictly increasing subsequence.",
+code:`function LIS(nums) {
+  const tails = [];
+
+  for (let num of nums) {
+    let left = 0;
+    let right = tails.length;
+
+    while (left < right) {
+      const mid = Math.floor((left+right)/2);
+
+      if (tails[mid] < num) left = mid+1;
+      else right = mid;
+    }
+
+    tails[left] = num;
+  }
+
+  return tails.length;
+}
+
+console.log(LIS([10,9,2,5,3,7,101,18]));`,
+example:"Output: 4"
+},
+
+{
+name:"Maximum Difference",
+level:"Easy",
+description:"Find the maximum later-minus-earlier difference.",
+code:`function maxDifference(arr) {
+  if (arr.length < 2) return null;
+
+  let min = arr[0];
+  let best = -Infinity;
+
+  for (let i = 1; i < arr.length; i++) {
+    best = Math.max(best,arr[i]-min);
+    min = Math.min(min,arr[i]);
+  }
+
+  return best;
+}
+
+console.log(maxDifference([7,1,5,3,6,4]));`,
+example:"Output: 5"
+},
+
+{
+name:"Best Time to Buy and Sell Stock",
+level:"Easy",
+description:"Find maximum profit from one buy and one later sell.",
+code:`function maxProfit(prices) {
+  let minPrice = Infinity;
+  let profit = 0;
+
+  for (let price of prices) {
+    minPrice = Math.min(minPrice,price);
+    profit = Math.max(profit,price-minPrice);
+  }
+
+  return profit;
+}
+
+console.log(maxProfit([7,1,5,3,6,4]));`,
+example:"Output: 5"
+},
+
+{
+name:"Trapping Rain Water",
+level:"Hard",
+description:"Calculate how much water can be trapped between elevation bars.",
+code:`function trap(height) {
+  let left = 0;
+  let right = height.length-1;
+  let leftMax = 0;
+  let rightMax = 0;
+  let water = 0;
+
+  while (left < right) {
+    if (height[left] < height[right]) {
+      leftMax = Math.max(leftMax,height[left]);
+      water += leftMax-height[left];
+      left++;
+    } else {
+      rightMax = Math.max(rightMax,height[right]);
+      water += rightMax-height[right];
+      right--;
+    }
+  }
+
+  return water;
+}
+
+console.log(trap([0,1,0,2,1,0,1,3,2,1,2,1]));`,
+example:"Output: 6"
+},
+
+{
+name:"Container With Most Water",
+level:"Medium",
+description:"Find two vertical lines that hold the maximum amount of water.",
+code:`function maxArea(height) {
+  let left = 0;
+  let right = height.length-1;
+  let best = 0;
+
+  while (left < right) {
+    const area = Math.min(height[left],height[right]) *
+      (right-left);
+
+    best = Math.max(best,area);
+
+    if (height[left] < height[right]) left++;
+    else right--;
+  }
+
+  return best;
+}
+
+console.log(maxArea([1,8,6,2,5,4,8,3,7]));`,
+example:"Output: 49"
+},
+
+{
+name:"Pascal's Triangle",
+level:"Easy",
+description:"Generate the first numRows of Pascal's Triangle.",
+code:`function generatePascal(numRows) {
+  const result = [];
+
+  for (let i = 0; i < numRows; i++) {
+    const row = Array(i+1).fill(1);
+
+    for (let j = 1; j < i; j++) {
+      row[j] = result[i-1][j-1] + result[i-1][j];
+    }
+
+    result.push(row);
+  }
+
+  return result;
+}
+
+console.log(generatePascal(5));`,
+example:"Output: [[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1]]"
+},
+
+{
+name:"Binary Array Alternation",
+level:"Easy",
+description:"Check whether adjacent values alternate between 0 and 1.",
+code:`function isAlternating(arr) {
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i] === arr[i-1]) return false;
+  }
+
+  return arr.every(x => x === 0 || x === 1);
+}
+
+console.log(isAlternating([0,1,0,1,0]));`,
+example:"Output: true"
+},
+
+{
+name:"Find All Leaders",
+level:"Medium",
+description:"A leader is greater than every element to its right.",
+code:`function leaders(arr) {
+  const result = [];
+  let max = -Infinity;
+
+  for (let i = arr.length-1; i >= 0; i--) {
+    if (arr[i] > max) {
+      result.push(arr[i]);
+      max = arr[i];
+    }
+  }
+
+  return result.reverse();
+}
+
+console.log(leaders([16,17,4,3,5,2]));`,
+example:"Output: [17,5,2]"
+},
+
+{
+name:"Rearrange Positive and Negative",
+level:"Medium",
+description:"Place positive and negative numbers into alternating positions, preserving relative order where possible.",
+code:`function rearrange(arr) {
+  const positive = arr.filter(x => x >= 0);
+  const negative = arr.filter(x => x < 0);
+  const result = [];
+
+  let i = 0, j = 0;
+
+  while (i < positive.length || j < negative.length) {
+    if (i < positive.length) result.push(positive[i++]);
+    if (j < negative.length) result.push(negative[j++]);
+  }
+
+  return result;
+}
+
+console.log(rearrange([1,-2,3,-4,5,-6]));`,
+example:"Output: [1,-2,3,-4,5,-6]"
+},
+
+{
+name:"Compare Two Arrays",
+level:"Easy",
+description:"Check whether two arrays contain the same values in the same order.",
+code:`function arraysEqual(a,b) {
+  return a.length === b.length &&
+    a.every((value,index) => value === b[index]);
+}
+
+console.log(arraysEqual([1,2,3],[1,2,3]));`,
+example:"Output: true"
+},
+
+{
+name:"Find Kth Largest",
+level:"Medium",
+description:"Find the kth largest element, counting duplicates.",
+code:`function kthLargest(arr,k) {
+  if (k < 1 || k > arr.length) return null;
+
+  return [...arr].sort((a,b) => b-a)[k-1];
+}
+
+console.log(kthLargest([3,2,1,5,6,4],2));`,
+example:"Output: 5"
+},
+
+{
+name:"Find Kth Smallest",
+level:"Medium",
+description:"Find the kth smallest element, counting duplicates.",
+code:`function kthSmallest(arr,k) {
+  if (k < 1 || k > arr.length) return null;
+
+  return [...arr].sort((a,b) => a-b)[k-1];
+}
+
+console.log(kthSmallest([7,10,4,3,20,15],3));`,
+example:"Output: 7"
+},
+
+{
+name:"Binary Search Insert Position",
+level:"Medium",
+description:"Find where a target should be inserted into a sorted array.",
+code:`function searchInsert(arr,target) {
+  let left = 0;
+  let right = arr.length;
+
+  while (left < right) {
+    const mid = Math.floor((left+right)/2);
+
+    if (arr[mid] < target) left = mid+1;
+    else right = mid;
+  }
+
+  return left;
+}
+
+console.log(searchInsert([1,3,5,6],2));`,
+example:"Output: 1"
+},
+
+{
+name:"Find All Subarrays",
+level:"Medium",
+description:"Generate every non-empty contiguous subarray.",
+code:`function allSubarrays(arr) {
+  const result = [];
+
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = i; j < arr.length; j++) {
+      result.push(arr.slice(i,j+1));
+    }
+  }
+
+  return result;
+}
+
+console.log(allSubarrays([1,2,3]));`,
+example:"Output: [[1],[1,2],[1,2,3],[2],[2,3],[3]]"
+},
+
+{
+name:"Generate All Subsets",
+level:"Hard",
+description:"Generate the power set of an array using recursion.",
+code:`function subsets(arr) {
+  const result = [];
+
+  function backtrack(index,path) {
+    if (index === arr.length) {
+      result.push([...path]);
+      return;
+    }
+
+    backtrack(index+1,path);
+
+    path.push(arr[index]);
+    backtrack(index+1,path);
+    path.pop();
+  }
+
+  backtrack(0,[]);
+  return result;
+}
+
+console.log(subsets([1,2,3]));`,
+example:"Output: [[],[3],[2],[2,3],[1],[1,3],[1,2],[1,2,3]]"
+},
+
+{
+name:"Find Array Permutations",
+level:"Hard",
+description:"Generate all possible permutations using backtracking.",
+code:`function permutations(arr) {
+  const result = [];
+
+  function backtrack(path,remaining) {
+    if (remaining.length === 0) {
+      result.push([...path]);
+      return;
+    }
+
+    for (let i = 0; i < remaining.length; i++) {
+      path.push(remaining[i]);
+
+      backtrack(
+        path,
+        remaining.filter((_,index) => index !== i)
+      );
+
+      path.pop();
+    }
+  }
+
+  backtrack([],arr);
+  return result;
+}
+
+console.log(permutations([1,2,3]));`,
+example:"Output: 6 permutations"
+},
+
+{
+name:"Find Minimum in Rotated Array",
+level:"Medium",
+description:"Find the smallest value in a rotated sorted array without duplicates.",
+code:`function findMinRotated(arr) {
+  let left = 0;
+  let right = arr.length-1;
+
+  while (left < right) {
+    const mid = Math.floor((left+right)/2);
+
+    if (arr[mid] > arr[right]) {
+      left = mid+1;
+    } else {
+      right = mid;
+    }
+  }
+
+  return arr[left];
+}
+
+console.log(findMinRotated([4,5,6,7,0,1,2]));`,
+example:"Output: 0"
+},
+
+{
+name:"Search Rotated Array",
+level:"Hard",
+description:"Search for a target in a rotated sorted array without duplicates.",
+code:`function searchRotated(arr,target) {
+  let left = 0;
+  let right = arr.length-1;
+
+  while (left <= right) {
+    const mid = Math.floor((left+right)/2);
+
+    if (arr[mid] === target) return mid;
+
+    if (arr[left] <= arr[mid]) {
+      if (target >= arr[left] && target < arr[mid])
+        right = mid-1;
+      else
+        left = mid+1;
+    } else {
+      if (target > arr[mid] && target <= arr[right])
+        left = mid+1;
+      else
+        right = mid-1;
+    }
+  }
+
+  return -1;
+}
+
+console.log(searchRotated([4,5,6,7,0,1,2],0));`,
+example:"Output: 4"
+},
+
+{
+name:"Count Negative Numbers",
+level:"Easy",
+description:"Count the negative values in an array.",
+code:`function countNegative(arr) {
+  return arr.filter(num => num < 0).length;
+}
+
+console.log(countNegative([-1,2,-3,4,-5]));`,
+example:"Output: 3"
+},
+
+{
+name:"Replace Array Elements",
+level:"Easy",
+description:"Replace every element with its square.",
+code:`function squareElements(arr) {
+  return arr.map(num => num*num);
+}
+
+console.log(squareElements([1,2,3,4]));`,
+example:"Output: [1,4,9,16]"
+},
+
+{
+name:"Find Longest Subarray with Sum K",
+level:"Hard",
+description:"Find the length of the longest contiguous subarray whose sum equals k. Supports negative numbers.",
+code:`function longestSubarraySum(arr,k) {
+  const firstSeen = new Map([[0,-1]]);
+  let sum = 0;
+  let longest = 0;
+
+  for (let i = 0; i < arr.length; i++) {
+    sum += arr[i];
+
+    if (!firstSeen.has(sum)) {
+      firstSeen.set(sum,i);
+    }
+
+    if (firstSeen.has(sum-k)) {
+      longest = Math.max(
+        longest,
+        i-firstSeen.get(sum-k)
+      );
+    }
+  }
+
+  return longest;
+}
+
+console.log(longestSubarraySum([10,5,2,7,1,9],15));`,
+example:"Output: 4"
+},
+
+{
+name:"Count Subarrays with Sum K",
+level:"Hard",
+description:"Count the number of contiguous subarrays whose sum equals k.",
+code:`function countSubarrays(arr,k) {
+  const map = new Map([[0,1]]);
+  let sum = 0;
+  let count = 0;
+
+  for (let num of arr) {
+    sum += num;
+
+    count += map.get(sum-k) || 0;
+
+    map.set(sum,(map.get(sum)||0)+1);
+  }
+
+  return count;
+}
+
+console.log(countSubarrays([1,1,1],2));`,
+example:"Output: 2"
+},
+
+{
+name:"Find Minimum Subarray Length",
+level:"Medium",
+description:"Find the shortest contiguous subarray with sum at least target. Assumes positive numbers.",
+code:`function minSubarrayLength(target,arr) {
+  let left = 0;
+  let sum = 0;
+  let min = Infinity;
+
+  for (let right = 0; right < arr.length; right++) {
+    sum += arr[right];
+
+    while (sum >= target) {
+      min = Math.min(min,right-left+1);
+      sum -= arr[left++];
+    }
+  }
+
+  return min === Infinity ? 0 : min;
+}
+
+console.log(minSubarrayLength(7,[2,3,1,2,4,3]));`,
+example:"Output: 2"
+},
+
+{
+name:"Find Array Intersection with Multiplicity",
+level:"Medium",
+description:"Return common elements, preserving the number of occurrences in both arrays.",
+code:`function intersectWithCounts(a,b) {
+  const counts = new Map();
+  const result = [];
+
+  for (let num of a) {
+    counts.set(num,(counts.get(num)||0)+1);
+  }
+
+  for (let num of b) {
+    if (counts.get(num) > 0) {
+      result.push(num);
+      counts.set(num,counts.get(num)-1);
+    }
+  }
+
+  return result;
+}
+
+console.log(intersectWithCounts([1,2,2,1],[2,2]));`,
+example:"Output: [2,2]"
+},
+
+{
+name:"Find Next Greater Element",
+level:"Medium",
+description:"For every element, find the first greater element to its right.",
+code:`function nextGreater(arr) {
+  const result = Array(arr.length).fill(-1);
+  const stack = [];
+
+  for (let i = 0; i < arr.length; i++) {
+    while (stack.length && arr[i] > arr[stack[stack.length-1]]) {
+      const index = stack.pop();
+      result[index] = arr[i];
+    }
+
+    stack.push(i);
+  }
+
+  return result;
+}
+
+console.log(nextGreater([4,5,2,25]));`,
+example:"Output: [5,25,25,-1]"
+},
+
+{
+name:"Find Previous Greater Element",
+level:"Medium",
+description:"Find the nearest greater element to the left of each position.",
+code:`function previousGreater(arr) {
+  const stack = [];
+  const result = [];
+
+  for (let num of arr) {
+    while (stack.length && stack[stack.length-1] <= num) {
+      stack.pop();
+    }
+
+    result.push(stack.length ? stack[stack.length-1] : -1);
+    stack.push(num);
+  }
+
+  return result;
+}
+
+console.log(previousGreater([10,4,5,90,120,80]));`,
+example:"Output: [-1,10,10,-1,-1,120]"
+},
+
+{
+name:"Maximum Circular Subarray Sum",
+level:"Hard",
+description:"Find the maximum circular contiguous subarray sum.",
+code:`function maxCircularSum(arr) {
+  let total = 0;
+  let maxSum = arr[0];
+  let minSum = arr[0];
+  let maxCurrent = 0;
+  let minCurrent = 0;
+
+  for (let num of arr) {
+    maxCurrent = Math.max(num,maxCurrent+num);
+    maxSum = Math.max(maxSum,maxCurrent);
+
+    minCurrent = Math.min(num,minCurrent+num);
+    minSum = Math.min(minSum,minCurrent);
+
+    total += num;
+  }
+
+  if (maxSum < 0) return maxSum;
+
+  return Math.max(maxSum,total-minSum);
+}
+
+console.log(maxCircularSum([5,-3,5]));`,
+example:"Output: 10"
+},
+
+{
+name:"Sort Array by Frequency",
+level:"Medium",
+description:"Sort values by descending frequency, then ascending numeric value.",
+code:`function frequencySort(arr) {
+  const counts = new Map();
+
+  for (let num of arr) {
+    counts.set(num,(counts.get(num)||0)+1);
+  }
+
+  return [...arr].sort((a,b) =>
+    counts.get(b)-counts.get(a) || a-b
+  );
+}
+
+console.log(frequencySort([1,1,2,2,2,3]));`,
+example:"Output: [2,2,2,1,1,3]"
+},
+
+{
+name:"Find Missing and Repeating",
+level:"Medium",
+description:"Find one missing and one repeated number in an array containing values from 1 through n.",
+code:`function missingAndRepeating(arr) {
+  const counts = Array(arr.length+1).fill(0);
+
+  for (let num of arr) counts[num]++;
+
+  let missing = null;
+  let repeating = null;
+
+  for (let i = 1; i <= arr.length; i++) {
+    if (counts[i] === 0) missing = i;
+    if (counts[i] === 2) repeating = i;
+  }
+
+  return {missing,repeating};
+}
+
+console.log(missingAndRepeating([1,3,3,4,5]));`,
+example:"Output: {missing: 2, repeating: 3}"
+},
+
+{
+name:"Maximum Sum of Non-Adjacent Elements",
+level:"Medium",
+description:"Find the maximum sum without choosing adjacent array elements.",
+code:`function maxNonAdjacent(arr) {
+  let twoBack = 0;
+  let oneBack = 0;
+
+  for (let num of arr) {
+    const current = Math.max(oneBack,twoBack+num);
+    twoBack = oneBack;
+    oneBack = current;
+  }
+
+  return oneBack;
+}
+
+console.log(maxNonAdjacent([2,7,9,3,1]));`,
+example:"Output: 12"
+},
+
+{
+name:"Find Minimum Jumps",
+level:"Hard",
+description:"Find the minimum jumps needed to reach the last index. Each value is the maximum jump distance.",
+code:`function minJumps(arr) {
+  if (arr.length <= 1) return 0;
+  if (arr[0] === 0) return -1;
+
+  let jumps = 0;
+  let end = 0;
+  let farthest = 0;
+
+  for (let i = 0; i < arr.length-1; i++) {
+    farthest = Math.max(farthest,i+arr[i]);
+
+    if (i === end) {
+      if (farthest === end) return -1;
+
+      jumps++;
+      end = farthest;
+
+      if (end >= arr.length-1) return jumps;
+    }
+  }
+
+  return -1;
+}
+
+console.log(minJumps([2,3,1,1,4]));`,
+example:"Output: 2"
+}
+
+];
+
+// ============================================
+// RENDER THE 8 X 8 GRID
+// ============================================
+
+let viewed = new Set();
+
+function renderGrid() {
+  const grid = document.getElementById("grid");
+  const search = document.getElementById("search").value.toLowerCase();
+  const difficulty = document.getElementById("difficulty").value;
+
+  grid.innerHTML = "";
+
+  problems.forEach((problem,index) => {
+    if (!problem.name.toLowerCase().includes(search)) return;
+
+    if (difficulty !== "All" && problem.level !== difficulty) return;
+
+    const box = document.createElement("button");
+    box.className = "problem";
+
+    box.innerHTML = `
+      <span class="number">ARRAY_${String(index+1).padStart(3,"0")}</span>
+      <span class="problem-name">${problem.name}</span>
+      <span class="level">${problem.level.toUpperCase()}</span>
+      ${viewed.has(index) ? '<span class="level">✓ VIEWED</span>' : ''}
+    `;
+
+    box.onclick = () => openModal(index);
+
+    grid.appendChild(box);
+  });
+}
+
+// ============================================
+// OPEN ANIMATED SOLUTION MODAL
+// ============================================
+
+function openModal(index) {
+  const problem = problems[index];
+
+  viewed.add(index);
+
+  document.getElementById("modalTitle").textContent =
+    `${String(index+1).padStart(2,"0")}. ${problem.name}`;
+
+  document.getElementById("modalDescription").textContent =
+    problem.description;
+
+  document.getElementById("modalLevel").textContent =
+    "DIFFICULTY: " + problem.level;
+
+  document.getElementById("solutionCode").textContent =
+    problem.code;
+
+  document.getElementById("example").textContent =
+    problem.example;
+
+  document.getElementById("overlay").classList.add("show");
+
+  document.getElementById("completed").textContent =
+    "VIEWED: " + viewed.size;
+
+  renderGrid();
+}
+
+function closeModal() {
+  document.getElementById("overlay").classList.remove("show");
+}
+
+function outsideClose(event) {
+  if (event.target.id === "overlay") {
+    closeModal();
+  }
+}
+
+// ============================================
+// COPY SOLUTION
+// ============================================
+
+function copyCode() {
+  const code = document.getElementById("solutionCode").textContent;
+
+  navigator.clipboard.writeText(code)
+    .then(() => alert("JavaScript solution copied!"))
+    .catch(() => alert("Unable to copy. Select the code manually."));
+}
+
+// ============================================
+// RESET VIEWED PROBLEMS
+// ============================================
+
+function resetViews() {
+  viewed.clear();
+
+  document.getElementById("completed").textContent = "VIEWED: 0";
+
+  renderGrid();
+}
+
+// ============================================
+// KEYBOARD SUPPORT
+// ============================================
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeModal();
+  }
+});
+
+// INITIALIZE
+renderGrid();
+
+</script>
+
+</body>
+</html>
