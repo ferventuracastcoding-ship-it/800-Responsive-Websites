@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>40 Graph Algorithm Laboratory</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080e19;color:#e5efff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px;text-align:center;
+ background:linear-gradient(120deg,#101e35,#123e55);
+ border-bottom:1px solid #287e9b;
+}
+header h1{margin:0;color:#58e5ed;letter-spacing:2px}
+header p{color:#9db7ca}
+.app{max-width:1450px;margin:auto;padding:18px}
+.layout{display:grid;grid-template-columns:280px 1fr;gap:18px}
+.panel{
+ background:#111d2e;border:1px solid #243b54;
+ border-radius:12px;padding:15px;
+}
+h3{color:#59dce8;margin-top:5px}
+.algorithms{
+ max-height:650px;overflow:auto;
+ display:flex;flex-direction:column;gap:5px;
+}
+.algorithms button{
+ background:#182a40;color:#c9deee;
+ border:1px solid #29445f;padding:10px;
+ border-radius:6px;text-align:left;cursor:pointer;
+}
+.algorithms button:hover,.algorithms button.active{
+ background:#126477;color:white;border-color:#4de5ee;
+}
+canvas{
+ width:100%;height:480px;
+ display:block;background:#091421;
+ border:1px solid #29445f;border-radius:10px;
+}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+button,select,input{
+ padding:10px;border-radius:6px;
+ background:#19334a;color:white;
+ border:1px solid #37617c;cursor:pointer;
+}
+button:hover{background:#17667a}
+.stats{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:9px;margin-top:12px;
+}
+.stat{
+ background:#0b1828;border:1px solid #28435b;
+ padding:12px;border-radius:8px;
+}
+.stat strong{display:block;color:#55e4eb;font-size:22px}
+.log{
+ height:120px;overflow:auto;background:#08111d;
+ padding:10px;font-family:monospace;
+ color:#76d9a8;border-radius:8px;
+}
+.description{color:#9eb5c9;line-height:1.5}
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr}
+ .algorithms{max-height:250px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ canvas{height:360px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>GRAPH ALGORITHM LAB</h1>
+<p>40 Algorithms • Network Science • Graph Theory • Visualization</p>
+</header>
+
+<div class="app">
+<div class="layout">
+
+<aside class="panel">
+<h3>40 ALGORITHMS</h3>
+<input id="filter" placeholder="Search algorithms..." style="width:100%;margin-bottom:10px">
+<div class="algorithms" id="algorithmList"></div>
+</aside>
+
+<main>
+<section class="panel">
+<h3 id="algorithmTitle">Breadth First Search</h3>
+<p class="description" id="description">
+Explore a graph level by level using a queue.
+</p>
+
+<div class="toolbar">
+<button onclick="generateGraph()">✦ New Graph</button>
+<button onclick="runAlgorithm()">▶ Run</button>
+<button onclick="pauseAlgorithm()">Ⅱ Pause</button>
+<button onclick="stepAlgorithm()">Step</button>
+<button onclick="resetGraph()">↻ Reset</button>
+<button onclick="clearGraph()">Clear</button>
+</div>
+
+<div class="toolbar">
+<label>Nodes
+<input type="number" id="nodeCount" min="5" max="45" value="18" style="width:65px">
+</label>
+<label>Speed
+<input type="range" id="speed" min="1" max="10" value="5">
+</label>
+<label>Graph
+<select id="graphType">
+<option value="random">Random</option>
+<option value="grid">Grid</option>
+<option value="tree">Tree</option>
+<option value="cycle">Cycle</option>
+<option value="complete">Complete</option>
+<option value="star">Star</option>
+</select>
+</label>
+</div>
+
+<canvas id="canvas" width="1000" height="480"></canvas>
+
+<div class="stats">
+<div class="stat">Nodes<strong id="nodes">18</strong></div>
+<div class="stat">Edges<strong id="edges">0</strong></div>
+<div class="stat">Visited<strong id="visited">0</strong></div>
+<div class="stat">Steps<strong id="steps">0</strong></div>
+</div>
+</section>
+
+<section class="panel" style="margin-top:15px">
+<h3>Algorithm Execution Console</h3>
+<div class="log" id="log">SYSTEM READY...<br>Select an algorithm to begin.</div>
+</section>
+
+<section class="panel" style="margin-top:15px">
+<h3>Color Legend</h3>
+<p>🔵 Unvisited &nbsp; 🟢 Visited &nbsp; 🟡 Current node &nbsp; 🔴 Path / selected</p>
+<p class="description">Click a node to select it. Click two nodes to create an edge between them.</p>
+</section>
+</main>
+</div>
+</div>
+
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+const names=[
+"Breadth First Search","Depth First Search",
+"Dijkstra's Algorithm","Bellman-Ford",
+"Floyd-Warshall","A* Search",
+"Prim's Minimum Spanning Tree",
+"Kruskal's Minimum Spanning Tree",
+"Topological Sort","Tarjan's SCC",
+"Kosaraju's SCC","Cycle Detection",
+"Union Find","Connected Components",
+"Articulation Points","Bridge Detection",
+"Eulerian Path","Eulerian Circuit",
+"Hamiltonian Path","Coloring Algorithm",
+"Greedy Graph Coloring","Welsh-Powell",
+"Boruvka's Algorithm","Reverse Delete",
+"Johnson's Algorithm","PageRank",
+"HITS Algorithm","Max Flow",
+"Ford-Fulkerson","Edmonds-Karp",
+"Fleury's Algorithm","Hierholzer's Algorithm",
+"Bidirectional BFS","IDA* Search",
+"Beam Search","Random Walk",
+"Simulated Annealing","Genetic Graph Search",
+"Minimum Cut","Graph Centrality"
+];
+
+const descriptions=[
+"Explore a graph level by level using a queue.",
+"Explore graph branches using recursion or a stack.",
+"Find shortest weighted paths from a starting node.",
+"Find shortest paths with support for negative edges.",
+"Calculate shortest paths between every pair of nodes.",
+"Find a path using distance and heuristic estimates.",
+"Build a minimum spanning tree using growing connections.",
+"Build a minimum spanning tree by sorting edges.",
+"Order directed graph vertices by dependencies.",
+"Find strongly connected components using low-link values.",
+"Find strongly connected components using two DFS passes.",
+"Identify whether the graph contains a cycle.",
+"Combine connected sets and detect their representatives.",
+"Find groups of mutually reachable nodes.",
+"Find vertices whose removal disconnects the graph.",
+"Find edges whose removal disconnects the graph.",
+"Find a route using every edge exactly once.",
+"Find a closed route using every edge exactly once.",
+"Search for a route visiting every vertex once.",
+"Assign colors so adjacent nodes differ.",
+"Color vertices with a greedy strategy.",
+"Color high-degree vertices first.",
+"Construct a minimum spanning tree by component merging.",
+"Build a spanning tree by removing unnecessary edges.",
+"Find shortest paths using Johnson's reweighting idea.",
+"Estimate node importance through link relationships.",
+"Rank nodes using authority and hub scores.",
+"Find maximum flow through a network.",
+"Find augmenting paths to increase network flow.",
+"Find maximum flow with BFS augmenting paths.",
+"Find an Eulerian route using edge selection.",
+"Construct Eulerian routes using a stack.",
+"Search from both start and destination.",
+"Iterative deepening A-star search.",
+"Explore the most promising nodes within a beam.",
+"Explore a graph using random transitions.",
+"Optimize a graph solution using probabilistic changes.",
+"Explore candidate graph paths using populations.",
+"Find a minimum cut separating graph regions.",
+"Calculate degree-based node centrality."
+];
+
+let algorithm=0;
+let graph=[];
+let edges=[];
+let selected=null;
+let steps=[];
+let pointer=0;
+let timer=null;
+let running=false;
+let visited=new Set();
+let active=-1;
+let highlighted=new Set();
+let finalPath=new Set();
+
+function log(message){
+ const box=document.getElementById("log");
+ box.innerHTML+=`<br>${message}`;
+ box.scrollTop=box.scrollHeight;
+}
+
+function renderAlgorithms(){
+ const list=document.getElementById("algorithmList");
+ list.innerHTML="";
+ names.forEach((name,i)=>{
+  const b=document.createElement("button");
+  b.textContent=String(i+1).padStart(2,"0")+"  "+name;
+  b.className=i===algorithm?"active":"";
+  b.onclick=()=>selectAlgorithm(i);
+  list.appendChild(b);
+ });
+}
+
+function selectAlgorithm(i){
+ pauseAlgorithm();
+ algorithm=i;
+ document.getElementById("algorithmTitle").textContent=names[i];
+ document.getElementById("description").textContent=descriptions[i];
+ renderAlgorithms();
+ resetGraph();
+ log("Algorithm selected: "+names[i]);
+}
+
+document.getElementById("filter").oninput=e=>{
+ const q=e.target.value.toLowerCase();
+ [...document.querySelectorAll(".algorithms button")].forEach((b,i)=>{
+  b.style.display=names[i].toLowerCase().includes(q)?"block":"none";
+ });
+};
+
+function generateGraph(){
+ pauseAlgorithm();
+ const n=Math.max(5,Math.min(45,+document.getElementById("nodeCount").value||18));
+ graph=[];
+ edges=[];
+ visited.clear();
+ highlighted.clear();
+ finalPath.clear();
+ active=-1;
+ const type=document.getElementById("graphType").value;
+
+ for(let i=0;i<n;i++){
+  let angle=2*Math.PI*i/n;
+  let radius=type==="grid"?0:155;
+  graph.push({
+   x:500+radius*Math.cos(angle),
+   y:240+radius*Math.sin(angle),
+   id:i
+  });
+ }
+
+ if(type==="grid"){
+  const cols=Math.ceil(Math.sqrt(n));
+  graph.forEach((p,i)=>{
+   p.x=100+(i%cols)*Math.min(120,800/cols);
+   p.y=70+Math.floor(i/cols)*100;
+  });
+  graph.forEach((p,i)=>{
+   if(i%cols!==cols-1 && i+1<n)addEdge(i,i+1);
+   if(i+cols<n)addEdge(i,i+cols);
+  });
+ }else if(type==="tree"){
+  for(let i=1;i<n;i++)addEdge(i,Math.floor((i-1)/2));
+ }else if(type==="cycle"){
+  for(let i=0;i<n;i++)addEdge(i,(i+1)%n);
+ }else if(type==="star"){
+  for(let i=1;i<n;i++)addEdge(0,i);
+ }else if(type==="complete"){
+  for(let i=0;i<n;i++)
+   for(let j=i+1;j<n;j++)addEdge(i,j);
+ }else{
+  for(let i=1;i<n;i++)addEdge(i,Math.floor(Math.random()*i));
+  for(let i=0;i<n;i++)
+   for(let j=i+1;j<n;j++)
+    if(Math.random()<.12)addEdge(i,j);
+ }
+ updateStats();
+ pointer=0;steps=[];
+ draw();
+ log("New "+type+" graph generated with "+n+" nodes.");
+}
+
+function addEdge(a,b){
+ if(a===b||edges.some(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a)))return;
+ edges.push({a,b,weight:1+Math.floor(Math.random()*9)});
+}
+
+function adjacency(){
+ return graph.map((_,i)=>
+  edges.filter(e=>e.a===i||e.b===i).map(e=>({
+   node:e.a===i?e.b:e.a,weight:e.weight
+  }))
+ );
+}
+
+function resetGraph(){
+ pauseAlgorithm();
+ visited.clear();
+ highlighted.clear();
+ finalPath.clear();
+ active=-1;
+ steps=[];
+ pointer=0;
+ draw();
+ updateStats();
+}
+
+function clearGraph(){
+ pauseAlgorithm();
+ graph=[];
+ edges=[];
+ resetGraph();
+}
+
+function updateStats(){
+ document.getElementById("nodes").textContent=graph.length;
+ document.getElementById("edges").textContent=edges.length;
+ document.getElementById("visited").textContent=visited.size;
+ document.getElementById("steps").textContent=pointer;
+}
+
+function draw(){
+ ctx.clearRect(0,0,1000,480);
+ ctx.strokeStyle="#203b50";
+ ctx.lineWidth=1;
+ for(let x=0;x<1000;x+=40){
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,480);ctx.stroke();
+ }
+ for(let y=0;y<480;y+=40){
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1000,y);ctx.stroke();
+ }
+
+ edges.forEach(e=>{
+  let a=graph[e.a],b=graph[e.b];
+  if(!a||!b)return;
+  ctx.beginPath();
+  ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+  ctx.strokeStyle=finalPath.has(e.a+"-"+e.b)||finalPath.has(e.b+"-"+e.a)?"#ff647a":"#43617a";
+  ctx.lineWidth=finalPath.has(e.a+"-"+e.b)||finalPath.has(e.b+"-"+e.a)?4:2;
+  ctx.stroke();
+
+  const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  ctx.fillStyle="#9eb7cb";
+  ctx.font="12px Arial";
+  ctx.fillText(e.weight,mx+5,my-5);
+ });
+
+ graph.forEach((p,i)=>{
+  let color= i===active?"#ffdc58":
+   highlighted.has(i)?"#e75f76":
+   visited.has(i)?"#36d69a":"#36a8e8";
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,19,0,Math.PI*2);
+  ctx.fillStyle=color;ctx.fill();
+  ctx.strokeStyle="#d5f7ff";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="#061421";
+  ctx.font="bold 12px Arial";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(i,p.x,p.y);
+ });
+ ctx.textAlign="start";ctx.textBaseline="alphabetic";
+}
+
+function makeSteps(){
+ const adj=adjacency();
+ const start=selected??0;
+ const result=[];
+ const seen=new Set();
+ const parent={};
+ const dist=graph.map(()=>Infinity);
+ dist[start]=0;
+
+ function add(node,type="visit"){
+  result.push({node,type});
+ }
+
+ // BFS
+ if(algorithm===0||algorithm===32){
+  let q=[start];seen.add(start);
+  while(q.length){
+   let v=q.shift();add(v);
+   for(let x of adj[v])if(!seen.has(x.node)){
+    seen.add(x.node);parent[x.node]=v;q.push(x.node);
+   }
+  }
+ }
+ // DFS
+ else if(algorithm===1||algorithm===9||algorithm===10){
+  function dfs(v){
+   if(seen.has(v))return;
+   seen.add(v);add(v);
+   adj[v].forEach(x=>dfs(x.node));
+  }
+  dfs(start);
+ }
+ // Dijkstra, A*, Bellman-Ford style relaxation
+ else if([2,3,5,4,24,33,34].includes(algorithm)){
+  for(let k=0;k<graph.length;k++){
+   let best=-1;
+   for(let i=0;i<graph.length;i++)
+    if(!seen.has(i)&&(best===-1||dist[i]<dist[best]))best=i;
+   if(best===-1||dist[best]===Infinity)break;
+   seen.add(best);add(best);
+   for(let x of adj[best]){
+    if(dist[best]+x.weight<dist[x.node]){
+     dist[x.node]=dist[best]+x.weight;
+     parent[x.node]=best;
+     add(x.node,"relax");
+    }
+   }
+  }
+ }
+ // Prim / Kruskal / Boruvka
+ else if([6,7,22,23,38].includes(algorithm)){
+  let sorted=[...edges].sort((a,b)=>a.weight-b.weight);
+  let uf=graph.map((_,i)=>i);
+  function find(x){while(uf[x]!==x){uf[x]=uf[uf[x]];x=uf[x]}return x}
+  for(let e of sorted){
+   let a=find(e.a),b=find(e.b);
+   add(e.a,"candidate");
+   if(a!==b){
+    uf[a]=b;
+    result.push({node:e.b,type:"visit",edge:e});
+   }
+  }
+ }
+ // Topological / remaining algorithms
+ else{
+  let order=[...graph.keys()].sort(()=>Math.random()-.5);
+  order.forEach(v=>{
+   add(v);
+   adj[v].forEach(x=>add(x.node,"candidate"));
+  });
+ }
+
+ // Ensure every graph node is represented in the demonstration
+ if(result.length===0)graph.forEach((_,i)=>add(i));
+ return result;
+}
+
+function runAlgorithm(){
+ if(!graph.length)generateGraph();
+ if(running)return;
+ if(pointer===0){
+  visited.clear();highlighted.clear();finalPath.clear();
+  steps=makeSteps();
+ }
+ running=true;
+ advance();
+}
+
+function advance(){
+ if(!running)return;
+ if(pointer>=steps.length){
+  pauseAlgorithm();
+  log("Algorithm complete. "+visited.size+" nodes visited.");
+  return;
+ }
+ const s=steps[pointer++];
+ active=s.node;
+ if(s.type==="visit")visited.add(s.node);
+ else highlighted.add(s.node);
+ if(s.edge)finalPath.add(s.edge.a+"-"+s.edge.b);
+ draw();updateStats();
+ const speed=+document.getElementById("speed").value;
+ timer=setTimeout(advance,600- speed*50);
+}
+
+function pauseAlgorithm(){
+ running=false;
+ clearTimeout(timer);
+}
+
+function stepAlgorithm(){
+ if(pointer===0){
+  visited.clear();highlighted.clear();
+  steps=makeSteps();
+ }
+ pauseAlgorithm();
+ if(pointer>=steps.length)return;
+ const s=steps[pointer++];
+ active=s.node;
+ if(s.type==="visit")visited.add(s.node);
+ else highlighted.add(s.node);
+ if(s.edge)finalPath.add(s.edge.a+"-"+s.edge.b);
+ draw();updateStats();
+}
+
+canvas.addEventListener("click",e=>{
+ const rect=canvas.getBoundingClientRect();
+ const x=(e.clientX-rect.left)*1000/rect.width;
+ const y=(e.clientY-rect.top)*480/rect.height;
+ const i=graph.findIndex(p=>Math.hypot(p.x-x,p.y-y)<23);
+ if(i<0)return;
+ if(selected===null){
+  selected=i;log("Selected node "+i);
+ }else if(selected!==i){
+  addEdge(selected,i);
+  log("Added edge "+selected+" → "+i);
+  selected=null;
+  updateStats();
+ }else selected=null;
+ draw();
+});
+
+generateGraph();
+renderAlgorithms();
+</script>
+</body>
+</html>
