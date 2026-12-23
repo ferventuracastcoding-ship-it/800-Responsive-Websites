@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>50 Image Grid Layout Lab</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#101820;
+  color:#edf3f7;
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:25px;
+  background:linear-gradient(120deg,#172b3b,#253f4b);
+  border-bottom:1px solid #46616e;
+}
+header h1{margin:0;color:#e5c77b}
+header p{color:#aabdc7}
+main{padding:20px;max-width:1500px;margin:auto}
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:10px;
+  margin-bottom:20px;
+}
+button,select{
+  background:#263d49;
+  border:1px solid #68818b;
+  color:white;padding:11px 15px;
+  border-radius:7px;cursor:pointer;
+}
+button:hover,select:hover{background:#42606d}
+button.active{background:#b28a3d;color:#111}
+.layout-name{
+  color:#e8cb83;font-size:22px;
+  margin:10px 0;
+}
+.description{color:#a9bbc4;margin-bottom:20px}
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  grid-auto-rows:150px;
+  gap:12px;
+  min-height:450px;
+  position:relative;
+}
+.tile{
+  position:relative;
+  overflow:hidden;
+  border:2px solid #536b73;
+  border-radius:9px;
+  background:#263943;
+  min-width:0;
+  min-height:0;
+}
+.tile img{
+  width:100%;height:100%;
+  object-fit:cover;display:block;
+  transition:transform .5s;
+}
+.tile:hover img{transform:scale(1.12)}
+.tile span{
+  position:absolute;bottom:0;left:0;
+  background:#101820bb;padding:7px 10px;
+  font-size:12px;
+}
+.stats{
+  display:flex;gap:20px;flex-wrap:wrap;
+  margin:20px 0;color:#c4d2d8;
+}
+.stats strong{color:#e6c779}
+.panel{
+  padding:18px;background:#192a34;
+  border:1px solid #3b535e;
+  border-radius:10px;margin-top:20px;
+}
+.pattern-buttons{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:8px;
+}
+.pattern-buttons button{font-size:12px}
+footer{padding:30px;text-align:center;color:#8299a3}
+
+/* 01 Diamond grid */
+.diamond .tile{
+  overflow:visible;
+  transform:rotate(45deg) scale(.72);
+  border-radius:5px;
+}
+.diamond .tile img{transform:scale(1.3)}
+.diamond .tile:hover{z-index:5}
+
+/* 02 Circle grid */
+.circle .tile{
+  border-radius:50%;
+  aspect-ratio:1;
+  overflow:hidden;
+}
+
+/* 03 Double composition */
+.double .tile:first-child{
+  grid-column:span 2;grid-row:span 2;
+}
+.double .tile:nth-child(2){
+  grid-column:span 2;
+}
+
+/* 04 Three Z layers */
+.zthree{
+  display:block;height:550px;
+}
+.zthree .tile{
+  position:absolute;width:42%;height:65%;
+  top:17%;left:29%;
+}
+.zthree .tile:nth-child(1){
+  transform:translate(-100px,55px) scale(.8);
+  z-index:1;opacity:.8
+}
+.zthree .tile:nth-child(2){
+  transform:translate(100px,25px) scale(.9);
+  z-index:2;opacity:.9
+}
+.zthree .tile:nth-child(n+3){display:none}
+.zthree .tile:nth-child(3){
+  display:block;z-index:3;
+  transform:translate(0,-30px);
+}
+
+/* 05 Two Z layers */
+.ztwo{
+  display:block;height:500px;
+}
+.ztwo .tile{
+  position:absolute;width:45%;height:70%;
+  top:15%;left:27%;
+}
+.ztwo .tile:nth-child(1){
+  transform:translate(-110px,45px);
+  z-index:1;
+}
+.ztwo .tile:nth-child(2){
+  transform:translate(110px,-25px);
+  z-index:2;
+}
+.ztwo .tile:nth-child(n+3){display:none}
+
+/* 06 Window composition */
+.window .tile:first-child{
+  grid-column:2/span 2;
+  grid-row:2/span 2;
+}
+.window .tile:nth-child(2){grid-column:1;grid-row:1}
+.window .tile:nth-child(3){grid-column:4;grid-row:1}
+.window .tile:nth-child(4){grid-column:1;grid-row:3}
+.window .tile:nth-child(5){grid-column:4;grid-row:3}
+
+/* 07 Scalable left-to-right grid */
+.scalable{
+  grid-template-columns:.55fr .75fr 1fr 1.3fr 1.7fr;
+  grid-auto-rows:170px;
+}
+.scalable .tile:nth-child(1){grid-column:1}
+.scalable .tile:nth-child(2){grid-column:2}
+.scalable .tile:nth-child(3){grid-column:3}
+.scalable .tile:nth-child(4){grid-column:4;grid-row:span 2}
+.scalable .tile:nth-child(5){grid-column:5;grid-row:span 2}
+.scalable .tile:nth-child(n+6){display:none}
+
+/* Additional layouts */
+.mosaic .tile:nth-child(1){grid-column:span 2;grid-row:span 2}
+.mosaic .tile:nth-child(4){grid-row:span 2}
+.horizontal{grid-template-columns:repeat(5,1fr)}
+.horizontal .tile{grid-row:span 2}
+.vertical{grid-template-columns:repeat(3,1fr)}
+.vertical .tile{grid-row:span 2}
+.staggered .tile:nth-child(even){margin-top:35px}
+.staggered .tile:nth-child(odd){margin-bottom:35px}
+.focus .tile:first-child{grid-column:span 3;grid-row:span 3}
+.focus .tile:nth-child(n+6){display:none}
+.brick .tile:nth-child(3n){grid-row:span 2}
+.brick .tile:nth-child(4n){grid-column:span 2}
+.diagonal .tile:nth-child(2n){transform:translateY(35px)}
+.diagonal .tile:nth-child(3n){transform:translateY(-25px)}
+.pyramid .tile:nth-child(1){grid-column:2/span 2}
+.pyramid .tile:nth-child(2){grid-column:1}
+.pyramid .tile:nth-child(3){grid-column:2}
+.pyramid .tile:nth-child(4){grid-column:3}
+.pyramid .tile:nth-child(5){grid-column:4}
+.pyramid .tile:nth-child(n+6){display:none}
+</style>
+</head>
+
+<body>
+<header>
+  <h1>✦ IMAGE GRID LAB</h1>
+  <p>50 responsive image compositions · CSS Grid · Z-index · Layout algorithms</p>
+</header>
+
+<main>
+  <div class="toolbar">
+    <select id="layoutSelect"></select>
+    <button onclick="randomLayout()">Random Layout</button>
+    <button onclick="nextLayout()">Next Pattern →</button>
+    <button onclick="shuffleImages()">Shuffle Images</button>
+    <button onclick="toggleLabels()">Toggle Labels</button>
+  </div>
+
+  <h2 class="layout-name" id="layoutName">Diamond Grid</h2>
+  <p class="description" id="layoutDescription">
+    A geometric image composition using rotated diamond shapes.
+  </p>
+
+  <div class="stats">
+    <div>Pattern: <strong id="patternNumber">01 / 50</strong></div>
+    <div>Images: <strong id="imageCount">16</strong></div>
+    <div>Layout: <strong>Responsive CSS Grid</strong></div>
+  </div>
+
+  <section class="gallery diamond" id="gallery"></section>
+
+  <div class="panel">
+    <h3>Explore all 50 grid patterns</h3>
+    <div class="pattern-buttons" id="patternButtons"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Grid Layout Information</h3>
+    <p id="layoutInfo">Diamond shapes create a geometric gallery.</p>
+    <p>Resize your browser to see how the responsive grid adapts.</p>
+  </div>
+</main>
+
+<footer>IMAGE GRID ALGORITHM LAB · HTML · CSS · JAVASCRIPT</footer>
+
+<script>
+// Free stock photography from Unsplash.
+const photos=[
+ "photo-1462331940025-496dfbfc7564",
+ "photo-1446776811953-b23d57bd21aa",
+ "photo-1451187580459-43490279c0fa",
+ "photo-1464822759023-fed622ff2c3b",
+ "photo-1500530855697-b586d89ba3ee",
+ "photo-1519681393784-d120267933ba",
+ "photo-1470770841072-f978cf4d019e",
+ "photo-1419242902214-272b3f66ee7a",
+ "photo-1465101162946-4377e57745c3",
+ "photo-1451187580459-43490279c0fa",
+ "photo-1500534623283-312aade485b7",
+ "photo-1518837695005-2083093ee35b",
+ "photo-1511497584788-876760111969",
+ "photo-1470071459604-3b5ec3a7fe05",
+ "photo-1519681393784-d120267933ba",
+ "photo-1462331940025-496dfbfc7564"
+];
+
+const patterns=[
+ ["Diamond Grid","diamond","Rotated diamond-shaped image tiles."],
+ ["Circle Grid","circle","Circular image gallery with rounded photography."],
+ ["Double Composition Grid","double","One large image and a second wide composition."],
+ ["3 Z-Index Grid","zthree","Three overlapping image layers using z-index."],
+ ["2 Z-Index Grid","ztwo","Two overlapping image layers."],
+ ["Window Grid","window","A large center window surrounded by smaller images."],
+ ["Scalable Grid","scalable","Small images on the left progressively grow toward the right."],
+ ["Mosaic Grid","mosaic","Large and small image tiles create a mosaic."],
+ ["Horizontal Grid","horizontal","Five-column horizontal composition."],
+ ["Vertical Grid","vertical","Tall vertical image arrangement."],
+ ["Staggered Grid","staggered","Alternating images with offset positioning."],
+ ["Focus Grid","focus","A dominant large image with supporting images."],
+ ["Brick Grid","brick","Asymmetrical brick-style gallery."],
+ ["Diagonal Grid","diagonal","Alternating vertical image offsets."],
+ ["Pyramid Grid","pyramid","A pyramid-like image arrangement."]
+];
+
+// Generate 35 additional patterns.
+const extraNames=[
+ "Classic Grid","Large Feature Grid","Four Corners","Center Focus",
+ "Wide Panorama","Tall Portraits","Checkerboard","Asymmetric Grid",
+ "Split Screen","Magazine Grid","Gallery Wall","Compact Grid",
+ "Large Tiles","Small Tiles","Alternating Grid","Double Columns",
+ "Triple Columns","Six Panel Grid","Nine Panel Grid","Film Strip",
+ "Landscape Grid","Portrait Grid","Offset Mosaic","Hero Gallery",
+ "Symmetric Grid","Layered Gallery","Floating Tiles","Balanced Grid",
+ "Editorial Grid","Photo Collection","Mixed Composition","Wide Center",
+ "Side Feature","Cluster Grid","Dynamic Grid"
+];
+
+extraNames.forEach((name,i)=>{
+ patterns.push([name,"extra"+i,"Responsive composition variation "+(i+16)+"."]);
+});
+
+let current=0;
+let labels=true;
+let imageOrder=[...photos];
+
+const gallery=document.getElementById("gallery");
+const select=document.getElementById("layoutSelect");
+const buttons=document.getElementById("patternButtons");
+
+// Create gallery images.
+function createGallery(){
+ gallery.innerHTML="";
+ imageOrder.forEach((photo,i)=>{
+  const tile=document.createElement("div");
+  tile.className="tile";
+  tile.innerHTML=`
+   <img loading="lazy"
+   src="https://images.unsplash.com/${photo}?auto=format&fit=crop&w=700&q=80"
+   alt="Space and nature stock photograph ${i+1}">
+   <span>IMAGE ${String(i+1).padStart(2,"0")}</span>`;
+  gallery.appendChild(tile);
+ });
+}
+
+// Build the 50 pattern selector.
+patterns.forEach((p,i)=>{
+ const option=document.createElement("option");
+ option.value=i;
+ option.textContent=String(i+1).padStart(2,"0")+" · "+p[0];
+ select.appendChild(option);
+
+ const btn=document.createElement("button");
+ btn.textContent=String(i+1).padStart(2,"0")+" · "+p[0];
+ btn.onclick=()=>applyLayout(i);
+ buttons.appendChild(btn);
+});
+
+// Apply the selected layout.
+function applyLayout(index){
+ current=index;
+ const pattern=patterns[index];
+
+ gallery.className="gallery";
+ gallery.classList.add(pattern[1]);
+
+ // Special CSS for additional generated patterns.
+ if(pattern[1].startsWith("extra")){
+  const variation=index-15;
+  gallery.style.gridTemplateColumns=
+   variation%3===0?"repeat(3,1fr)":
+   variation%3===1?"repeat(5,1fr)":"repeat(4,1fr)";
+
+  gallery.style.gridAutoRows=(110+(variation%5)*20)+"px";
+
+  [...gallery.children].forEach((tile,i)=>{
+   tile.style.gridColumn="";
+   tile.style.gridRow="";
+   tile.style.borderRadius="";
+   if(variation%4===0 && i===0){
+    tile.style.gridColumn="span 2";
+    tile.style.gridRow="span 2";
+   }
+   if(variation%4===1 && i%3===0){
+    tile.style.gridRow="span 2";
+   }
+   if(variation%4===2 && i%4===0){
+    tile.style.gridColumn="span 2";
+   }
+   if(variation%4===3){
+    tile.style.borderRadius=i%2===0?"50%":"8px";
+   }
+  });
+ }
+
+ document.getElementById("layoutName").textContent=pattern[0];
+ document.getElementById("layoutDescription").textContent=pattern[2];
+ document.getElementById("patternNumber").textContent=
+  String(index+1).padStart(2,"0")+" / 50";
+ document.getElementById("layoutInfo").textContent=
+  pattern[0]+": "+pattern[2];
+
+ select.value=index;
+
+ [...buttons.children].forEach((btn,i)=>{
+  btn.classList.toggle("active",i===index);
+ });
+
+ updateImageCount();
+}
+
+// Navigation controls.
+function nextLayout(){
+ applyLayout((current+1)%patterns.length);
+}
+function randomLayout(){
+ applyLayout(Math.floor(Math.random()*patterns.length));
+}
+function shuffleImages(){
+ imageOrder.sort(()=>Math.random()-.5);
+ createGallery();
+ applyLayout(current);
+}
+function toggleLabels(){
+ labels=!labels;
+ document.querySelectorAll(".tile span").forEach(label=>{
+  label.style.display=labels?"block":"none";
+ });
+}
+function updateImageCount(){
+ document.getElementById("imageCount").textContent=
+  gallery.querySelectorAll(".tile").length;
+}
+
+select.addEventListener("change",e=>{
+ applyLayout(Number(e.target.value));
+});
+
+// Start the gallery.
+createGallery();
+applyLayout(0);
+</script>
+</body>
+</html>
