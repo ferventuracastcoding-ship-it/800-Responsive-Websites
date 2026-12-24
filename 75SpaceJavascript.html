@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Javascript</title>
+
+<style>
+body {
+  background: #222;
+  color: #eee;
+  font-family: Arial, sans-serif;
+  padding: 25px;
+}
+
+h1 { color: #35d6c5; }
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 15px;
+}
+
+.card {
+  background: #303030;
+  border: 1px solid #267e78;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+h2 { color: #f3cf56; }
+
+p { line-height: 1.5; }
+
+button {
+  background: #168e83;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover { background: #20bbaa; }
+
+.output {
+  color: #54e6cf;
+  margin-top: 12px;
+  min-height: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>SPACE JAVASCRIPT</h1>
+<p>Five JavaScript examples exploring astronomical concepts.</p>
+
+<div class="container">
+
+  <div class="card">
+    <h2>1. Asteroid Belt</h2>
+    <p>Simulate asteroids orbiting the Sun.</p>
+    <button onclick="asteroidBelt()">Generate Asteroids</button>
+    <div class="output" id="asteroids"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. The Expanse</h2>
+    <p>Explore a fictional space civilization.</p>
+    <button onclick="expanse()">Explore Factions</button>
+    <div class="output" id="factions"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Kuiper Belt</h2>
+    <p>Generate icy objects beyond Neptune.</p>
+    <button onclick="kuiperBelt()">Discover Objects</button>
+    <div class="output" id="kuiper"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Oort Cloud</h2>
+    <p>Simulate distant comet discoveries.</p>
+    <button onclick="oortCloud()">Discover Comets</button>
+    <div class="output" id="oort"></div>
+  </div>
+
+  <div class="card">
+    <h2>5. Trojan Asteroids</h2>
+    <p>Explore Jupiter's Trojan asteroid groups.</p>
+    <button onclick="trojans()">Locate Trojans</button>
+    <div class="output" id="trojans"></div>
+  </div>
+
+</div>
+
+<script>
+
+// EXAMPLE 1: ASTEROID BELT
+function asteroidBelt() {
+  let asteroids = [];
+
+  for (let i = 1; i <= 10; i++) {
+    asteroids.push("Asteroid-" + i);
+  }
+
+  document.getElementById("asteroids").innerHTML =
+    asteroids.join("<br>");
+}
+
+// EXAMPLE 2: THE EXPANSE
+function expanse() {
+  const factions = [
+    "Earth",
+    "Mars",
+    "Outer Planets Alliance",
+    "Belters"
+  ];
+
+  document.getElementById("factions").innerHTML =
+    factions.map(faction => "🚀 " + faction).join("<br>");
+}
+
+// EXAMPLE 3: KUIPER BELT
+function kuiperBelt() {
+  const objects = [
+    "Pluto",
+    "Haumea",
+    "Makemake",
+    "Quaoar",
+    "Arrokoth"
+  ];
+
+  document.getElementById("kuiper").innerHTML =
+    objects.map(object => "❄️ " + object).join("<br>");
+}
+
+// EXAMPLE 4: OORT CLOUD
+function oortCloud() {
+  let comets = [];
+
+  for (let i = 1; i <= 5; i++) {
+    comets.push({
+      name: "Comet-" + i,
+      distance: Math.floor(Math.random() * 1000) + 100
+    });
+  }
+
+  document.getElementById("oort").innerHTML =
+    comets.map(comet =>
+      comet.name + " — " + comet.distance + " AU"
+    ).join("<br>");
+}
+
+// EXAMPLE 5: TROJAN ASTEROIDS
+function trojans() {
+  const groups = {
+    L4: ["Trojan-A", "Trojan-B", "Trojan-C"],
+    L5: ["Trojan-D", "Trojan-E", "Trojan-F"]
+  };
+
+  document.getElementById("trojans").innerHTML =
+    "<b>L4 Group:</b><br>" + groups.L4.join("<br>") +
+    "<br><br><b>L5 Group:</b><br>" + groups.L5.join("<br>");
+}
+
+</script>
+
+</body>
+</html>
