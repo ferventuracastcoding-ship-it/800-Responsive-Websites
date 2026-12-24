@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recovery and Healing</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #15191b;
+    color: #48d6c4;
+    font-family: monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 850px;
+    background: #202729;
+    border: 1px solid #397e76;
+    padding: 30px 15px;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: 0 0 30px #000;
+}
+
+h1 {
+    color: #e7c66b;
+    letter-spacing: 3px;
+}
+
+.ascii {
+    color: #48d6c4;
+    font-size: clamp(7px, 1.6vw, 13px);
+    line-height: 1.35;
+    white-space: pre;
+    overflow-x: auto;
+    display: inline-block;
+    text-align: left;
+}
+
+.message {
+    color: #f0d58a;
+    font-size: 19px;
+    line-height: 1.8;
+    margin-top: 25px;
+}
+
+.subtext {
+    color: #a5b8b5;
+    line-height: 1.8;
+}
+
+button {
+    margin-top: 20px;
+    padding: 13px 25px;
+    border: 1px solid #48d6c4;
+    background: #193c39;
+    color: white;
+    font-family: monospace;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+button:hover {
+    background: #28645c;
+}
+
+#affirmation {
+    color: #e7c66b;
+    margin-top: 20px;
+    min-height: 45px;
+}
+
+footer {
+    color: #718783;
+    margin-top: 25px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>RECOVERY PROTOCOL</h1>
+
+<pre class="ascii">
+       .       *       .
+          .  ______
+            /      \
+           /  HOPE  \
+          |          |
+          |  HEALING |
+          |          |
+           \        /
+            \______/
+                |
+          ______|______
+         /             \
+        /   STRENGTH    \
+       /_________________\
+              | |
+              | |
+             /   \
+            /_____\
+</pre>
+
+<div class="message">
+    I HOPE I RECOVER FROM MY PHYSICAL INJURIES.
+</div>
+
+<p class="subtext">
+    May every day bring renewed strength.<br>
+    May my body heal, my spirit remain strong,<br>
+    and my future be filled with better days.
+</p>
+
+<button onclick="newMessage()">
+    NEW WORDS OF ENCOURAGEMENT
+</button>
+
+<div id="affirmation">
+    ONE DAY AT A TIME. ONE STEP AT A TIME.
+</div>
+
+<footer>
+    RECOVERY • PATIENCE • STRENGTH • HOPE
+</footer>
+
+</div>
+
+<script>
+const messages = [
+    "I AM STRONGER THAN THIS DIFFICULT MOMENT.",
+    "MY RECOVERY IS WORTH THE PATIENCE.",
+    "I DESERVE REST, HEALING, AND PEACE.",
+    "EVERY SMALL STEP FORWARD MATTERS.",
+    "I HOPE FOR A HEALTHIER TOMORROW.",
+    "I WILL GIVE MYSELF TIME TO HEAL.",
+    "THERE IS STILL HOPE FOR BETTER DAYS."
+];
+
+function newMessage() {
+    const random = Math.floor(Math.random() * messages.length);
+
+    document.getElementById("affirmation").textContent =
+        messages[random];
+}
+</script>
+
+</body>
+</html>
