@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saturn Moon Exploration Laboratory</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#090f18;
+ color:#e5edf5;
+ font-family:Arial,sans-serif;
+}
+
+header{
+ padding:28px 15px;
+ text-align:center;
+ background:linear-gradient(120deg,#182b42,#352a35);
+ border-bottom:1px solid #526176;
+}
+
+header h1{
+ color:#e9c58a;
+ letter-spacing:3px;
+ margin:0 0 10px;
+}
+
+header p{color:#b1c1d0}
+
+.dashboard{
+ max-width:1450px;
+ margin:auto;
+ padding:18px;
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+ margin-bottom:18px;
+}
+
+.stat{
+ background:#172436;
+ padding:15px;
+ border:1px solid #344b65;
+ border-radius:8px;
+}
+
+.stat strong{
+ display:block;
+ color:#e9c58a;
+ margin-bottom:8px;
+}
+
+.moon-grid{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+ margin-bottom:20px;
+}
+
+.moon-button{
+ min-height:65px;
+}
+
+.moon-button.active{
+ background:#a77c4e;
+ border-color:#f0ce98;
+}
+
+button{
+ background:#1b3048;
+ color:#edf5ff;
+ border:1px solid #526781;
+ padding:12px;
+ border-radius:6px;
+ cursor:pointer;
+ font-weight:bold;
+}
+
+button:hover{
+ background:#9b7449;
+}
+
+.panel{
+ display:none;
+ background:#131f30;
+ border:1px solid #3b526b;
+ padding:16px;
+ border-radius:10px;
+}
+
+.panel.active{display:block}
+
+.panel h2{color:#e9c58a}
+
+canvas{
+ width:100%;
+ height:auto;
+ background:#070d17;
+ border:1px solid #384d66;
+ border-radius:8px;
+ display:block;
+}
+
+.controls{
+ display:flex;
+ flex-wrap:wrap;
+ gap:12px;
+ align-items:center;
+ margin:16px 0;
+}
+
+input[type=range]{
+ accent-color:#e9c58a;
+ width:130px;
+}
+
+.status{
+ color:#9eb2c8;
+ line-height:1.7;
+}
+
+.legend{
+ display:flex;
+ flex-wrap:wrap;
+ gap:15px;
+ color:#b4c2d2;
+ font-size:13px;
+ margin-top:12px;
+}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:#8495a8;
+}
+
+@media(max-width:750px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .moon-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>SATURN MOON LABORATORY</h1>
+<p>SEVEN SATURNIAN WORLDS / INTERACTIVE EXPLORATION</p>
+<p>NASA CASSINI-INSPIRED SCIENTIFIC VISUALIZATIONS</p>
+</header>
+
+<main class="dashboard">
+
+<section class="stats">
+ <div class="stat">
+  <strong>PLANET</strong>Saturn
+ </div>
+ <div class="stat">
+  <strong>MOONS IN LAB</strong>7
+ </div>
+ <div class="stat">
+  <strong>RENDERING</strong>HTML5 Canvas
+ </div>
+ <div class="stat">
+  <strong>ENGINE</strong>JavaScript
+ </div>
+</section>
+
+<h3>SELECT A MOON</h3>
+
+<nav class="moon-grid">
+ <button class="moon-button active" data-moon="enceladus">01 Enceladus</button>
+ <button class="moon-button" data-moon="mimas">02 Mimas</button>
+ <button class="moon-button" data-moon="rhea">03 Rhea</button>
+ <button class="moon-button" data-moon="dione">04 Dione</button>
+ <button class="moon-button" data-moon="iapetus">05 Iapetus</button>
+ <button class="moon-button" data-moon="hyperion">06 Hyperion</button>
+ <button class="moon-button" data-moon="tethys">07 Tethys</button>
+</nav>
+
+<!-- ENCELADUS -->
+
+<section class="panel active" id="enceladus">
+<h2>01 / Enceladus Geyser Simulator</h2>
+<p class="status">Explore the icy south pole and simulated water-ice geyser eruptions.</p>
+
+<canvas id="encCanvas" width="900" height="480"></canvas>
+
+<div class="controls">
+<button onclick="eruptEnceladus()">Trigger Geyser</button>
+<button onclick="toggle('enc')">Pause / Resume</button>
+<label>Geyser power
+<input type="range" id="geyserPower" min="1" max="10" value="6">
+</label>
+</div>
+<p class="status" id="encStatus">South polar geysers ready.</p>
+</section>
+
+<!-- MIMAS -->
+
+<section class="panel" id="mimas">
+<h2>02 / Mimas Crater Explorer</h2>
+<p class="status">Explore Mimas and its enormous Herschel impact crater.</p>
+
+<canvas id="mimasCanvas" width="900" height="480"></canvas>
+
+<div class="controls">
+<button onclick="generateMimas()">Generate Craters</button>
+<button onclick="toggle('mimas')">Pause / Resume</button>
+<label>Crater density
+<input type="range" id="craterDensity" min="5" max="70" value="30">
+</label>
+</div>
+<p class="status" id="mimasStatus">Herschel crater initialized.</p>
+</section>
+
+<!-- RHEA -->
+
+<section class="panel" id="rhea">
+<h2>03 / Rhea Surface Visualizer</h2>
+<p class="status">Generate icy terrain, impact craters, and surface features.</p>
+
+<canvas id="rheaCanvas" width="900" height="480"></canvas>
+
+<div class="controls">
+<button onclick="generateRhea()">Regenerate Surface</button>
+<button onclick="toggle('rhea')">Pause / Resume</button>
+<label>Surface detail
+<input type="range" id="rheaDetail" min="10" max="100" value="50">
+</label>
+</div>
+<p class="status" id="rheaStatus">Rhea terrain initialized.</p>
+</section>
+
+<!-- DIONE -->
+
+<section class="panel" id="dione">
+<h2>04 / Dione Terrain Explorer</h2>
+<p class="status">Investigate ice cliffs, fractures, ridges, and craters.</p>
+
+<canvas id="dioneCanvas" width="900" height="480"></canvas>
+
+<div class="controls">
+<button onclick="generateDione()">Generate Terrain</button>
+<button onclick="toggle('dione')">Pause / Resume</button>
+<label>Fracture density
+<input type="range" id="fractureDensity" min="5" max="60" value="25">
+</label>
+</div>
+<p class="status" id="dioneStatus">Dione terrain initialized.</p>
+</section>
+
+<!-- IAPETUS -->
+
+<section class="panel" id="iapetus">
+<h2>05 / Iapetus Two-Tone Explorer</h2>
+<p class="status">Visualize the dramatic contrast between the dark leading hemisphere and brighter trailing hemisphere.</p>
+
+<canvas id="iapetusCanvas" width="900" height="480"></canvas>
+
+<div class="controls">
+<button onclick="generateIapetus()">Refresh Planet</button>
+<button onclick="toggle('iapetus')">Pause / Resume</button>
+<label>Rotation speed
+<input type="range" id="iapetusSpeed" min="1" max="10" value="4">
+</label>
+</div>
+<p class="status" id="iapetusStatus">Two-tone model initialized.</p>
+</section>
+
+<!-- HYPERION -->
+
+<section class="panel" id="hyperion">
+<h2>06 / Hyperion Rotation Simulator</h2>
+<p class="status">An irregular, porous-looking moon with an animated chaotic tumble approximation.</p>
+
+<canvas id="hyperionCanvas" width="900" height="480"></canvas>
+
+<div class="controls">
+<button onclick="toggle('hyperion')">Pause / Resume</button>
+<button onclick="changeHyperion()">Randomize Rotation</button>
+<label>Rotation speed
+<input type="range" id="hyperionSpeed" min="1" max="10" value="5">
+</label>
+</div>
+<p class="status" id="hyperionStatus">Rotation simulation active.</p>
+</section>
+
+<!-- TETHYS -->
+
+<section class="panel" id="tethys">
+<h2>07 / Tethys Orbit Explorer</h2>
+<p class="status">Observe Tethys orbiting Saturn with orbital trail and animated position.</p>
+
+<canvas id="tethysCanvas" width="900" height="480"></canvas>
+
+<div class="controls">
+<button onclick="toggle('tethys')">Pause / Resume</button>
+<button onclick="resetTethys()">Reset Orbit</button>
+<label>Orbital speed
+<input type="range" id="orbitSpeed" min="1" max="10" value="4">
+</label>
+</div>
+<p class="status" id="tethysStatus">Tethys orbital simulation active.</p>
+</section>
+
+</main>
+
+<footer>
+SATURN EXPLORATION LABORATORY
+<br>Seven Moons • Seven Simulations • One JavaScript Engine
+</footer>
+
+<script>
+
+// ==========================================
+// SHARED UTILITIES
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+const ctx = id => $(id).getContext("2d");
+
+const running = {
+ enc:true,
+ mimas:true,
+ rhea:true,
+ dione:true,
+ iapetus:true,
+ hyperion:true,
+ tethys:true
+};
+
+function toggle(name){
+ running[name]=!running[name];
+}
+
+function rand(min,max){
+ return Math.random()*(max-min)+min;
+}
+
+function disk(c,x,y,r,color){
+ c.beginPath();
+ c.arc(x,y,r,0,Math.PI*2);
+ c.fillStyle=color;
+ c.fill();
+}
+
+function stars(c){
+ for(let i=0;i<130;i++){
+  disk(c,rand(0,900),rand(0,480),rand(.5,1.8),"#b7c9df");
+ }
+}
+
+function moonBackground(c){
+ c.fillStyle="#080f1c";
+ c.fillRect(0,0,900,480);
+ stars(c);
+}
+
+function moonLabel(c,text){
+ c.fillStyle="white";
+ c.font="17px Arial";
+ c.fillText(text,22,30);
+}
+
+function sphere(c,x,y,r,colors){
+ const g=c.createRadialGradient(
+ x-r*.35,y-r*.4,2,x,y,r
+ );
+ colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));
+ disk(c,x,y,r,g);
+}
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
+document.querySelectorAll(".moon-button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".moon-button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  button.classList.add("active");
+  $(button.dataset.moon).classList.add("active");
+ });
+});
+
+// ==========================================
+// 1. ENCELADUS GEYSERS
+// ==========================================
+
+const enc=ctx("encCanvas");
+let geysers=[];
+let encPhase=0;
+
+function eruptEnceladus(){
+ const power=Number($("geyserPower").value);
+ for(let i=0;i<power*35;i++){
+  geysers.push({
+   x:450+rand(-30,30),
+   y:320,
+   vx:rand(-2.5,2.5),
+   vy:rand(-8,-3),
+   life:rand(50,110)
+  });
+ }
+ $("encStatus").textContent="GEYSER ERUPTION! Ice particles released.";
+}
+
+function drawEnceladus(){
+ moonBackground(enc);
+
+ sphere(enc,450,285,145,["#ffffff","#bce9ed","#648d9e"]);
+
+ // Surface fractures
+ enc.strokeStyle="#668a99";
+ for(let i=0;i<13;i++){
+  enc.beginPath();
+  enc.moveTo(380+i*12,380);
+  enc.lineTo(420+i*10,345);
+  enc.lineTo(450+i*9,390);
+  enc.stroke();
+ }
+
+ // Geyser source
+ disk(enc,450,400,15,"#6dddf4");
+
+ geysers.forEach(p=>{
+  disk(enc,p.x,p.y,rand(2,4),"#baf5ff");
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.vy+=.08;
+  p.life--;
+ });
+
+ geysers=geysers.filter(p=>p.life>0);
+
+ encPhase+=.03;
+ moonLabel(enc,"ENCELADUS / SOUTH POLAR GEYSERS");
+}
+
+// ==========================================
+// 2. MIMAS CRATER EXPLORER
+// ==========================================
+
+const mim=ctx("mimasCanvas");
+
+function generateMimas(){
+ moonBackground(mim);
+
+ sphere(mim,450,260,180,["#cbd3d7","#747e85","#313b46"]);
+
+ // Herschel crater
+ disk(mim,465,245,75,"#27333d");
+
+ mim.beginPath();
+ mim.arc(465,245,75,0,Math.PI*2);
+ mim.strokeStyle="#dce3e5";
+ mim.lineWidth=9;
+ mim.stroke();
+
+ disk(mim,465,245,18,"#606d77");
+
+ const density=Number($("craterDensity").value);
+
+ for(let i=0;i<density;i++){
+  const a=rand(0,Math.PI*2);
+  const r=rand(0,155);
+  const x=450+Math.cos(a)*r;
+  const y=260+Math.sin(a)*r;
+  const size=rand(4,16);
+
+  if(Math.hypot(x-465,y-245)<82) continue;
+
+  disk(mim,x,y,size,"#59656d");
+
+  mim.beginPath();
+  mim.arc(x,y,size,Math.PI,Math.PI*2);
+  mim.strokeStyle="#d7e1e4";
+  mim.stroke();
+ }
+
+ moonLabel(mim,"MIMAS / HERSCHEL CRATER");
+ $("mimasStatus").textContent=
+ "Crater count setting: "+density;
+}
+
+// ==========================================
+// 3. RHEA SURFACE
+// ==========================================
+
+const rhe=ctx("rheaCanvas");
+
+function generateRhea(){
+ moonBackground(rhe);
+
+ sphere(rhe,450,265,180,["#f1f1e8","#c0c6c4","#697c83"]);
+
+ const detail=Number($("rheaDetail").value);
+
+ for(let i=0;i<detail*2;i++){
+  const x=rand(275,625);
+  const y=rand(85,445);
+  const r=rand(3,17);
+
+  disk(rhe,x,y,r,"rgba(75,91,99,.55)");
+
+  rhe.beginPath();
+  rhe.arc(x,y,r,Math.PI,Math.PI*2);
+  rhe.strokeStyle="#e3ecec";
+  rhe.stroke();
+ }
+
+ // Ice ridges
+ rhe.strokeStyle="#e5f4f6";
+ rhe.lineWidth=2;
+
+ for(let i=0;i<10;i++){
+  rhe.beginPath();
+  let x=300;
+  let y=rand(180,350);
+  rhe.moveTo(x,y);
+
+  for(let j=0;j<10;j++){
+   x+=30;
+   y+=rand(-15,15);
+   rhe.lineTo(x,y);
+  }
+  rhe.stroke();
+ }
+
+ moonLabel(rhe,"RHEA / ICY CRATERED TERRAIN");
+
+ $("rheaStatus").textContent=
+ "Surface detail: "+detail;
+}
+
+// ==========================================
+// 4. DIONE TERRAIN
+// ==========================================
+
+const dio=ctx("dioneCanvas");
+
+function generateDione(){
+ moonBackground(dio);
+
+ sphere(dio,450,260,180,["#f2f0e8","#b9c4c6","#596b79"]);
+
+ const fractures=Number($("fractureDensity").value);
+
+ // Fracture networks
+ for(let i=0;i<fractures;i++){
+  dio.beginPath();
+
+  let x=rand(280,620);
+  let y=rand(100,400);
+
+  dio.moveTo(x,y);
+
+  for(let j=0;j<5;j++){
+   x+=rand(-30,30);
+   y+=rand(-20,20);
+   dio.lineTo(x,y);
+  }
+
+  dio.strokeStyle="rgba(239,250,255,.7)";
+  dio.lineWidth=rand(1,3);
+  dio.stroke();
+ }
+
+ // Craters
+ for(let i=0;i<25;i++){
+  const x=rand(300,600);
+  const y=rand(110,400);
+  const r=rand(4,15);
+
+  disk(dio,x,y,r,"#788995");
+ }
+
+ moonLabel(dio,"DIONE / ICE FRACTURE MAP");
+
+ $("dioneStatus").textContent=
+ "Fracture density: "+fractures;
+}
+
+// ==========================================
+// 5. IAPETUS TWO-TONE MODEL
+// ==========================================
+
+const iap=ctx("iapetusCanvas");
+let iapAngle=0;
+
+function generateIapetus(){
+
+ moonBackground(iap);
+
+ iapAngle+=Number($("iapetusSpeed").value)*.008;
+
+ const x=450;
+ const y=260;
+ const r=175;
+
+ iap.save();
+ iap.translate(x,y);
+ iap.rotate(iapAngle);
+
+ // Dark hemisphere
+ iap.beginPath();
+ iap.arc(0,0,r,Math.PI/2,Math.PI*1.5);
+ iap.closePath();
+ iap.fillStyle="#40352c";
+ iap.fill();
+
+ // Bright hemisphere
+ iap.beginPath();
+ iap.arc(0,0,r,-Math.PI/2,Math.PI/2);
+ iap.closePath();
+ iap.fillStyle="#e1ded0";
+ iap.fill();
+
+ // Equatorial ridge
+ iap.beginPath();
+ iap.moveTo(-5,-r);
+ iap.lineTo(8,-r*.7);
+ iap.lineTo(8,r*.7);
+ iap.lineTo(-5,r);
+ iap.strokeStyle="#8e8171";
+ iap.lineWidth=8;
+ iap.stroke();
+
+ iap.restore();
+
+ moonLabel(iap,"IAPETUS / TWO-TONE SURFACE");
+
+ $("iapetusStatus").textContent=
+ "Rotation setting: "+$("iapetusSpeed").value;
+}
+
+// ==========================================
+// 6. HYPERION ROTATION
+// ==========================================
+
+const hyp=ctx("hyperionCanvas");
+let hypAngle=0;
+let hypSpeed=1;
+
+function changeHyperion(){
+ hypSpeed=rand(.5,3);
+ $("hyperionStatus").textContent=
+ "New chaotic rotation rate: "+hypSpeed.toFixed(2);
+}
+
+function drawHyperion(){
+
+ moonBackground(hyp);
+
+ const speed=Number($("hyperionSpeed").value);
+ hypAngle+=hypSpeed*speed*.001;
+
+ hyp.save();
+ hyp.translate(450,250);
+ hyp.rotate(hypAngle);
+
+ // Irregular body
+ hyp.beginPath();
+
+ for(let i=0;i<=36;i++){
+  const a=i/36*Math.PI*2;
+  const r=125+Math.sin(a*5)*19+Math.cos(a*8)*12;
+  const x=Math.cos(a)*r;
+  const y=Math.sin(a)*r;
+
+  if(i===0)hyp.moveTo(x,y);
+  else hyp.lineTo(x,y);
+ }
+
+ hyp.closePath();
+
+ hyp.fillStyle="#9b856d";
+ hyp.fill();
+ hyp.strokeStyle="#d3bea2";
+ hyp.stroke();
+
+ // Porous craters
+ for(let i=0;i<60;i++){
+  const x=rand(-100,100);
+  const y=rand(-100,100);
+
+  disk(hyp,x,y,rand(2,10),"#584b41");
+ }
+
+ hyp.restore();
+
+ moonLabel(hyp,"HYPERION / CHAOTIC TUMBLING");
+
+}
+
+// ==========================================
+// 7. TETHYS ORBIT
+// ==========================================
+
+const tet=ctx("tethysCanvas");
+let orbitAngle=0;
+let trail=[];
+
+function resetTethys(){
+ orbitAngle=0;
+ trail=[];
+}
+
+function drawTethys(){
+
+ moonBackground(tet);
+
+ const cx=450;
+ const cy=240;
+
+ // Saturn
+ sphere(tet,cx,cy,70,["#f0d3a2","#bd9b69","#765b42"]);
+
+ // Rings
+ tet.save();
+ tet.translate(cx,cy);
+ tet.scale(1,.3);
+
+ tet.beginPath();
+ tet.arc(0,0,120,0,Math.PI*2);
+ tet.strokeStyle="#ddc59c";
+ tet.lineWidth=22;
+ tet.stroke();
+
+ tet.beginPath();
+ tet.arc(0,0,155,0,Math.PI*2);
+ tet.strokeStyle="#a88b65";
+ tet.lineWidth=10;
+ tet.stroke();
+
+ tet.restore();
+
+ // Orbit
+ tet.beginPath();
+ tet.ellipse(cx,cy,300,145,0,0,Math.PI*2);
+ tet.strokeStyle="#52728e";
+ tet.setLineDash([6,8]);
+ tet.stroke();
+ tet.setLineDash([]);
+
+ orbitAngle+=Number($("orbitSpeed").value)*.002;
+
+ const x=cx+300*Math.cos(orbitAngle);
+ const y=cy+145*Math.sin(orbitAngle);
+
+ trail.push({x,y});
+ if(trail.length>100)trail.shift();
+
+ // Trail
+ tet.beginPath();
+ trail.forEach((p,i)=>{
+  if(i===0)tet.moveTo(p.x,p.y);
+  else tet.lineTo(p.x,p.y);
+ });
+
+ tet.strokeStyle="#7bd9ed";
+ tet.lineWidth=2;
+ tet.stroke();
+
+ // Tethys
+ sphere(tet,x,y,20,["#f4f4ec","#b9c5c8","#657783"]);
+
+ moonLabel(tet,"TETHYS / ORBITAL SIMULATOR");
+
+ $("tethysStatus").textContent=
+ "Orbital speed: "+$("orbitSpeed").value;
+}
+
+// ==========================================
+// MASTER ANIMATION LOOP
+// ==========================================
+
+function animate(){
+
+ if(running.enc)drawEnceladus();
+
+ if(running.iapetus){
+  generateIapetus();
+ }
+
+ if(running.hyperion){
+  drawHyperion();
+ }
+
+ if(running.tethys){
+  drawTethys();
+ }
+
+ requestAnimationFrame(animate);
+}
+
+// ==========================================
+// INITIALIZE ALL MOONS
+// ==========================================
+
+generateMimas();
+generateRhea();
+generateDione();
+generateIapetus();
+
+animate();
+
+</script>
+</body>
+</html>
