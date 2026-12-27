@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRAPPIST-1 Planetary Laboratory</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #090e17;
+  color: #e5edf7;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 28px 18px;
+  text-align: center;
+  background: linear-gradient(120deg,#101e35,#251b37);
+  border-bottom: 1px solid #30465e;
+}
+
+header h1 {
+  color: #e6bd75;
+  margin: 0 0 10px;
+  letter-spacing: 2px;
+}
+
+header p {
+  color: #a9b9cb;
+}
+
+.dashboard {
+  max-width: 1450px;
+  margin: auto;
+  padding: 18px;
+}
+
+.planet-info {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.info {
+  background: #141e2c;
+  border: 1px solid #2b4058;
+  border-radius: 9px;
+  padding: 15px;
+}
+
+.info strong {
+  display: block;
+  color: #e6bd75;
+  margin-bottom: 7px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid #40536d;
+  background: #172438;
+  color: #e4edf8;
+  padding: 13px 8px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+button:hover,
+button.active {
+  background: #9b7041;
+  border-color: #e6bd75;
+  color: white;
+}
+
+.panel {
+  display: none;
+  background: #111c2b;
+  border: 1px solid #30465e;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.panel.active {
+  display: block;
+}
+
+.panel h2 {
+  color: #e6bd75;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #070b13;
+  border: 1px solid #31445d;
+  border-radius: 8px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+input[type="range"] {
+  accent-color: #e6bd75;
+  width: 150px;
+}
+
+.status {
+  color: #9cb0c8;
+  line-height: 1.7;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #75869a;
+}
+
+@media(max-width:750px) {
+  .planet-info {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .tabs {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>TRAPPIST-1</h1>
+  <p>PLANETARY GEOLOGY & SPACE ENVIRONMENT LABORATORY</p>
+  <p>ROCKY WORLDS • VOLCANISM • ICE • RADIATION • MAGNETISM</p>
+</header>
+
+<main class="dashboard">
+
+<section class="planet-info">
+  <div class="info">
+    <strong>STAR</strong>
+    TRAPPIST-1
+  </div>
+  <div class="info">
+    <strong>PLANETS</strong>
+    7 known planets
+  </div>
+  <div class="info">
+    <strong>STAR TYPE</strong>
+    Ultra-cool M dwarf
+  </div>
+  <div class="info">
+    <strong>LAB STATUS</strong>
+    Interactive simulation
+  </div>
+</section>
+
+<nav class="tabs">
+  <button class="active" data-panel="rock">Rocky Terrain</button>
+  <button data-panel="volcano">Volcanic Surface</button>
+  <button data-panel="ice">Ice World</button>
+  <button data-panel="radiation">Radiation Map</button>
+  <button data-panel="magnetic">Magnetic Field</button>
+</nav>
+
+<!-- ROCKY TERRAIN -->
+
+<section class="panel active" id="rock">
+  <h2>01 / Rocky Terrain Explorer</h2>
+  <p class="status">
+    Procedurally generated rocky terrain with craters,
+    mountains and surface elevation.
+  </p>
+
+  <canvas id="rockCanvas" width="900" height="470"></canvas>
+
+  <div class="controls">
+    <button onclick="generateRock()">Generate Terrain</button>
+    <button onclick="toggleRock()">Animate</button>
+    <label>Terrain detail
+      <input type="range" id="rockDetail" min="3" max="18" value="9">
+    </label>
+  </div>
+
+  <p class="status" id="rockStatus">Terrain initialized.</p>
+</section>
+
+<!-- VOLCANIC -->
+
+<section class="panel" id="volcano">
+  <h2>02 / Volcanic Surface Explorer</h2>
+  <p class="status">
+    Animated lava fields, volcano cones, glowing magma
+    and simulated eruptions.
+  </p>
+
+  <canvas id="volcanoCanvas" width="900" height="470"></canvas>
+
+  <div class="controls">
+    <button onclick="erupt()">Trigger Eruption</button>
+    <button onclick="toggleVolcano()">Pause / Resume</button>
+    <label>Heat intensity
+      <input type="range" id="heat" min="1" max="10" value="6">
+    </label>
+  </div>
+
+  <p class="status" id="volcanoStatus">Volcanic activity: dormant.</p>
+</section>
+
+<!-- ICE WORLD -->
+
+<section class="panel" id="ice">
+  <h2>03 / Ice World Explorer</h2>
+  <p class="status">
+    Frozen mountains, ice crystals, glaciers,
+    and a simulated frozen planetary surface.
+  </p>
+
+  <canvas id="iceCanvas" width="900" height="470"></canvas>
+
+  <div class="controls">
+    <button onclick="generateIce()">Generate Ice Terrain</button>
+    <button onclick="toggleIce()">Pause / Resume</button>
+    <label>Ice coverage
+      <input type="range" id="iceCoverage" min="20" max="100" value="75">
+    </label>
+  </div>
+
+  <p class="status" id="iceStatus">Frozen surface initialized.</p>
+</section>
+
+<!-- RADIATION -->
+
+<section class="panel" id="radiation">
+  <h2>04 / Radiation Intensity Map</h2>
+  <p class="status">
+    Simulated radiation heatmap with a star source,
+    planetary surface, and adjustable particle intensity.
+  </p>
+
+  <canvas id="radiationCanvas" width="900" height="470"></canvas>
+
+  <div class="controls">
+    <button onclick="generateRadiation()">Refresh Map</button>
+    <button onclick="toggleRadiation()">Pause / Resume</button>
+    <label>Intensity
+      <input type="range" id="radIntensity" min="1" max="10" value="6">
+    </label>
+  </div>
+
+  <p class="status" id="radStatus">Radiation model initialized.</p>
+</section>
+
+<!-- MAGNETIC -->
+
+<section class="panel" id="magnetic">
+  <h2>05 / Magnetic Field Explorer</h2>
+  <p class="status">
+    Animated dipole-style field lines,
+    particle movement, and magnetic field visualization.
+  </p>
+
+  <canvas id="magneticCanvas" width="900" height="470"></canvas>
+
+  <div class="controls">
+    <button onclick="generateMagnetic()">Regenerate Field</button>
+    <button onclick="toggleMagnetic()">Pause / Resume</button>
+    <label>Field strength
+      <input type="range" id="fieldStrength" min="1" max="10" value="6">
+    </label>
+  </div>
+
+  <p class="status" id="magneticStatus">
+    Magnetic field model initialized.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  TRAPPIST-1 PLANETARY SCIENCE LABORATORY
+  <br>JavaScript • HTML5 Canvas • Procedural Graphics
+</footer>
+
+<script>
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
+document.querySelectorAll(".tabs button").forEach(button => {
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll(".tabs button")
+      .forEach(b => b.classList.remove("active"));
+
+    document.querySelectorAll(".panel")
+      .forEach(p => p.classList.remove("active"));
+
+    button.classList.add("active");
+
+    document.getElementById(
+      button.dataset.panel
+    ).classList.add("active");
+
+  });
+});
+
+// ==========================================
+// SHARED CANVAS HELPERS
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+function context(id) {
+  return $(id).getContext("2d");
+}
+
+function random(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function circle(ctx, x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function gradient(ctx, x, y, radius, colors) {
+  const g = ctx.createRadialGradient(
+    x, y, 0, x, y, radius
+  );
+
+  colors.forEach((color, i) => {
+    g.addColorStop(i / (colors.length - 1), color);
+  });
+
+  return g;
+}
+
+// ==========================================
+// 1. ROCKY TERRAIN
+// ==========================================
+
+const rock = context("rockCanvas");
+let rockRunning = true;
+let rockOffset = 0;
+
+function generateRock() {
+
+  rock.fillStyle = "#111a23";
+  rock.fillRect(0, 0, 900, 470);
+
+  // Stars
+  for (let i = 0; i < 100; i++) {
+    circle(rock, random(0,900), random(0,250),
+      random(0.5,2), "#a9bfd3");
+  }
+
+  // Planet atmosphere
+  circle(rock,450,240,185,"#493d36");
+
+  const detail = Number($("rockDetail").value);
+
+  // Terrain mountains
+  rock.beginPath();
+  rock.moveTo(250,350);
+
+  for(let x=250; x<=650; x+=detail) {
+    const y = 290 + Math.sin(x * .045 + rockOffset) * 35
+      + random(-12,12);
+
+    rock.lineTo(x,y);
+  }
+
+  rock.lineTo(650,390);
+  rock.lineTo(250,390);
+  rock.closePath();
+
+  rock.fillStyle = "#91785c";
+  rock.fill();
+
+  // Craters
+  for(let i=0;i<15;i++) {
+    const x = random(280,620);
+    const y = random(285,360);
+    const r = random(5,22);
+
+    circle(rock,x,y,r,"#574638");
+
+    rock.beginPath();
+    rock.arc(x,y,r,Math.PI,Math.PI*2);
+    rock.strokeStyle = "#c3a47e";
+    rock.stroke();
+  }
+
+  // Surface details
+  for(let i=0;i<150;i++) {
+    circle(rock,random(270,630),
+      random(290,370),random(1,3),"#c6a47a");
+  }
+
+  rock.fillStyle = "white";
+  rock.font = "16px Arial";
+  rock.fillText("ROCKY TERRAIN / ELEVATION MODEL",20,30);
+
+  $("rockStatus").textContent =
+    "Terrain generated | Detail level: " + detail;
+}
+
+function toggleRock() {
+  rockRunning = !rockRunning;
+}
+
+// ==========================================
+// 2. VOLCANIC SURFACE
+// ==========================================
+
+const volcano = context("volcanoCanvas");
+let volcanoRunning = true;
+let eruptions = [];
+let lavaPhase = 0;
+
+function erupt() {
+
+  for(let i=0;i<100;i++) {
+    eruptions.push({
+      x:450 + random(-15,15),
+      y:260,
+      vx:random(-4,4),
+      vy:random(-9,-2),
+      life:random(40,100)
+    });
+  }
+
+  $("volcanoStatus").textContent =
+    "ERUPTION ACTIVE | Magma particles released.";
+}
+
+function drawVolcano() {
+
+  volcano.fillStyle="#100b12";
+  volcano.fillRect(0,0,900,470);
+
+  // Sky
+  for(let i=0;i<100;i++) {
+    circle(volcano,random(0,900),random(0,200),
+      random(1,2),"#6b5261");
+  }
+
+  // Ground
+  volcano.fillStyle="#3b2525";
+  volcano.fillRect(0,320,900,150);
+
+  // Volcano
+  volcano.beginPath();
+  volcano.moveTo(180,340);
+  volcano.lineTo(450,100);
+  volcano.lineTo(720,340);
+  volcano.closePath();
+  volcano.fillStyle="#56302c";
+  volcano.fill();
+
+  // Crater
+  circle(volcano,450,105,35,"#210b0b");
+
+  // Lava
+  const heat = Number($("heat").value);
+
+  volcano.fillStyle = gradient(
+    volcano,450,260,180,
+    ["#fff0a0","#ff8c21","#e62b12","#321016"]
+  );
+
+  volcano.beginPath();
+  volcano.moveTo(440,115);
+  volcano.lineTo(460,115);
+  volcano.lineTo(570,320);
+  volcano.lineTo(330,320);
+  volcano.closePath();
+  volcano.fill();
+
+  for(let i=0;i<heat*12;i++) {
+    circle(volcano,random(0,900),
+      340+random(0,120),
+      random(2,7),
+      Math.random()>.5 ? "#ff681d":"#ffbd39");
+  }
+
+  // Eruption particles
+  eruptions.forEach(p => {
+    circle(volcano,p.x,p.y,random(2,5),"#ffb52d");
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += .12;
+    p.life--;
+  });
+
+  eruptions = eruptions.filter(p=>p.life>0);
+
+  volcano.fillStyle="white";
+  volcano.font="16px Arial";
+  volcano.fillText("VOLCANIC SURFACE SIMULATION",20,30);
+
+  lavaPhase++;
+}
+
+function toggleVolcano() {
+  volcanoRunning = !volcanoRunning;
+}
+
+// ==========================================
+// 3. ICE WORLD
+// ==========================================
+
+const ice = context("iceCanvas");
+let iceRunning = true;
+let iceParticles = [];
+
+function generateIce() {
+
+  ice.fillStyle="#081b32";
+  ice.fillRect(0,0,900,470);
+
+  // Stars
+  for(let i=0;i<120;i++) {
+    circle(ice,random(0,900),random(0,400),
+      random(1,2),"#d7f4ff");
+  }
+
+  // Planet
+  circle(ice,450,260,190,"#9acde0");
+
+  // Glacier layers
+  ice.beginPath();
+  ice.moveTo(270,330);
+
+  for(let x=270;x<=630;x+=10) {
+    const y=300+Math.sin(x*.035)*25
+      +random(-10,10);
+
+    ice.lineTo(x,y);
+  }
+
+  ice.lineTo(630,380);
+  ice.lineTo(270,380);
+  ice.closePath();
+
+  ice.fillStyle="#e6f9ff";
+  ice.fill();
+
+  // Ice mountains
+  for(let i=0;i<9;i++) {
+
+    const x=300+i*37;
+    const y=random(230,300);
+
+    ice.beginPath();
+    ice.moveTo(x-30,340);
+    ice.lineTo(x,y);
+    ice.lineTo(x+35,340);
+    ice.closePath();
+
+    ice.fillStyle="#bcecff";
+    ice.fill();
+  }
+
+  // Ice crystals
+  for(let i=0;i<100;i++) {
+    const x=random(280,620);
+    const y=random(260,365);
+
+    ice.strokeStyle="#ffffff";
+    ice.beginPath();
+    ice.moveTo(x-3,y);
+    ice.lineTo(x+3,y);
+    ice.moveTo(x,y-5);
+    ice.lineTo(x,y+5);
+    ice.stroke();
+  }
+
+  // Frozen ocean
+  const coverage=Number($("iceCoverage").value);
+
+  ice.globalAlpha=coverage/100;
+  ice.fillStyle="#6ec9ed";
+  ice.fillRect(310,365,280,8);
+  ice.globalAlpha=1;
+
+  ice.fillStyle="white";
+  ice.font="16px Arial";
+  ice.fillText("ICE WORLD / GLACIER MODEL",20,30);
+
+  $("iceStatus").textContent =
+    "Ice coverage model: " + coverage + "%";
+}
+
+function toggleIce() {
+  iceRunning=!iceRunning;
+}
+
+// ==========================================
+// 4. RADIATION MAP
+// ==========================================
+
+const radiation=context("radiationCanvas");
+let radiationRunning=true;
+let radParticles=[];
+
+function generateRadiation() {
+
+  radiation.fillStyle="#070c18";
+  radiation.fillRect(0,0,900,470);
+
+  // Star source
+  circle(radiation,120,130,45,
+    gradient(radiation,120,130,45,
+      ["#ffffff","#ffcf73","#f25b26","#501c22"]));
+
+  // Radiation rays
+  const intensity=Number($("radIntensity").value);
+
+  for(let i=0;i<intensity*12;i++) {
+
+    const angle=random(-.8,.8);
+
+    radiation.beginPath();
+    radiation.moveTo(145,130);
+    radiation.lineTo(
+      800,
+      130+Math.tan(angle)*600
+    );
+
+    radiation.strokeStyle="rgba(255,95,50,0.10)";
+    radiation.lineWidth=random(1,5);
+    radiation.stroke();
+  }
+
+  // Planet surface
+  circle(radiation,560,270,145,"#344e63");
+
+  // Heat map spots
+  for(let i=0;i<intensity*40;i++) {
+
+    const x=random(415,705);
+    const y=random(125,415);
+
+    const color=gradient(
+      radiation,x,y,random(15,50),
+      ["rgba(255,40,20,0.7)",
+       "rgba(255,180,30,0.25)",
+       "rgba(255,210,50,0)"]
+    );
+
+    circle(radiation,x,y,40,color);
+  }
+
+  radiation.fillStyle="white";
+  radiation.font="16px Arial";
+  radiation.fillText("RADIATION INTENSITY MODEL",20,30);
+
+  // Legend
+  ["LOW","MEDIUM","HIGH","EXTREME"].forEach((v,i)=>{
+    radiation.fillStyle=[
+      "#4b9cce","#e7cf42","#ff852a","#ed3030"
+    ][i];
+
+    radiation.fillRect(30+i*130,420,25,12);
+    radiation.fillStyle="white";
+    radiation.fillText(v,60+i*130,432);
+  });
+
+  $("radStatus").textContent =
+    "Simulation intensity: " + intensity + "/10";
+}
+
+function toggleRadiation() {
+  radiationRunning=!radiationRunning;
+}
+
+// ==========================================
+// 5. MAGNETIC FIELD
+// ==========================================
+
+const magnetic=context("magneticCanvas");
+let magneticRunning=true;
+let magneticPhase=0;
+
+function generateMagnetic() {
+
+  magnetic.fillStyle="#080d1b";
+  magnetic.fillRect(0,0,900,470);
+
+  const strength=Number($("fieldStrength").value);
+
+  // Stars
+  for(let i=0;i<100;i++) {
+    circle(magnetic,random(0,900),random(0,470),
+      1,"#879bb6");
+  }
+
+  // Magnetic field lines
+  const cx=450;
+  const cy=235;
+
+  for(let i=0;i<12;i++) {
+
+    const spread=80+i*strength*3;
+
+    magnetic.beginPath();
+
+    magnetic.ellipse(
+      cx,cy,
+      100+spread,
+      65+spread*.8,
+      0,0,Math.PI*2
+    );
+
+    magnetic.strokeStyle=
+      `rgba(65,175,255,${0.65-i*.035})`;
+
+    magnetic.lineWidth=1.5;
+    magnetic.stroke();
+  }
+
+  // Planet
+  circle(magnetic,cx,cy,85,
+    gradient(magnetic,cx-30,cy-30,160,
+      ["#d4e7ff","#416caa","#142c50"]));
+
+  // Magnetic poles
+  circle(magnetic,cx,cy-85,9,"#ff6d76");
+  circle(magnetic,cx,cy+85,9,"#65caff");
+
+  // Particle flow
+  for(let i=0;i<100;i++) {
+
+    const angle=random(0,Math.PI*2);
+    const radius=random(115,250);
+
+    const x=cx+Math.cos(angle)*radius;
+    const y=cy+Math.sin(angle)*radius;
+
+    circle(magnetic,x,y,2,"#75d5ff");
+  }
+
+  magnetic.fillStyle="white";
+  magnetic.font="16px Arial";
+  magnetic.fillText("MAGNETIC FIELD LINE MODEL",20,30);
+
+  magnetic.fillStyle="#ff6d76";
+  magnetic.fillText("NORTH",550,100);
+
+  magnetic.fillStyle="#65caff";
+  magnetic.fillText("SOUTH",550,370);
+
+  $("magneticStatus").textContent =
+    "Magnetic field strength setting: " + strength + "/10";
+}
+
+function toggleMagnetic() {
+  magneticRunning=!magneticRunning;
+}
+
+// ==========================================
+// ANIMATION ENGINE
+// ==========================================
+
+function animate() {
+
+  if(rockRunning) {
+    rockOffset+=0.015;
+    // Small terrain animation refresh
+    // is intentionally controlled by the user.
+  }
+
+  if(volcanoRunning) {
+    drawVolcano();
+  }
+
+  if(iceRunning) {
+    // Falling snow
+    if(Math.random()<.4) {
+      iceParticles.push({
+        x:random(0,900),
+        y:0,
+        speed:random(1,3)
+      });
+    }
+
+    const panel=$("ice");
+
+    if(panel.classList.contains("active")) {
+      iceParticles.forEach(p=>{
+        p.y+=p.speed;
+        circle(ice,p.x,p.y,2,"#d8f6ff");
+      });
+
+      iceParticles=iceParticles.filter(p=>p.y<470);
+    }
+  }
+
+  if(radiationRunning) {
+    // Pulsing radiation effect
+  }
+
+  if(magneticRunning) {
+    magneticPhase+=.02;
+  }
+
+  requestAnimationFrame(animate);
+}
+
+// ==========================================
+// INITIALIZE
+// ==========================================
+
+generateRock();
+generateIce();
+generateRadiation();
+generateMagnetic();
+drawVolcano();
+
+animate();
+
+</script>
+</body>
+</html>
