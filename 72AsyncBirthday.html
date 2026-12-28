@@ -1,1 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
 
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #241044, #702c83, #e65c91);
+  color: white;
+  text-align: center;
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  padding: 50px 15px;
+}
+
+h1 {
+  font-size: clamp(35px, 8vw, 65px);
+  color: #ffe66d;
+  text-shadow: 0 0 20px #ffb3dc;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.cake {
+  font-size: 110px;
+  margin: 20px;
+  animation: bounce 1s infinite alternate;
+}
+
+@keyframes bounce {
+  to { transform: translateY(-15px); }
+}
+
+button {
+  background: #ffcf56;
+  color: #401044;
+  border: none;
+  border-radius: 30px;
+  padding: 15px 25px;
+  margin: 8px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: white;
+  transform: scale(1.05);
+}
+
+#message {
+  font-size: 22px;
+  min-height: 65px;
+  margin: 20px auto;
+  max-width: 600px;
+}
+
+.balloon {
+  position: absolute;
+  bottom: -120px;
+  font-size: 55px;
+  animation: floatUp 8s linear forwards;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@keyframes floatUp {
+  to {
+    transform: translateY(-120vh) rotate(20deg);
+  }
+}
+
+.confetti {
+  position: absolute;
+  top: -15px;
+  width: 10px;
+  height: 15px;
+  animation: fall 4s linear forwards;
+  z-index: 3;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+#status {
+  color: #ffe66d;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>🎉 Happy Birthday! 🎉</h1>
+
+  <div class="cake">🎂</div>
+
+  <h2>Wishing You an Amazing Day!</h2>
+
+  <div id="message">
+    May your birthday be filled with happiness!
+  </div>
+
+  <button onclick="startBirthday()">
+    🎁 Start Birthday Surprise
+  </button>
+
+  <button onclick="makeConfetti()">
+    🎊 More Confetti
+  </button>
+
+  <button onclick="stopBirthday()">
+    ⏸ Stop Animations
+  </button>
+
+  <p id="status">Waiting for birthday celebration...</p>
+
+</div>
+
+<script>
+
+// ASYNC BIRTHDAY MESSAGE
+async function birthdayMessage() {
+
+  const messages = [
+    "🎉 Happy Birthday!",
+    "🎂 May all your dreams come true!",
+    "🎁 Wishing you endless happiness!",
+    "🌟 Have an incredible year!",
+    "💖 Enjoy every moment of your special day!"
+  ];
+
+  const message = document.getElementById("message");
+
+  for (const text of messages) {
+
+    if (!running) break;
+
+    message.textContent = text;
+
+    // Wait asynchronously for 2 seconds
+    await delay(2000);
+  }
+}
+
+// PROMISE DELAY FUNCTION
+function delay(ms) {
+  return new Promise(resolve => {
+    setTimeout(resolve, ms);
+  });
+}
+
+// CREATE BALLOONS ASYNCHRONOUSLY
+async function createBalloons() {
+
+  const balloons = ["🎈", "🎈", "💜", "💛", "💗"];
+
+  while (running) {
+
+    const balloon = document.createElement("div");
+
+    balloon.className = "balloon";
+    balloon.textContent =
+      balloons[Math.floor(Math.random() * balloons.length)];
+
+    balloon.style.left = Math.random() * 95 + "%";
+
+    document.body.appendChild(balloon);
+
+    setTimeout(() => balloon.remove(), 8000);
+
+    await delay(600);
+  }
+}
+
+// CONFETTI GENERATOR
+function makeConfetti() {
+
+  const colors = [
+    "#ffeb3b",
+    "#ff4081",
+    "#00e5ff",
+    "#76ff03",
+    "#ffffff"
+  ];
+
+  for (let i = 0; i < 100; i++) {
+
+    const piece = document.createElement("div");
+
+    piece.className = "confetti";
+
+    piece.style.left = Math.random() * 100 + "%";
+
+    piece.style.backgroundColor =
+      colors[Math.floor(Math.random() * colors.length)];
+
+    piece.style.animationDelay =
+      Math.random() * 2 + "s";
+
+    document.body.appendChild(piece);
+
+    setTimeout(() => piece.remove(), 6000);
+  }
+}
+
+// START CELEBRATION
+let running = false;
+
+async function startBirthday() {
+
+  if (running) return;
+
+  running = true;
+
+  document.getElementById("status").textContent =
+    "🎉 Birthday celebration in progress!";
+
+  makeConfetti();
+
+  await Promise.all([
+    birthdayMessage(),
+    createBalloons()
+  ]);
+
+}
+
+// STOP CELEBRATION
+function stopBirthday() {
+
+  running = false;
+
+  document.getElementById("status").textContent =
+    "⏸ Celebration paused!";
+}
+
+</script>
+
+</body>
+</html>
