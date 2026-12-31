@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jupiter Mission Control</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090e17;color:#e8edf5;
+ font-family:Arial,sans-serif;padding:14px;
+}
+header{
+ padding:18px;background:#151f2d;
+ border:1px solid #35475e;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:12px;
+ margin-bottom:14px;
+}
+h1{font-size:22px;color:#e9c28e;margin:0}
+header p{font-size:10px;color:#8fa6bf;letter-spacing:2px}
+.status{color:#6ee7a0;font-size:11px}
+.dashboard{
+ display:grid;
+ grid-template-columns:1.7fr 1fr;
+ gap:12px;
+}
+.window{
+ background:#121c29;
+ border:1px solid #35475e;
+ min-width:0;
+ overflow:hidden;
+}
+.window-head{
+ background:#1c2a3c;
+ padding:12px;
+ display:flex;justify-content:space-between;
+ font-size:11px;font-weight:bold;
+ letter-spacing:1px;
+ border-bottom:1px solid #35475e;
+}
+.window-head span:last-child{color:#7f9bb7}
+.content{padding:13px}
+.visual{grid-row:span 2}
+canvas{
+ width:100%;height:480px;
+ display:block;background:#050a13;
+ border:1px solid #25394d;
+}
+.legend{
+ display:flex;gap:15px;flex-wrap:wrap;
+ margin-top:12px;font-size:10px;color:#b5c4d4;
+}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%}
+.moons{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.moon{
+ padding:12px;background:#1b2a3b;
+ border:1px solid #33485e;
+ cursor:pointer;
+}
+.moon.selected{border:1px solid #e4bd83}
+.moon h3{font-size:13px;margin:0 0 7px}
+.moon p{font-size:10px;color:#a8b9cc;margin:4px 0}
+.moon:hover{background:#273a50}
+.metrics{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.metric{
+ padding:12px;background:#1b2a3b;
+ border-left:3px solid #d6a76c;
+}
+.metric small{font-size:9px;color:#8fa6bd}
+.metric strong{display:block;font-size:17px;margin-top:7px}
+.metric em{font-size:9px;color:#6fda9c;font-style:normal}
+.physics-row{margin-bottom:15px}
+.physics-row label{font-size:11px;color:#b7c8da}
+.physics-row input{width:100%;accent-color:#e6b675;margin-top:10px}
+.value{color:#edc58d;font-weight:bold}
+.formula{
+ background:#1b2a3b;padding:12px;
+ margin-top:10px;font-size:12px;
+ color:#e6c28e;
+}
+.controls{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+}
+button{
+ background:#26384b;color:white;
+ border:1px solid #465d74;
+ padding:12px 5px;font-size:10px;
+ cursor:pointer;border-radius:3px;
+}
+button:hover{filter:brightness(1.35)}
+button.active{outline:2px solid #e5c18b}
+button:active{transform:scale(.97)}
+.log{
+ height:125px;overflow:auto;
+ background:#080f19;padding:10px;
+ font-family:monospace;font-size:10px;
+ color:#79d99e;line-height:1.8;
+}
+.telemetry{
+ font-size:11px;line-height:2.1;
+ color:#bdcbd9;
+}
+.telemetry b{color:#e8c18e}
+.bar{height:5px;background:#293a4d;margin-top:6px}
+.bar div{height:100%;background:#d7ac73}
+footer{
+ padding:14px;color:#71859a;
+ font-size:10px;text-align:center;
+}
+@media(max-width:760px){
+ .dashboard{grid-template-columns:1fr}
+ .visual{grid-row:auto}
+ canvas{height:350px}
+ .controls{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <h1>JUPITER // MISSION CONTROL</h1>
+  <p>GALILEAN SYSTEM • ORBITAL RESEARCH DIVISION</p>
+ </div>
+ <div class="status" id="systemStatus">● ALL SYSTEMS ONLINE</div>
+</header>
+
+<main class="dashboard">
+
+<!-- WINDOW 1 -->
+<section class="window visual">
+ <div class="window-head">
+  <span>01 / DEEP SPACE VISUALIZER</span>
+  <span>LIVE ORBITAL VIEW</span>
+ </div>
+ <div class="content">
+  <canvas id="space" width="1000" height="700"></canvas>
+  <div class="legend">
+   <span><i class="dot" style="background:#e9a35d"></i>Io</span>
+   <span><i class="dot" style="background:#a9ddeb"></i>Europa</span>
+   <span><i class="dot" style="background:#c0b6a4"></i>Ganymede</span>
+   <span><i class="dot" style="background:#9b795e"></i>Callisto</span>
+   <span><i class="dot" style="background:#dba46d"></i>Jupiter</span>
+  </div>
+  <p style="font-size:10px;color:#859bb1">
+   Select a moon by clicking it. Orbital paths are shown in an illustrative elliptical projection.
+  </p>
+ </div>
+</section>
+
+<!-- WINDOW 2 -->
+<section class="window">
+ <div class="window-head">
+  <span>02 / GALILEAN MOON EXPLORER</span>
+  <span>4 OBJECTS</span>
+ </div>
+ <div class="content">
+  <div class="moons" id="moonDirectory"></div>
+  <div class="formula" id="moonDescription">
+   Select a moon to inspect its characteristics.
+  </div>
+ </div>
+</section>
+
+<!-- WINDOW 3 -->
+<section class="window">
+ <div class="window-head">
+  <span>03 / PHYSICS ENGINE</span>
+  <span>SIMULATION PARAMETERS</span>
+ </div>
+ <div class="content">
+  <div class="physics-row">
+   <label>Simulation speed <span class="value" id="speedVal">1.0×</span></label>
+   <input id="speed" type="range" min=".1" max="5" step=".1" value="1">
+  </div>
+  <div class="physics-row">
+   <label>Gravity multiplier <span class="value" id="gravityVal">1.0×</span></label>
+   <input id="gravity" type="range" min=".2" max="3" step=".1" value="1">
+  </div>
+  <div class="physics-row">
+   <label>Orbital inclination <span class="value" id="tiltVal">25°</span></label>
+   <input id="tilt" type="range" min="0" max="65" value="25">
+  </div>
+  <div class="formula">
+   F = GMm / r²<br><br>
+   v = √(GM / r)<br><br>
+   T = 2π √(r³ / GM)
+  </div>
+ </div>
+</section>
+
+<!-- WINDOW 4 -->
+<section class="window">
+ <div class="window-head">
+  <span>04 / LIVE TELEMETRY</span>
+  <span>DATA STREAM</span>
+ </div>
+ <div class="content">
+  <div class="metrics">
+   <div class="metric">
+    <small>ACTIVE MOONS</small>
+    <strong>04</strong><em>All detected</em>
+   </div>
+   <div class="metric">
+    <small>SIMULATION TIME</small>
+    <strong id="time">0.0 d</strong><em>Elapsed</em>
+   </div>
+   <div class="metric">
+    <small>SELECTED OBJECT</small>
+    <strong id="selectedName">IO</strong><em>Tracking</em>
+   </div>
+   <div class="metric">
+    <small>FRAME RATE</small>
+    <strong id="fps">60</strong><em>FPS</em>
+   </div>
+  </div>
+  <hr style="border-color:#2d4055;margin:15px 0">
+  <div class="telemetry" id="telemetry"></div>
+  <p style="font-size:10px;color:#91a6bd">ORBITAL PROGRESS</p>
+  <div class="bar"><div id="progress" style="width:0%"></div></div>
+ </div>
+</section>
+
+<!-- WINDOW 5 -->
+<section class="window">
+ <div class="window-head">
+  <span>05 / MISSION CONTROL PANEL</span>
+  <span>8 COMMANDS</span>
+ </div>
+ <div class="content">
+  <div class="controls">
+   <button id="orbit" class="active">🔴 Orbit</button>
+   <button id="pause">⏸ Pause</button>
+   <button id="gravityBtn">🟡 Gravity</button>
+   <button id="speedBtn">🔵 Speed</button>
+   <button id="trails" class="active">🟢 Trails</button>
+   <button id="labels" class="active">🟣 Labels</button>
+   <button id="reset">⚪ Reset</button>
+   <button id="random">🌸 Randomize</button>
+  </div>
+  <p style="font-size:10px;color:#a9bacb;margin-top:16px">COMMAND HISTORY</p>
+  <div class="log" id="log">
+   > Initializing Jupiter mission control<br>
+   > Four Galilean moons detected<br>
+   > Physics engine initialized<br>
+   > Orbital visualization ready<br>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ JUPITER MISSION CONTROL SYSTEM // EDUCATIONAL ORBITAL SIMULATOR
+</footer>
+
+<script>
+const canvas=document.getElementById("space");
+const ctx=canvas.getContext("2d");
+
+const original=[
+ {name:"Io",color:"#e9a35d",r:112,period:1.769,size:11,distance:421700,phase:.3,description:"Io is the most volcanically active world in the Solar System."},
+ {name:"Europa",color:"#a9ddeb",r:185,period:3.551,size:9,distance:671100,phase:1.5,description:"Europa has an icy surface and strong evidence for a subsurface ocean."},
+ {name:"Ganymede",color:"#c0b6a4",r:260,period:7.155,size:13,distance:1070400,phase:2.7,description:"Ganymede is the largest moon in the Solar System and has its own magnetic field."},
+ {name:"Callisto",color:"#9b795e",r:340,period:16.689,size:12,distance:1882700,phase:4.2,description:"Callisto is an ancient, heavily cratered world."}
+];
+
+let moons=original.map(m=>({...m}));
+let running=true;
+let trailsOn=true;
+let labelsOn=true;
+let orbitsOn=true;
+let time=0;
+let speed=1;
+let gravity=1;
+let tilt=25;
+let selected=0;
+let trailData=moons.map(()=>[]);
+let previous=performance.now();
+let fpsFrames=0;
+let fpsClock=performance.now();
+let stars=[];
+
+for(let i=0;i<180;i++){
+ stars.push({
+  x:Math.random()*1000,
+  y:Math.random()*700,
+  size:Math.random()*2,
+  alpha:.2+Math.random()*.8
+ });
+}
+
+function log(message){
+ const el=document.getElementById("log");
+ const line=document.createElement("div");
+ line.textContent="> "+message;
+ el.appendChild(line);
+ el.scrollTop=el.scrollHeight;
+}
+
+function center(){
+ return {x:500,y:350};
+}
+
+function renderJupiter(x,y){
+ const glow=ctx.createRadialGradient(x,y,35,x,y,140);
+ glow.addColorStop(0,"rgba(224,165,106,.4)");
+ glow.addColorStop(1,"rgba(224,165,106,0)");
+ ctx.fillStyle=glow;
+ ctx.beginPath();
+ ctx.arc(x,y,140,0,Math.PI*2);
+ ctx.fill();
+
+ const g=ctx.createRadialGradient(x-30,y-35,5,x,y,70);
+ g.addColorStop(0,"#f8d8a8");
+ g.addColorStop(.3,"#dbac76");
+ g.addColorStop(.7,"#b57a4c");
+ g.addColorStop(1,"#633d2d");
+
+ ctx.fillStyle=g;
+ ctx.beginPath();
+ ctx.arc(x,y,70,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.save();
+ ctx.beginPath();
+ ctx.arc(x,y,69,0,Math.PI*2);
+ ctx.clip();
+
+ for(let i=-65;i<70;i+=10){
+  ctx.fillStyle=i%3===0?"rgba(112,65,42,.5)":"rgba(255,218,172,.35)";
+  ctx.fillRect(x-75,y+i,150,5);
+ }
+
+ // Great Red Spot
+ ctx.fillStyle="#a84c35";
+ ctx.beginPath();
+ ctx.ellipse(x+27,y+22,19,10,-.25,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.restore();
+
+ ctx.fillStyle="#fff0d6";
+ ctx.font="bold 17px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("JUPITER",x,y+99);
+ ctx.textAlign="left";
+}
+
+function getMoonPosition(m){
+ let angle=m.phase+time/m.period*Math.PI*2;
+ let x=center().x+Math.cos(angle)*m.r;
+ let y=center().y+Math.sin(angle)*m.r*Math.cos(tilt*Math.PI/180);
+ return {x,y,angle};
+}
+
+function drawMoon(m,index){
+ const p=getMoonPosition(m);
+ m.x=p.x;
+ m.y=p.y;
+ m.angle=p.angle;
+
+ if(trailsOn){
+  trailData[index].push({x:p.x,y:p.y});
+  if(trailData[index].length>140)trailData[index].shift();
+
+  ctx.beginPath();
+  ctx.strokeStyle=m.color+"75";
+  ctx.lineWidth=2;
+  trailData[index].forEach((point,i)=>{
+   if(i===0)ctx.moveTo(point.x,point.y);
+   else ctx.lineTo(point.x,point.y);
+  });
+  ctx.stroke();
+ }
+
+ // Moon shading
+ const g=ctx.createRadialGradient(
+  p.x-m.size*.4,p.y-m.size*.5,1,
+  p.x,p.y,m.size*1.3
+ );
+ g.addColorStop(0,"#ffffff");
+ g.addColorStop(.3,m.color);
+ g.addColorStop(1,"#343b47");
+
+ ctx.fillStyle=g;
+ ctx.beginPath();
+ ctx.arc(p.x,p.y,m.size,0,Math.PI*2);
+ ctx.fill();
+
+ if(selected===index){
+  ctx.strokeStyle="#ffffff";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,m.size+7,0,Math.PI*2);
+  ctx.stroke();
+ }
+
+ if(labelsOn){
+  ctx.fillStyle="#ffffff";
+  ctx.font="bold 13px Arial";
+  ctx.fillText(m.name,p.x+17,p.y-13);
+ }
+}
+
+function render(){
+ ctx.clearRect(0,0,1000,700);
+
+ // Background stars
+ stars.forEach(s=>{
+  ctx.globalAlpha=s.alpha;
+  ctx.fillStyle="#d7e6f5";
+  ctx.fillRect(s.x,s.y,s.size,s.size);
+ });
+ ctx.globalAlpha=1;
+
+ const c=center();
+
+ // Orbital paths
+ if(orbitsOn){
+  moons.forEach(m=>{
+   ctx.beginPath();
+   ctx.ellipse(c.x,c.y,m.r,m.r*Math.cos(tilt*Math.PI/180),0,0,Math.PI*2);
+   ctx.strokeStyle="rgba(173,194,218,.3)";
+   ctx.lineWidth=1.5;
+   ctx.setLineDash([5,8]);
+   ctx.stroke();
+   ctx.setLineDash([]);
+  });
+ }
+
+ // Draw Jupiter
+ renderJupiter(c.x,c.y);
+
+ // Draw moons
+ moons.forEach(drawMoon);
+}
+
+function update(){
+ const m=moons[selected];
+ const p=getMoonPosition(m);
+ const phase=((p.angle%(Math.PI*2)+Math.PI*2)%(Math.PI*2));
+ const orbitalSpeed=29.78*Math.sqrt(71492/m.distance);
+ const progress=phase/(Math.PI*2)*100;
+
+ document.getElementById("time").textContent=time.toFixed(2)+" d";
+ document.getElementById("selectedName").textContent=m.name.toUpperCase();
+ document.getElementById("progress").style.width=progress+"%";
+
+ document.getElementById("telemetry").innerHTML=`
+ <b>OBJECT:</b> ${m.name}<br>
+ <b>Distance from Jupiter:</b> ${m.distance.toLocaleString()} km<br>
+ <b>Orbital period:</b> ${m.period} Earth days<br>
+ <b>Orbital phase:</b> ${(phase*180/Math.PI).toFixed(1)}°<br>
+ <b>Projected X:</b> ${p.x.toFixed(1)} px<br>
+ <b>Projected Y:</b> ${p.y.toFixed(1)} px<br>
+ <b>Estimated orbital speed:</b> ${orbitalSpeed.toFixed(2)} km/s
+ `;
+
+ document.querySelectorAll(".moon").forEach((el,i)=>{
+  el.classList.toggle("selected",i===selected);
+ });
+}
+
+function animate(now){
+ requestAnimationFrame(animate);
+
+ const delta=Math.min((now-previous)/1000,.05);
+ previous=now;
+
+ if(running){
+  time+=delta*speed*gravity*.5;
+ }
+
+ render();
+ update();
+
+ fpsFrames++;
+ if(now-fpsClock>1000){
+  document.getElementById("fps").textContent=fpsFrames;
+  fpsFrames=0;
+  fpsClock=now;
+ }
+}
+requestAnimationFrame(animate);
+
+// Create moon explorer cards
+const directory=document.getElementById("moonDirectory");
+
+moons.forEach((m,i)=>{
+ const card=document.createElement("div");
+ card.className="moon";
+ card.innerHTML=`
+ <h3 style="color:${m.color}">● ${m.name}</h3>
+ <p>${m.period} day orbit</p>
+ <p>${m.distance.toLocaleString()} km</p>
+ `;
+ card.onclick=()=>{
+  selected=i;
+  document.getElementById("moonDescription").textContent=m.description;
+  log("Tracking "+m.name);
+ };
+ directory.appendChild(card);
+});
+
+// Click moon on orbital display
+canvas.addEventListener("click",e=>{
+ const rect=canvas.getBoundingClientRect();
+ const x=(e.clientX-rect.left)*1000/rect.width;
+ const y=(e.clientY-rect.top)*700/rect.height;
+ let closest=-1;
+ let min=35;
+
+ moons.forEach((m,i)=>{
+  const d=Math.hypot(x-m.x,y-m.y);
+  if(d<min){min=d;closest=i;}
+ });
+
+ if(closest>=0){
+  selected=closest;
+  document.getElementById("moonDescription").textContent=moons[selected].description;
+  log("Visual tracking: "+moons[selected].name);
+ }
+});
+
+// Sliders
+document.getElementById("speed").oninput=e=>{
+ speed=+e.target.value;
+ document.getElementById("speedVal").textContent=speed.toFixed(1)+"×";
+};
+document.getElementById("gravity").oninput=e=>{
+ gravity=+e.target.value;
+ document.getElementById("gravityVal").textContent=gravity.toFixed(1)+"×";
+};
+document.getElementById("tilt").oninput=e=>{
+ tilt=+e.target.value;
+ document.getElementById("tiltVal").textContent=tilt+"°";
+};
+
+// BUTTON 1: Orbit
+document.getElementById("orbit").onclick=()=>{
+ orbitsOn=!orbitsOn;
+ document.getElementById("orbit").classList.toggle("active",orbitsOn);
+ log("Orbital paths "+(orbitsOn?"enabled":"disabled"));
+};
+
+// BUTTON 2: Pause
+document.getElementById("pause").onclick=()=>{
+ running=!running;
+ document.getElementById("pause").classList.toggle("active",!running);
+ document.getElementById("pause").textContent=running?"⏸ Pause":"▶ Resume";
+ log(running?"Simulation resumed":"Simulation paused");
+};
+
+// BUTTON 3: Gravity
+document.getElementById("gravityBtn").onclick=()=>{
+ gravity=gravity===1?2:1;
+ document.getElementById("gravity").value=gravity;
+ document.getElementById("gravityVal").textContent=gravity.toFixed(1)+"×";
+ log("Gravity multiplier set to "+gravity);
+};
+
+// BUTTON 4: Speed
+document.getElementById("speedBtn").onclick=()=>{
+ speed=speed>=3?.5:speed+.5;
+ document.getElementById("speed").value=speed;
+ document.getElementById("speedVal").textContent=speed.toFixed(1)+"×";
+ log("Speed changed to "+speed);
+};
+
+// BUTTON 5: Trails
+document.getElementById("trails").onclick=()=>{
+ trailsOn=!trailsOn;
+ if(!trailsOn)trailData=moons.map(()=>[]);
+ document.getElementById("trails").classList.toggle("active",trailsOn);
+ log("Orbital trails "+(trailsOn?"enabled":"disabled"));
+};
+
+// BUTTON 6: Labels
+document.getElementById("labels").onclick=()=>{
+ labelsOn=!labelsOn;
+ document.getElementById("labels").classList.toggle("active",labelsOn);
+ log("Labels "+(labelsOn?"enabled":"disabled"));
+};
+
+// BUTTON 7: Reset
+document.getElementById("reset").onclick=()=>{
+ time=0;speed=1;gravity=1;tilt=25;
+ running=true;trailsOn=true;labelsOn=true;orbitsOn=true;
+ selected=0;
+ moons=original.map(m=>({...m}));
+ trailData=moons.map(()=>[]);
+
+ document.getElementById("speed").value=1;
+ document.getElementById("gravity").value=1;
+ document.getElementById("tilt").value=25;
+ document.getElementById("speedVal").textContent="1.0×";
+ document.getElementById("gravityVal").textContent="1.0×";
+ document.getElementById("tiltVal").textContent="25°";
+ document.getElementById("pause").textContent="⏸ Pause";
+
+ document.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+ ["orbit","trails","labels"].forEach(id=>document.getElementById(id).classList.add("active"));
+
+ document.getElementById("moonDescription").textContent=moons[0].description;
+ log("All simulation parameters reset");
+};
+
+// BUTTON 8: Randomize
+document.getElementById("random").onclick=()=>{
+ moons.forEach(m=>m.phase=Math.random()*Math.PI*2);
+ trailData=moons.map(()=>[]);
+ log("New orbital starting phases generated");
+};
+
+log("Mission control ready.");
+</script>
+</body>
+</html>
