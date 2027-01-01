@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wormhole Connection Server</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #05070c;
+    color: #d9eaff;
+    font-family: Consolas, monospace;
+}
+
+header {
+    background: #101925;
+    padding: 18px;
+    border-bottom: 2px solid #00bfff;
+    text-align: center;
+}
+
+header h1 {
+    color: #00d9ff;
+    margin: 0;
+    letter-spacing: 3px;
+}
+
+header p {
+    color: #829bb5;
+    font-size: 12px;
+}
+
+.dashboard {
+    max-width: 1300px;
+    padding: 15px;
+    margin: auto;
+}
+
+.statusbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    background: #101722;
+    border: 1px solid #243b51;
+    padding: 12px;
+    margin-bottom: 15px;
+    font-size: 12px;
+}
+
+.online {
+    color: #00ff99;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 15px;
+}
+
+.window {
+    background: #0b111b;
+    border: 1px solid #24445e;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.window-title {
+    background: #142438;
+    color: #00d9ff;
+    padding: 12px;
+    font-size: 13px;
+    border-bottom: 1px solid #24506d;
+}
+
+.scene {
+    position: relative;
+    height: 480px;
+    overflow: hidden;
+    background:
+    radial-gradient(ellipse at center, #16253d 0%, #080e19 45%, #02040a 100%);
+    perspective: 800px;
+}
+
+/* STAR FIELD */
+
+.stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+    radial-gradient(white 1px, transparent 1px),
+    radial-gradient(#00bfff 1px, transparent 1px);
+    background-size: 53px 53px, 91px 91px;
+    opacity: .35;
+    animation: stars 20s linear infinite;
+}
+
+@keyframes stars {
+    to { background-position: 200px 300px, -200px 100px; }
+}
+
+/* WORMHOLE */
+
+.wormhole {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotateX(65deg);
+    border-radius: 50%;
+    background:
+    radial-gradient(ellipse,
+    #000 0%, #000 23%,
+    #6324ff 29%, #00cfff 38%,
+    #1436b9 48%, #ff42d0 55%,
+    transparent 69%);
+    box-shadow:
+    0 0 25px #00cfff,
+    0 0 65px #4c21ff,
+    0 0 110px #762bff;
+    animation: portalSpin 5s linear infinite;
+    z-index: 3;
+}
+
+.wormhole::before {
+    content: "";
+    position: absolute;
+    inset: 20px;
+    border: 5px solid #00d9ff;
+    border-radius: 50%;
+    box-shadow: 0 0 25px #00bfff;
+}
+
+.wormhole::after {
+    content: "";
+    position: absolute;
+    inset: 55px;
+    border: 3px solid #ff45d9;
+    border-radius: 50%;
+    animation: reverseSpin 3s linear infinite;
+}
+
+@keyframes portalSpin {
+    to { filter: hue-rotate(360deg); }
+}
+
+@keyframes reverseSpin {
+    to { transform: rotate(-360deg) scale(1.2); }
+}
+
+/* PARTICLES */
+
+.particle {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.electron {
+    background: #00eaff;
+    box-shadow: 0 0 12px #00eaff;
+}
+
+.proton {
+    background: #ff453d;
+    box-shadow: 0 0 12px #ff453d;
+}
+
+/* GRAVITY DISTORTION */
+
+.gravity {
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border: 2px dashed #00d9ff;
+    border-radius: 50%;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    animation: gravitySpin 8s linear infinite;
+    opacity: 0;
+    transition: opacity 1s;
+}
+
+.gravity.active {
+    opacity: .8;
+    animation-duration: 2s;
+}
+
+@keyframes gravitySpin {
+    to { transform: translate(-50%, -50%) rotate(360deg) scale(.7); }
+}
+
+/* NUCLEAR EXPLOSION */
+
+.explosion {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    z-index: 8;
+    pointer-events: none;
+}
+
+.explosion.active {
+    animation: mushroom 3s ease-out forwards;
+}
+
+.mushroom-top {
+    position: absolute;
+    width: 160px;
+    height: 95px;
+    left: -30px;
+    top: 0;
+    background: radial-gradient(ellipse, #fff9a0, #ffb000, #ff3d00, transparent 75%);
+    border-radius: 50%;
+    filter: drop-shadow(0 0 20px #ff4b00);
+}
+
+.mushroom-stem {
+    position: absolute;
+    width: 65px;
+    height: 110px;
+    left: 18px;
+    top: 55px;
+    background: linear-gradient(90deg, #ff3b00, #fff5a0, #ff6700);
+    clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+    filter: blur(3px);
+}
+
+@keyframes mushroom {
+    0% { transform: translate(-50%,-50%) scale(.05); opacity: 1; }
+    30% { transform: translate(-50%,-50%) scale(1.5); opacity: 1; }
+    65% { transform: translate(-50%,-50%) scale(2.7); opacity: .9; }
+    100% { transform: translate(-50%,-50%) scale(3.5); opacity: 0; }
+}
+
+/* DESTRUCTION / VOID */
+
+.void {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #000 0%, #18002c 35%, transparent 75%);
+    opacity: 0;
+    z-index: 7;
+    pointer-events: none;
+}
+
+.void.active {
+    animation: oblivion 4s forwards;
+}
+
+@keyframes oblivion {
+    0% { opacity: 0; }
+    35% { opacity: .95; }
+    70% { opacity: .8; }
+    100% { opacity: 0; }
+}
+
+.spaghettify {
+    animation: stretch 3s ease-in-out infinite alternate;
+}
+
+@keyframes stretch {
+    to { transform: translate(-50%, -50%) scaleX(.08) scaleY(2.5) rotateX(70deg); }
+}
+
+/* 4D RESEARCH */
+
+.dimension {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 300px;
+    height: 300px;
+    border: 2px solid #00ff9d;
+    transform: translate(-50%, -50%) rotateX(65deg) rotateZ(0deg);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.dimension.active {
+    opacity: .8;
+    animation: dimensionSpin 5s linear infinite;
+}
+
+@keyframes dimensionSpin {
+    to {
+        transform: translate(-50%, -50%) rotateX(65deg) rotateZ(360deg);
+        border-color: #ff00e6;
+    }
+}
+
+.scene-label {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    color: #00eaff;
+    font-size: 11px;
+    z-index: 10;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 12px;
+}
+
+button {
+    background: #152438;
+    color: #cceaff;
+    border: 1px solid #286083;
+    padding: 13px 8px;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: .2s;
+}
+
+button:hover {
+    background: #17466a;
+    border-color: #00d9ff;
+    box-shadow: 0 0 12px #008cff55;
+}
+
+button.active {
+    background: #075b63;
+    border-color: #00ffcb;
+    color: white;
+}
+
+button small {
+    display: block;
+    font-size: 10px;
+    color: #91b8d4;
+    margin-top: 6px;
+    line-height: 1.4;
+}
+
+.physics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 12px;
+}
+
+.physics button {
+    min-height: 90px;
+    text-align: left;
+}
+
+.nuclear { border-color: #ff9c00; }
+.bend { border-color: #00d9ff; }
+.destroy { border-color: #a43bff; }
+.research { border-color: #00ff9d; }
+
+.description {
+    padding: 12px;
+    color: #91b2ce;
+    font-size: 12px;
+    line-height: 1.7;
+    border-top: 1px solid #253a4d;
+}
+
+.log {
+    height: 150px;
+    overflow-y: auto;
+    padding: 10px;
+    font-size: 11px;
+    color: #00ff9d;
+    line-height: 1.8;
+}
+
+.metrics {
+    padding: 12px;
+    font-size: 12px;
+    line-height: 2;
+}
+
+.metric-line {
+    height: 6px;
+    background: #1c3042;
+    margin: 5px 0 12px;
+}
+
+.metric-fill {
+    height: 100%;
+    width: 60%;
+    background: #00d9ff;
+    transition: width .5s;
+}
+
+@media(max-width: 750px) {
+    .layout { grid-template-columns: 1fr; }
+    .scene { height: 400px; }
+    .physics { grid-template-columns: repeat(2, 1fr); }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>WORMHOLE CONNECTION SERVER</h1>
+<p>PORTAL NETWORK // SPACETIME PHYSICS // DIMENSIONAL RESEARCH</p>
+</header>
+
+<div class="dashboard">
+
+<div class="statusbar">
+<span>SERVER: <b class="online">ONLINE</b></span>
+<span>PORTAL: <b id="portalStatus">STABLE</b></span>
+<span>DIMENSION: <b id="dimensionStatus">3D</b></span>
+<span>CONNECTIONS: <b id="connections">04</b></span>
+</div>
+
+<div class="layout">
+
+<main>
+
+<div class="window">
+<div class="window-title">01 // 3D WORMHOLE VISUALIZER</div>
+
+<div class="scene" id="scene">
+
+<div class="stars"></div>
+<div class="gravity" id="gravity"></div>
+<div class="dimension" id="dimension"></div>
+
+<div class="wormhole" id="wormhole"></div>
+
+<div class="explosion" id="explosion">
+<div class="mushroom-top"></div>
+<div class="mushroom-stem"></div>
+</div>
+
+<div class="void" id="void"></div>
+
+<div class="scene-label" id="sceneLabel">
+WORMHOLE ALPHA // ACTIVE
+</div>
+
+</div>
+</div>
+
+<!-- FOUR PRIMARY PHYSICS CONTROLS -->
+
+<div class="window">
+<div class="window-title">02 // PRIMARY PHYSICS RESEARCH</div>
+
+<div class="physics">
+
+<button class="nuclear" onclick="nuclearPower()">
+☢ NUCLEAR POWER
+<small>Activate nuclear energy and mushroom explosion simulation.</small>
+</button>
+
+<button class="bend" onclick="bendSpace()">
+◉ BEND SPACE
+<small>Gravitational curvature and spacetime distortion.</small>
+</button>
+
+<button class="destroy" onclick="destruction()">
+✹ DESTRUCTION
+<small>Spaghettification, void collapse and oblivion effect.</small>
+</button>
+
+<button class="research" onclick="research4D()">
+◇ RESEARCH 4D
+<small>Investigate a simulated fourth spatial dimension.</small>
+</button>
+
+</div>
+
+<div class="description" id="physicsDescription">
+Select a physics experiment to begin. Each experiment activates a different visual simulation.
+</div>
+</div>
+
+<!-- PARTICLE CONTROLS -->
+
+<div class="window">
+<div class="window-title">03 // SUBATOMIC PARTICLE EXPERIMENTS</div>
+
+<div class="controls">
+
+<button id="electronBtn" onclick="toggleElectrons()">
+⚡ ELECTRONS
+<small>Blue particle orbit system.</small>
+</button>
+
+<button id="protonBtn" onclick="toggleProtons()">
+🔴 PROTONS
+<small>Red particle orbit system.</small>
+</button>
+
+</div>
+
+<div class="description">
+Electrons are represented in cyan. Protons are represented in red. Both systems orbit the 3D wormhole independently.
+</div>
+</div>
+
+<!-- PORTAL SERVER -->
+
+<div class="window">
+<div class="window-title">04 // PORTAL CONNECTION MANAGEMENT</div>
+
+<div class="controls">
+<button onclick="connectPortal()">CONNECT PORTAL</button>
+<button onclick="disconnectPortal()">DISCONNECT</button>
+<button onclick="resetSimulation()">RESET SERVER</button>
+<button onclick="toggleRotation()">ROTATE WORMHOLE</button>
+</div>
+</div>
+
+</main>
+
+<!-- RIGHT SIDEBAR -->
+
+<aside>
+
+<div class="window">
+<div class="window-title">SERVER TELEMETRY</div>
+<div class="metrics">
+
+PORTAL ENERGY
+<div class="metric-line"><div class="metric-fill" id="energy"></div></div>
+
+GRAVITY INTENSITY
+<div class="metric-line"><div class="metric-fill" id="gravityMeter"></div></div>
+
+PARTICLE ACTIVITY
+<div class="metric-line"><div class="metric-fill" id="particleMeter"></div></div>
+
+DIMENSIONAL STABILITY
+<div class="metric-line"><div class="metric-fill" id="stability"></div></div>
+
+<p>ENERGY: <span id="energyText">60%</span></p>
+<p>GRAVITY: <span id="gravityText">10%</span></p>
+<p>PARTICLES: <span id="particleText">0</span></p>
+<p>PORTAL ID: WH-001</p>
+
+</div>
+</div>
+
+<div class="window">
+<div class="window-title">SERVER ACTIVITY LOG</div>
+<div class="log" id="log">
+> Server initialized.<br>
+> Wormhole Alpha created.<br>
+> 3D visualization online.<br>
+> Awaiting research commands...
+</div>
+</div>
+
+<div class="window">
+<div class="window-title">PHYSICS RESEARCH NOTES</div>
+<div class="description">
+<b>01. Nuclear Energy</b><br>
+Simulated high-energy release and expansion event.
+<br><br>
+<b>02. Spacetime Curvature</b><br>
+Model gravitational lensing and curved spacetime.
+<br><br>
+<b>03. Spaghettification</b><br>
+Visualize extreme tidal stretching near a black hole.
+<br><br>
+<b>04. Fourth Dimension</b><br>
+Explore a mathematical representation of 4D geometry.
+</div>
+</div>
+
+</aside>
+
+</div>
+</div>
+
+<script>
+
+// SIMULATION STATE
+
+let electrons = false;
+let protons = false;
+let connected = true;
+let rotating = true;
+let particleCount = 0;
+let energy = 60;
+let gravityLevel = 10;
+
+// ELEMENT REFERENCES
+
+const scene = document.getElementById("scene");
+const wormhole = document.getElementById("wormhole");
+
+// SERVER LOG
+
+function log(message) {
+    const box = document.getElementById("log");
+    box.innerHTML += "<br>> " + message;
+    box.scrollTop = box.scrollHeight;
+}
+
+// UPDATE METRICS
+
+function updateMetrics() {
+    document.getElementById("energy").style.width = energy + "%";
+    document.getElementById("energyText").textContent = energy + "%";
+
+    document.getElementById("gravityMeter").style.width =
+        gravityLevel + "%";
+
+    document.getElementById("gravityText").textContent =
+        gravityLevel + "%";
+
+    document.getElementById("particleMeter").style.width =
+        Math.min(particleCount * 2, 100) + "%";
+
+    document.getElementById("particleText").textContent =
+        particleCount;
+
+    document.getElementById("stability").style.width =
+        Math.max(100 - gravityLevel, 0) + "%";
+}
+
+// DESCRIPTION DISPLAY
+
+function description(text) {
+    document.getElementById("physicsDescription").textContent = text;
+}
+
+// 1. NUCLEAR POWER
+
+function nuclearPower() {
+
+    const explosion = document.getElementById("explosion");
+
+    explosion.classList.remove("active");
+    void explosion.offsetWidth;
+    explosion.classList.add("active");
+
+    energy = 100;
+
+    document.getElementById("sceneLabel").textContent =
+        "NUCLEAR EVENT // ENERGY RELEASE";
+
+    document.getElementById("portalStatus").textContent =
+        "HIGH ENERGY";
+
+    description(
+        "NUCLEAR POWER: A simulated nuclear energy release. A bright yellow and red mushroom cloud expands above the wormhole, followed by a fading energy field. This is a visual effect, not a physical nuclear model."
+    );
+
+    log("Nuclear power experiment activated.");
+    log("Yellow and red mushroom explosion initiated.");
+    log("Energy output increased to 100%.");
+
+    updateMetrics();
+
+    setTimeout(() => {
+        explosion.classList.remove("active");
+        document.getElementById("portalStatus").textContent =
+            connected ? "STABLE" : "DISCONNECTED";
+        document.getElementById("sceneLabel").textContent =
+            "WORMHOLE ALPHA // ACTIVE";
+        energy = 65;
+        updateMetrics();
+    }, 3200);
+}
+
+// 2. BEND SPACE
+
+function bendSpace() {
+
+    const gravity = document.getElementById("gravity");
+
+    gravity.classList.toggle("active");
+
+    const active = gravity.classList.contains("active");
+
+    gravityLevel = active ? 90 : 10;
+
+    document.getElementById("sceneLabel").textContent =
+        active ? "GRAVITATIONAL DISTORTION" : "NORMAL SPACETIME";
+
+    description(
+        active
+        ? "BEND SPACE: Gravitational curvature activated. The spacetime visualization expands and rotates around the wormhole, representing the bending of spacetime by concentrated mass and energy."
+        : "BEND SPACE: Gravitational distortion disabled. Returning to normal visualization."
+    );
+
+    log(active ? "Spacetime curvature activated." :
+        "Spacetime curvature deactivated.");
+
+    updateMetrics();
+}
+
+// 3. DESTRUCTION / SPAGHETTIFICATION
+
+function destruction() {
+
+    const voidEffect = document.getElementById("void");
+
+    wormhole.classList.add("spaghettify");
+
+    voidEffect.classList.remove("active");
+    void voidEffect.offsetWidth;
+    voidEffect.classList.add("active");
+
+    gravityLevel = 100;
+    energy = 100;
+
+    document.getElementById("portalStatus").textContent =
+        "COLLAPSING";
+
+    document.getElementById("sceneLabel").textContent =
+        "VOID // OBLIVION";
+
+    description(
+        "DESTRUCTION: Spaghettification simulation initiated. The wormhole stretches vertically as the void consumes the surrounding visualization. This represents extreme tidal deformation near a hypothetical black hole."
+    );
+
+    log("WARNING: Destruction simulation initiated.");
+    log("Spaghettification effect activated.");
+    log("Void and oblivion visualization engaged.");
+
+    updateMetrics();
+
+    setTimeout(() => {
+        wormhole.classList.remove("spaghettify");
+        gravityLevel = 10;
+        energy = 60;
+
+        document.getElementById("portalStatus").textContent =
+            connected ? "STABLE" : "DISCONNECTED";
+
+        document.getElementById("sceneLabel").textContent =
+            "WORMHOLE ALPHA // ACTIVE";
+
+        updateMetrics();
+
+    }, 4000);
+}
+
+// 4. FOURTH DIMENSION RESEARCH
+
+function research4D() {
+
+    const dimension = document.getElementById("dimension");
+
+    dimension.classList.toggle("active");
+
+    const active = dimension.classList.contains("active");
+
+    document.getElementById("dimensionStatus").textContent =
+        active ? "4D" : "3D";
+
+    document.getElementById("sceneLabel").textContent =
+        active ? "FOURTH DIMENSIONAL RESEARCH" :
+        "WORMHOLE ALPHA // 3D";
+
+    description(
+        active
+        ? "4D RESEARCH: Fourth-dimensional visualization activated. An additional rotating geometric layer surrounds the wormhole. This is a 3D projection representing a mathematical fourth-dimensional structure, such as a rotating tesseract."
+        : "4D RESEARCH: Additional dimensional visualization disabled. Returning to 3D."
+    );
+
+    log(active ? "4D dimensional research initiated." :
+        "4D research visualization stopped.");
+}
+
+// PARTICLE GENERATOR
+
+function createParticles(type, count) {
+
+    for (let i = 0; i < count; i++) {
+
+        const particle = document.createElement("div");
+
+        particle.className = "particle " + type;
+
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 115 + Math.random() * 75;
+
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius * .65;
+
+        particle.style.left =
+            `calc(50% + ${x}px)`;
+
+        particle.style.top =
+            `calc(50% + ${y}px)`;
+
+        scene.appendChild(particle);
+
+        // Independent orbital animation
+
+        const duration = 2000 + Math.random() * 4000;
+
+        particle.animate([
+            {
+                transform: "translate(0,0) scale(.7)"
+            },
+            {
+                transform: `translate(${-x * 1.5}px,${-y * 1.5}px) scale(1.5)`
+            },
+            {
+                transform: "translate(0,0) scale(.7)"
+            }
+        ], {
+            duration: duration,
+            iterations: Infinity
+        });
+    }
+}
+
+// REMOVE PARTICLES
+
+function removeParticles(type) {
+
+    document.querySelectorAll("." + type).forEach(p => {
+        p.remove();
+    });
+}
+
+// ELECTRONS
+
+function toggleElectrons() {
+
+    electrons = !electrons;
+
+    if (electrons) {
+        createParticles("electron", 35);
+        log("Electron orbit system activated.");
+    } else {
+        removeParticles("electron");
+        log("Electron system disabled.");
+    }
+
+    document.getElementById("electronBtn").classList.toggle("active", electrons);
+
+    updateParticleCount();
+}
+
+// PROTONS
+
+function toggleProtons() {
+
+    protons = !protons;
+
+    if (protons) {
+        createParticles("proton", 35);
+        log("Proton orbit system activated.");
+    } else {
+        removeParticles("proton");
+        log("Proton system disabled.");
+    }
+
+    document.getElementById("protonBtn").classList.toggle("active", protons);
+
+    updateParticleCount();
+}
+
+// PARTICLE COUNTER
+
+function updateParticleCount() {
+
+    particleCount =
+        (electrons ? 35 : 0) +
+        (protons ? 35 : 0);
+
+    updateMetrics();
+}
+
+// PORTAL CONNECTION
+
+function connectPortal() {
+
+    connected = true;
+
+    document.getElementById("portalStatus").textContent =
+        "STABLE";
+
+    document.getElementById("connections").textContent =
+        "04";
+
+    wormhole.style.opacity = "1";
+
+    log("Portal connection established.");
+}
+
+// DISCONNECT PORTAL
+
+function disconnectPortal() {
+
+    connected = false;
+
+    document.getElementById("portalStatus").textContent =
+        "DISCONNECTED";
+
+    document.getElementById("connections").textContent =
+        "00";
+
+    wormhole.style.opacity = ".2";
+
+    log("Portal connection terminated.");
+}
+
+// ROTATION
+
+function toggleRotation() {
+
+    rotating = !rotating;
+
+    wormhole.style.animationPlayState =
+        rotating ? "running" : "paused";
+
+    log(rotating ? "Wormhole rotation enabled." :
+        "Wormhole rotation paused.");
+}
+
+// RESET
+
+function resetSimulation() {
+
+    electrons = false;
+    protons = false;
+    energy = 60;
+    gravityLevel = 10;
+    particleCount = 0;
+    connected = true;
+
+    removeParticles("electron");
+    removeParticles("proton");
+
+    wormhole.classList.remove("spaghettify");
+
+    document.getElementById("gravity").classList.remove("active");
+    document.getElementById("dimension").classList.remove("active");
+    document.getElementById("explosion").classList.remove("active");
+    document.getElementById("void").classList.remove("active");
+
+    document.getElementById("electronBtn").classList.remove("active");
+    document.getElementById("protonBtn").classList.remove("active");
+
+    document.getElementById("dimensionStatus").textContent = "3D";
+    document.getElementById("portalStatus").textContent = "STABLE";
+    document.getElementById("connections").textContent = "04";
+
+    wormhole.style.opacity = "1";
+
+    description("Simulation reset. Wormhole Alpha restored to its original state.");
+
+    log("SERVER RESET: All visual experiments cleared.");
+
+    updateMetrics();
+}
+
+// INITIALIZATION
+
+updateMetrics();
+
+log("Wormhole Connection Server ready.");
+log("Awaiting physics research commands.");
+
+</script>
+</body>
+</html>
