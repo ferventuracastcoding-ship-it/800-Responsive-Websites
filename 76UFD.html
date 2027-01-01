@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>United Federation Database</title>
+
+<style>
+:root {
+  --bg: #07121d;
+  --panel: #102536;
+  --panel2: #142e40;
+  --cyan: #39d9ed;
+  --gold: #f3c75c;
+  --green: #6bff9b;
+  --red: #ff5b66;
+  --text: #d8eaf1;
+  --muted: #819eae;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 18px;
+  background: #102c40;
+  border-bottom: 3px solid var(--cyan);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.logo {
+  color: var(--cyan);
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.subtitle {
+  color: var(--gold);
+  font-size: 11px;
+  margin-top: 6px;
+  letter-spacing: 2px;
+}
+
+.status {
+  color: var(--green);
+  font-size: 12px;
+}
+
+.container {
+  padding: 16px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+button {
+  background: #17435a;
+  border: 1px solid var(--cyan);
+  color: var(--text);
+  padding: 11px 14px;
+  cursor: pointer;
+  font-weight: bold;
+  border-radius: 3px;
+}
+
+button:hover, button.active {
+  background: var(--cyan);
+  color: #06131d;
+}
+
+button.gold {
+  background: #70551b;
+  border-color: var(--gold);
+  color: white;
+}
+
+button.green {
+  background: #174e39;
+  border-color: var(--green);
+}
+
+button.danger {
+  border-color: var(--red);
+  background: #51212a;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid #24516a;
+  padding: 15px;
+  border-radius: 5px;
+  min-width: 0;
+}
+
+.panel h3 {
+  color: var(--cyan);
+  margin-top: 0;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.metric {
+  font-size: 29px;
+  color: var(--gold);
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 14px;
+}
+
+.window {
+  background: var(--panel);
+  border: 1px solid var(--cyan);
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+.window-title {
+  background: #16445c;
+  padding: 12px;
+  color: var(--cyan);
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.window-body {
+  padding: 14px;
+}
+
+input, select, textarea {
+  background: #071923;
+  color: white;
+  border: 1px solid #34728c;
+  padding: 11px;
+  width: 100%;
+  margin: 5px 0 12px;
+  border-radius: 3px;
+}
+
+textarea { min-height: 70px; resize: vertical; }
+
+label {
+  font-size: 11px;
+  color: var(--gold);
+  display: block;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th {
+  color: var(--gold);
+  background: #17364a;
+  text-align: left;
+}
+
+td, th {
+  padding: 10px 7px;
+  border-bottom: 1px solid #254658;
+}
+
+tr:hover { background: #17394c; }
+
+.table-wrap { overflow-x: auto; }
+
+.tag {
+  color: var(--green);
+  font-size: 10px;
+  border: 1px solid #3c9b6b;
+  padding: 4px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.progress {
+  height: 7px;
+  background: #263c4b;
+  margin: 9px 0;
+}
+
+.progress div {
+  height: 100%;
+  background: var(--cyan);
+}
+
+.record {
+  padding: 11px;
+  border-bottom: 1px solid #294b5e;
+  font-size: 12px;
+}
+
+.record strong { color: var(--cyan); }
+
+.hidden { display: none !important; }
+
+#console {
+  background: #020b0d;
+  color: var(--green);
+  height: 180px;
+  overflow-y: auto;
+  padding: 12px;
+  font: 12px monospace;
+  line-height: 1.7;
+}
+
+.planet-card {
+  background: #102b3b;
+  border: 1px solid #286078;
+  padding: 12px;
+  border-radius: 4px;
+}
+
+.planet-card h4 { color: var(--gold); }
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  padding: 25px;
+}
+
+@media(max-width: 850px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .layout { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 480px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+  header { align-items: flex-start; }
+  button { padding: 9px; font-size: 11px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">U.F.P. // DATABASE</div>
+    <div class="subtitle">UNITED FEDERATION OF PLANETS • COMMAND DIVISION</div>
+  </div>
+  <div>
+    <div class="status">● SYSTEM ONLINE</div>
+    <div class="small">COMPUTER CORE: NODE-01</div>
+    <div class="small" id="clock"></div>
+  </div>
+</header>
+
+<div class="container">
+
+<nav>
+  <button class="active" data-page="dashboard">COMMAND</button>
+  <button data-page="planets">PLANETS</button>
+  <button data-page="ships">STARSHIPS</button>
+  <button data-page="crew">PERSONNEL</button>
+  <button data-page="missions">MISSIONS</button>
+  <button data-page="species">SPECIES</button>
+  <button data-page="database">DATABASE</button>
+</nav>
+
+<!-- COMMAND DASHBOARD -->
+
+<section id="dashboard" class="page">
+
+<div class="grid">
+  <div class="panel">
+    <h3>PLANETARY RECORDS</h3>
+    <div class="metric" id="planetCount">100</div>
+    <div class="small">REGISTERED WORLDS</div>
+  </div>
+  <div class="panel">
+    <h3>STARFLEET VESSELS</h3>
+    <div class="metric" id="shipCount">12</div>
+    <div class="small">REGISTERED STARSHIPS</div>
+  </div>
+  <div class="panel">
+    <h3>PERSONNEL</h3>
+    <div class="metric" id="crewCount">25</div>
+    <div class="small">FEDERATION PERSONNEL</div>
+  </div>
+  <div class="panel">
+    <h3>ACTIVE MISSIONS</h3>
+    <div class="metric" id="missionCount">0</div>
+    <div class="small">CURRENT OPERATIONS</div>
+  </div>
+</div>
+
+<div class="layout">
+  <div>
+    <div class="window">
+      <div class="window-title">
+        PLANETARY EXPLORATION CONTROL
+        <span>01</span>
+      </div>
+      <div class="window-body">
+        <div class="grid">
+          <div class="planet-card">
+            <h4>MARS</h4>
+            <div class="small">COLONY EXPANSION</div>
+            <div class="progress"><div style="width:65%"></div></div>
+            <span class="tag">EXPLORING</span>
+          </div>
+          <div class="planet-card">
+            <h4>JUPITER</h4>
+            <div class="small">MOON EXPLORATION</div>
+            <div class="progress"><div style="width:35%"></div></div>
+            <span class="tag">RESEARCH</span>
+          </div>
+          <div class="planet-card">
+            <h4>SATURN</h4>
+            <div class="small">TITAN EXPEDITION</div>
+            <div class="progress"><div style="width:48%"></div></div>
+            <span class="tag">EXPLORING</span>
+          </div>
+          <div class="planet-card">
+            <h4>VENUS</h4>
+            <div class="small">ATMOSPHERIC STUDY</div>
+            <div class="progress"><div style="width:22%"></div></div>
+            <span class="tag">RESEARCH</span>
+          </div>
+        </div>
+        <button onclick="openPlanet('Mars')">MARS DATABASE</button>
+        <button onclick="openPlanet('Titan')">TITAN DATABASE</button>
+      </div>
+    </div>
+
+    <div class="window">
+      <div class="window-title">MISSION ASSIGNMENT TERMINAL</div>
+      <div class="window-body">
+        <label>MISSION NAME</label>
+        <input id="quickName" placeholder="Mars Colony Expansion">
+
+        <label>DESTINATION</label>
+        <select id="quickDestination">
+          <option>Mars</option>
+          <option>Jupiter</option>
+          <option>Saturn</option>
+          <option>Venus</option>
+          <option>Europa</option>
+          <option>Titan</option>
+          <option>Alpha Centauri</option>
+        </select>
+
+        <label>MISSION TYPE</label>
+        <select id="quickType">
+          <option>Planetary Exploration</option>
+          <option>Colony Construction</option>
+          <option>Scientific Research</option>
+          <option>Alien Contact</option>
+          <option>Resource Extraction</option>
+          <option>Rescue Operation</option>
+        </select>
+
+        <button class="gold" onclick="quickMission()">CREATE MISSION</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="window">
+      <div class="window-title">FEDERATION SYSTEM STATUS</div>
+      <div class="window-body">
+        <div class="record">● Main computer <span class="tag">ONLINE</span></div>
+        <div class="record">● Navigation <span class="tag">ONLINE</span></div>
+        <div class="record">● Communications <span class="tag">ONLINE</span></div>
+        <div class="record">● Database <span class="tag">ONLINE</span></div>
+        <div class="record">● Planetary sensors <span class="tag">ONLINE</span></div>
+        <div class="record">● Mission control <span class="tag">ONLINE</span></div>
+      </div>
+    </div>
+
+    <div class="window">
+      <div class="window-title">COMPUTER TERMINAL</div>
+      <div id="console"></div>
+      <div class="window-body">
+        <button onclick="log('FEDERATION COMPUTER: ALL SYSTEMS OPERATIONAL')">DIAGNOSTICS</button>
+        <button onclick="log('SCANNING PLANETARY DATABASE...')">SCAN</button>
+        <button onclick="log('MISSION CONTROL READY.')">STATUS</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PLANETS -->
+
+<section id="planets" class="page hidden">
+  <div class="window">
+    <div class="window-title">FEDERATION PLANETARY DATABASE</div>
+    <div class="window-body">
+      <input id="planetSearch" placeholder="Search planets, moons, systems..."
+      oninput="renderPlanets()">
+      <div class="grid" id="planetGrid"></div>
+    </div>
+  </div>
+  <div class="window">
+    <div class="window-title">PLANET INFORMATION</div>
+    <div class="window-body" id="planetDetails">
+      Select a planet from the database.
+    </div>
+  </div>
+</section>
+
+<!-- STARSHIPS -->
+
+<section id="ships" class="page hidden">
+  <div class="window">
+    <div class="window-title">STARFLEET VESSEL REGISTRY</div>
+    <div class="window-body">
+      <button onclick="addShip()">REGISTER NEW STARSHIP</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>VESSEL</th>
+              <th>CLASS</th>
+              <th>DESTINATION</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="shipTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CREW -->
+
+<section id="crew" class="page hidden">
+  <div class="window">
+    <div class="window-title">STARFLEET PERSONNEL RECORDS</div>
+    <div class="window-body">
+      <input id="crewSearch" placeholder="Search crew members..."
+      oninput="renderCrew()">
+      <button onclick="addCrew()">ADD PERSONNEL</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>NAME</th>
+              <th>SPECIES</th>
+              <th>RANK</th>
+              <th>DEPARTMENT</th>
+            </tr>
+          </thead>
+          <tbody id="crewTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MISSIONS -->
+
+<section id="missions" class="page hidden">
+  <div class="window">
+    <div class="window-title">INTERPLANETARY MISSION CONTROL</div>
+    <div class="window-body">
+      <button onclick="quickMission()">CREATE NEW MISSION</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>MISSION</th>
+              <th>DESTINATION</th>
+              <th>TYPE</th>
+              <th>STATUS</th>
+              <th>CONTROL</th>
+            </tr>
+          </thead>
+          <tbody id="missionTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPECIES -->
+
+<section id="species" class="page hidden">
+  <div class="window">
+    <div class="window-title">GALACTIC SPECIES ENCYCLOPEDIA</div>
+    <div class="window-body">
+      <input id="speciesSearch" placeholder="Search species..."
+      oninput="renderSpecies()">
+      <div id="speciesList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DATABASE -->
+
+<section id="database" class="page hidden">
+  <div class="window">
+    <div class="window-title">FEDERATION DATABASE MANAGEMENT</div>
+    <div class="window-body">
+      <h3>DATABASE OPERATIONS</h3>
+      <button onclick="exportDatabase()">EXPORT JSON</button>
+      <button onclick="showDatabase()">DATABASE STATISTICS</button>
+      <button class="danger" onclick="resetDatabase()">RESET DATABASE</button>
+      <div id="dbStats" class="record">Database initialized.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  UNITED FEDERATION OF PLANETS • PLANETARY EXPLORATION DIVISION
+  <br><br>
+  FICTIONAL SCIENCE-FICTION DATABASE • VERSION 1.0
+</footer>
+
+</div>
+
+<script>
+// ==========================================
+// FEDERATION DATABASE ENGINE
+// ==========================================
+
+// Create a collection of 100 planetary records.
+
+const basePlanets = [
+  ["Earth","Sol","M-Class","Federation Capital"],
+  ["Mars","Sol","Terrestrial","Colony Expansion"],
+  ["Venus","Sol","Terrestrial","Atmospheric Research"],
+  ["Jupiter","Sol","Gas Giant","Moon Exploration"],
+  ["Saturn","Sol","Gas Giant","Titan Expedition"],
+  ["Mercury","Sol","Terrestrial","Solar Research"],
+  ["Neptune","Sol","Ice Giant","Deep Space Research"],
+  ["Uranus","Sol","Ice Giant","Atmospheric Study"],
+  ["Europa","Sol","Ocean Moon","Subsurface Ocean"],
+  ["Titan","Sol","Hydrocarbon Moon","Colony Research"],
+  ["Enceladus","Sol","Ocean Moon","Cryovolcanic Research"],
+  ["Ganymede","Sol","Icy Moon","Exploration"],
+  ["Callisto","Sol","Icy Moon","Research"],
+  ["Io","Sol","Volcanic Moon","Geological Survey"],
+  ["Proxima b","Proxima Centauri","Exoplanet","Exploration"],
+  ["Vulcan","40 Eridani","M-Class","Cultural Research"],
+  ["Andoria","Procyon","M-Class","Diplomatic Mission"],
+  ["Qo'noS","Kronos System","M-Class","Diplomatic Observation"],
+  ["Bajor","Bajor System","M-Class","Cultural Research"],
+  ["Cardassia","Cardassian System","M-Class","Diplomatic Observation"],
+  ["Romulus","Romulan System","M-Class","Intelligence"],
+  ["Betazed","Betazed System","M-Class","Diplomacy"]
+];
+
+const planets = [
+  ...basePlanets.map((p,i)=>({
+    id:i+1,name:p[0],system:p[1],type:p[2],mission:p[3],
+    status:"Registered",population:i===0?"8.2 Billion":"Unknown"
+  }))
+];
+
+for(let i=23;i<=100;i++){
+  planets.push({
+    id:i,
+    name:"Federation World "+String(i).padStart(3,"0"),
+    system:"Sector "+(i%20+1),
+    type:["M-Class","Terrestrial","Ocean World","Desert World","Ice World"][i%5],
+    mission:"Exploration",
+    status:"Unsurveyed",
+    population:"Unknown"
+  });
+}
+
+// Starship records.
+
+const ships = [
+  ["USS Enterprise","Constitution","Earth"],
+  ["USS Voyager","Intrepid","Delta Quadrant"],
+  ["USS Defiant","Defiant","Deep Space"],
+  ["USS Discovery","Crossfield","Earth"],
+  ["USS Cerritos","California","Earth"],
+  ["USS Titan","Luna","Saturn"],
+  ["USS Odyssey","Galaxy","Mars"],
+  ["USS Endeavour","Excelsior","Jupiter"],
+  ["USS Pathfinder","Intrepid","Proxima b"],
+  ["USS Horizon","Nebula","Venus"],
+  ["USS Atlantis","Sovereign","Europa"],
+  ["USS Explorer","Galaxy","Alpha Centauri"]
+].map((s,i)=>({
+  id:i+1,name:s[0],class:s[1],destination:s[2],
+  status:"Available"
+}));
+
+// Personnel records.
+
+const crew = [
+  ["James Kirk","Human","Captain","Command"],
+  ["Spock","Vulcan","Commander","Science"],
+  ["Leonard McCoy","Human","Doctor","Medical"],
+  ["Montgomery Scott","Human","Chief Engineer","Engineering"],
+  ["Nyota Uhura","Human","Lieutenant","Communications"],
+  ["Hikaru Sulu","Human","Commander","Navigation"],
+  ["Jean-Luc Picard","Human","Captain","Command"],
+  ["Data","Android","Commander","Science"],
+  ["William Riker","Human","Commander","Command"],
+  ["Geordi La Forge","Human","Commander","Engineering"],
+  ["Beverly Crusher","Human","Doctor","Medical"],
+  ["Worf","Klingon","Lieutenant Commander","Security"],
+  ["Kathryn Janeway","Human","Captain","Command"],
+  ["Seven of Nine","Human/Borg","Commander","Science"],
+  ["Tuvok","Vulcan","Commander","Security"],
+  ["Benjamin Sisko","Human","Captain","Command"],
+  ["Kira Nerys","Bajoran","Major","Operations"],
+  ["Odo","Changeling","Constable","Security"],
+  ["Jadzia Dax","Trill","Lieutenant Commander","Science"],
+  ["Miles O'Brien","Human","Chief","Engineering"],
+  ["Michael Burnham","Human","Captain","Command"],
+  ["Saru","Kelpien","Captain","Command"],
+  ["Paul Stamets","Human","Lieutenant Commander","Science"],
+  ["T'Pol","Vulcan","Commander","Science"],
+  ["Hoshi Sato","Human","Ensign","Communications"]
+].map((c,i)=>({
+  id:i+1,name:c[0],species:c[1],rank:c[2],department:c[3]
+}));
+
+// Alien species database.
+
+const species = [
+  ["Human","Earth","Humanoid"],
+  ["Vulcan","Vulcan","Humanoid"],
+  ["Klingon","Qo'noS","Humanoid"],
+  ["Andorian","Andoria","Humanoid"],
+  ["Bajoran","Bajor","Humanoid"],
+  ["Cardassian","Cardassia","Humanoid"],
+  ["Romulan","Romulus","Humanoid"],
+  ["Trill","Trill","Humanoid"],
+  ["Borg","Delta Quadrant","Cybernetic"],
+  ["Ferengi","Ferenginar","Humanoid"],
+  ["Betazoid","Betazed","Humanoid"],
+  ["Kelpien","Kaminar","Humanoid"],
+  ["Changeling","Unknown","Shapeshifter"],
+  ["Q","Unknown","Omnipotent Entity"],
+  ["Gorn","Gornar","Reptilian"]
+].map((s,i)=>({
+  id:i+1,name:s[0],homeworld:s[1],classification:s[2]
+}));
+
+// Mission records.
+
+let missions = [
+  {
+    id:1,name:"Mars Colony Alpha",
+    destination:"Mars",
+    type:"Colony Construction",
+    status:"Active"
+  },
+  {
+    id:2,name:"Europa Ocean Survey",
+    destination:"Europa",
+    type:"Scientific Research",
+    status:"Pending"
+  },
+  {
+    id:3,name:"Titan Exploration",
+    destination:"Titan",
+    type:"Planetary Exploration",
+    status:"Active"
+  }
+];
+
+// Persistent browser database.
+
+function save(){
+  const data={planets,ships,crew,species,missions};
+  localStorage.setItem("federationDatabase",JSON.stringify(data));
+}
+
+function load(){
+  const raw=localStorage.getItem("federationDatabase");
+  if(!raw)return;
+
+  try{
+    const data=JSON.parse(raw);
+    if(Array.isArray(data.planets))planets.splice(0,planets.length,...data.planets);
+    if(Array.isArray(data.ships))ships.splice(0,ships.length,...data.ships);
+    if(Array.isArray(data.crew))crew.splice(0,crew.length,...data.crew);
+    if(Array.isArray(data.species))species.splice(0,species.length,...data.species);
+    if(Array.isArray(data.missions))missions=data.missions;
+  }catch(error){
+    console.error("Database load error",error);
+  }
+}
+
+// ==========================================
+// COMPUTER TERMINAL
+// ==========================================
+
+function log(message){
+  const consoleBox=document.getElementById("console");
+  const line=document.createElement("div");
+  line.textContent="> "+new Date().toLocaleTimeString()+" "+message;
+  consoleBox.appendChild(line);
+  consoleBox.scrollTop=consoleBox.scrollHeight;
+}
+
+log("FEDERATION COMPUTER INITIALIZED.");
+log("PLANETARY DATABASE LOADED.");
+log("STARFLEET PERSONNEL RECORDS VERIFIED.");
+log("MISSION CONTROL READY.");
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
+document.querySelectorAll("nav button").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+
+    document.getElementById(button.dataset.page).classList.remove("hidden");
+    button.classList.add("active");
+
+    log("OPENING "+button.dataset.page.toUpperCase()+" TERMINAL.");
+
+    renderAll();
+  });
+});
+
+// ==========================================
+// PLANET DATABASE
+// ==========================================
+
+function renderPlanets(){
+  const query=document.getElementById("planetSearch").value.toLowerCase();
+
+  const results=planets.filter(p=>
+    [p.name,p.system,p.type,p.mission].join(" ").toLowerCase().includes(query)
+  );
+
+  document.getElementById("planetGrid").innerHTML=results.map(p=>`
+    <div class="planet-card">
+      <h4>${escapeHTML(p.name)}</h4>
+      <div class="small">${escapeHTML(p.system)}</div>
+      <p>${escapeHTML(p.type)}</p>
+      <span class="tag">${escapeHTML(p.status)}</span>
+      <p><button onclick="openPlanetById(${p.id})">ACCESS RECORD</button></p>
+    </div>
+  `).join("");
+}
+
+function openPlanetById(id){
+  const p=planets.find(x=>x.id===id);
+  if(p)displayPlanet(p);
+}
+
+function openPlanet(name){
+  const p=planets.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(p){
+    document.querySelector('[data-page="planets"]').click();
+    displayPlanet(p);
+  }
+}
+
+function displayPlanet(p){
+  document.getElementById("planetDetails").innerHTML=`
+    <h2 style="color:var(--gold)">${escapeHTML(p.name)}</h2>
+    <p>PLANETARY ID: ${p.id}</p>
+    <p>STAR SYSTEM: ${escapeHTML(p.system)}</p>
+    <p>CLASSIFICATION: ${escapeHTML(p.type)}</p>
+    <p>POPULATION: ${escapeHTML(p.population)}</p>
+    <p>MISSION: ${escapeHTML(p.mission)}</p>
+    <p>STATUS: <span class="tag">${escapeHTML(p.status)}</span></p>
+    <button onclick="createPlanetMission(${p.id})">ASSIGN EXPEDITION</button>
+  `;
+
+  log("PLANETARY RECORD ACCESSED: "+p.name);
+}
+
+function createPlanetMission(id){
+  const p=planets.find(x=>x.id===id);
+  if(!p)return;
+
+  missions.push({
+    id:Date.now(),
+    name:p.name+" Expedition",
+    destination:p.name,
+    type:"Planetary Exploration",
+    status:"Pending"
+  });
+
+  save();
+  renderAll();
+  log("NEW EXPEDITION CREATED FOR "+p.name);
+  alert("Mission assigned to "+p.name);
+}
+
+// ==========================================
+// STARSHIP DATABASE
+// ==========================================
+
+function renderShips(){
+  document.getElementById("shipTable").innerHTML=ships.map(s=>`
+    <tr>
+      <td>${escapeHTML(s.name)}</td>
+      <td>${escapeHTML(s.class)}</td>
+      <td>${escapeHTML(s.destination)}</td>
+      <td><span class="tag">${escapeHTML(s.status)}</span></td>
+      <td>
+        <button onclick="deployShip(${s.id})">DEPLOY</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function deployShip(id){
+  const ship=ships.find(s=>s.id===id);
+  if(!ship)return;
+
+  const destination=prompt("Enter destination:",ship.destination);
+  if(destination===null)return;
+
+  ship.destination=destination;
+  ship.status="Deployed";
+  save();
+  renderAll();
+
+  log(ship.name+" DEPLOYED TO "+destination.toUpperCase());
+}
+
+function addShip(){
+  const name=prompt("Enter starship name:");
+  if(!name)return;
+
+  const vesselClass=prompt("Enter ship class:","Explorer");
+  if(vesselClass===null)return;
+
+  ships.push({
+    id:Date.now(),
+    name,
+    class:vesselClass,
+    destination:"Earth",
+    status:"Available"
+  });
+
+  save();
+  renderAll();
+  log("NEW VESSEL REGISTERED: "+name);
+}
+
+// ==========================================
+// PERSONNEL DATABASE
+// ==========================================
+
+function renderCrew(){
+  const q=document.getElementById("crewSearch").value.toLowerCase();
+
+  document.getElementById("crewTable").innerHTML=crew
+    .filter(c=>
+      [c.name,c.species,c.rank,c.department].join(" ").toLowerCase().includes(q)
+    )
+    .map(c=>`
+      <tr>
+        <td>${escapeHTML(c.name)}</td>
+        <td>${escapeHTML(c.species)}</td>
+        <td>${escapeHTML(c.rank)}</td>
+        <td>${escapeHTML(c.department)}</td>
+      </tr>
+    `).join("");
+}
+
+function addCrew(){
+  const name=prompt("Personnel name:");
+  if(!name)return;
+
+  const rank=prompt("Personnel rank:","Ensign");
+  if(rank===null)return;
+
+  const department=prompt("Department:","Science");
+  if(department===null)return;
+
+  crew.push({
+    id:Date.now(),
+    name,
+    species:"Human",
+    rank,
+    department
+  });
+
+  save();
+  renderAll();
+  log("PERSONNEL RECORD ADDED: "+name);
+}
+
+// ==========================================
+// MISSION CONTROL
+// ==========================================
+
+function quickMission(){
+  const name=document.getElementById("quickName").value.trim()
+    ||prompt("Mission name:");
+
+  if(!name)return;
+
+  const destination=document.getElementById("quickDestination").value;
+  const type=document.getElementById("quickType").value;
+
+  missions.push({
+    id:Date.now(),
+    name,
+    destination,
+    type,
+    status:"Pending"
+  });
+
+  document.getElementById("quickName").value="";
+
+  save();
+  renderAll();
+  log("MISSION CREATED: "+name+" -> "+destination);
+  alert("Mission registered successfully.");
+}
+
+function renderMissions(){
+  document.getElementById("missionTable").innerHTML=missions.map(m=>`
+    <tr>
+      <td>${escapeHTML(m.name)}</td>
+      <td>${escapeHTML(m.destination)}</td>
+      <td>${escapeHTML(m.type)}</td>
+      <td><span class="tag">${escapeHTML(m.status)}</span></td>
+      <td>
+        <button class="green" onclick="launchMission(${m.id})">LAUNCH</button>
+        <button class="danger" onclick="deleteMission(${m.id})">X</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function launchMission(id){
+  const m=missions.find(x=>x.id===id);
+  if(!m)return;
+
+  m.status="Active";
+  save();
+  renderAll();
+
+  log("MISSION LAUNCHED: "+m.name);
+}
+
+function deleteMission(id){
+  if(!confirm("Delete this mission record?"))return;
+
+  missions=missions.filter(m=>m.id!==id);
+  save();
+  renderAll();
+  log("MISSION RECORD DELETED.");
+}
+
+// ==========================================
+// ALIEN SPECIES DATABASE
+// ==========================================
+
+function renderSpecies(){
+  const q=document.getElementById("speciesSearch").value.toLowerCase();
+
+  document.getElementById("speciesList").innerHTML=species
+    .filter(s=>
+      [s.name,s.homeworld,s.classification].join(" ").toLowerCase().includes(q)
+    )
+    .map(s=>`
+      <div class="record">
+        <strong>${escapeHTML(s.name)}</strong>
+        <br>Homeworld: ${escapeHTML(s.homeworld)}
+        <br>Classification: ${escapeHTML(s.classification)}
+      </div>
+    `).join("");
+}
+
+// ==========================================
+// DATABASE MANAGEMENT
+// ==========================================
+
+function showDatabase(){
+  document.getElementById("dbStats").innerHTML=`
+    <h3>DATABASE STATISTICS</h3>
+    Planetary records: ${planets.length}<br>
+    Starship records: ${ships.length}<br>
+    Personnel records: ${crew.length}<br>
+    Species records: ${species.length}<br>
+    Mission records: ${missions.length}
+  `;
+}
+
+function exportDatabase(){
+  const data={planets,ships,crew,species,missions};
+  const blob=new Blob([JSON.stringify(data,null,2)],{
+    type:"application/json"
+  });
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="federation-database.json";
+  a.click();
+  URL.revokeObjectURL(url);
+
+  log("DATABASE EXPORT COMPLETED.");
+}
+
+function resetDatabase(){
+  if(!confirm("Reset all records to their original state?"))return;
+
+  localStorage.removeItem("federationDatabase");
+  location.reload();
+}
+
+// Escape database values before displaying HTML.
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+// ==========================================
+// MAIN DATABASE REFRESH
+// ==========================================
+
+function renderAll(){
+  document.getElementById("planetCount").textContent=planets.length;
+  document.getElementById("shipCount").textContent=ships.length;
+  document.getElementById("crewCount").textContent=crew.length;
+
+  document.getElementById("missionCount").textContent=
+    missions.filter(m=>m.status==="Active").length;
+
+  renderPlanets();
+  renderShips();
+  renderCrew();
+  renderMissions();
+  renderSpecies();
+  save();
+}
+
+// ==========================================
+// CLOCK AND INITIALIZATION
+// ==========================================
+
+function updateClock(){
+  document.getElementById("clock").textContent=
+    new Date().toLocaleString();
+}
+
+load();
+renderAll();
+updateClock();
+setInterval(updateClock,1000);
+
+log("100 PLANETARY RECORDS VERIFIED.");
+log("FEDERATION DATABASE READY.");
+</script>
+
+</body>
+</html>
