@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starship File System Explorer</title>
+
+<style>
+:root {
+  --green: #00ff66;
+  --green2: #00b84a;
+  --dark: #020805;
+  --panel: #07140c;
+  --border: #145b2c;
+  --text: #b8ffc9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #010502;
+  color: var(--text);
+  font-family: Consolas, monospace;
+}
+
+header {
+  background: #031009;
+  border-bottom: 2px solid var(--green);
+  padding: 20px;
+  box-shadow: 0 0 20px #00ff6622;
+}
+
+header h1 {
+  margin: 0;
+  color: var(--green);
+  letter-spacing: 3px;
+  font-size: 21px;
+  text-shadow: 0 0 12px #00ff66;
+}
+
+header p {
+  color: #559b6c;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.status {
+  color: var(--green);
+  font-size: 11px;
+}
+
+.container {
+  max-width: 1500px;
+  margin: auto;
+  padding: 15px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 14px;
+  margin-bottom: 13px;
+  box-shadow: inset 0 0 15px #00ff6608;
+}
+
+.metric {
+  font-size: 27px;
+  color: var(--green);
+  margin-top: 8px;
+}
+
+.small {
+  color: #59966d;
+  font-size: 10px;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 13px;
+}
+
+h3 {
+  color: var(--green);
+  font-size: 13px;
+  letter-spacing: 2px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+button {
+  background: #092314;
+  border: 1px solid var(--green2);
+  color: var(--green);
+  padding: 10px;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  margin: 3px;
+}
+
+button:hover {
+  background: var(--green);
+  color: black;
+  box-shadow: 0 0 12px #00ff6688;
+}
+
+button.danger {
+  border-color: #ff4444;
+  color: #ff6868;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  margin: 5px 0 12px;
+  background: #010704;
+  border: 1px solid var(--border);
+  color: var(--green);
+  font-family: inherit;
+  outline: none;
+}
+
+input:focus, textarea:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 8px #00ff6633;
+}
+
+label {
+  font-size: 10px;
+  color: #6fbf85;
+}
+
+.tree {
+  font-size: 12px;
+  line-height: 1.9;
+  overflow-x: auto;
+}
+
+.tree-item {
+  padding: 3px 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tree-item:hover {
+  background: #12331d;
+  color: white;
+}
+
+.tree-item.selected {
+  background: #145c2b;
+  color: white;
+}
+
+.folder { color: #a5ff76; }
+.file { color: #68eaff; }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.breadcrumb {
+  color: var(--green);
+  font-size: 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+th, td {
+  padding: 10px 6px;
+  text-align: left;
+  border-bottom: 1px solid #174126;
+}
+
+th { color: var(--green); }
+
+tr:hover { background: #0c2615; }
+
+#terminal {
+  background: #000;
+  border: 1px solid var(--green2);
+  height: 190px;
+  overflow-y: auto;
+  padding: 12px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--green);
+}
+
+.terminal-input {
+  display: flex;
+  gap: 5px;
+}
+
+.terminal-input input { margin: 0; }
+
+.progress {
+  background: #102518;
+  height: 8px;
+  margin: 8px 0;
+}
+
+.progress div {
+  background: var(--green);
+  height: 100%;
+}
+
+#fileViewer {
+  min-height: 120px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #91ffa8;
+  background: #010704;
+  padding: 12px;
+  font-size: 12px;
+}
+
+footer {
+  color: #416c4d;
+  font-size: 10px;
+  text-align: center;
+  padding: 25px;
+}
+
+@media(max-width: 750px) {
+  .main { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>STARFLEET // FILE SYSTEM EXPLORER</h1>
+  <p>USS ENTERPRISE • COMPUTER CORE • DIRECTORY MANAGEMENT SYSTEM</p>
+  <div class="status">● COMPUTER ONLINE | FILE SYSTEM OPERATIONAL</div>
+</header>
+
+<div class="container">
+
+<div class="metrics">
+  <div class="panel">
+    <div class="small">TOTAL DIRECTORIES</div>
+    <div class="metric" id="folderCount">0</div>
+  </div>
+  <div class="panel">
+    <div class="small">TOTAL FILES</div>
+    <div class="metric" id="fileCount">0</div>
+  </div>
+  <div class="panel">
+    <div class="small">CURRENT DEPTH</div>
+    <div class="metric" id="depthCount">0</div>
+  </div>
+  <div class="panel">
+    <div class="small">TOTAL STORAGE</div>
+    <div class="metric" id="storageCount">0 KB</div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- DIRECTORY TREE -->
+
+<div>
+  <div class="panel">
+    <h3>DIRECTORY TREE</h3>
+    <div class="tree" id="directoryTree"></div>
+  </div>
+
+  <div class="panel">
+    <h3>DIRECTORY OPERATIONS</h3>
+
+    <label>NEW DIRECTORY NAME</label>
+    <input id="folderName" placeholder="New_Directory">
+
+    <button onclick="createFolder()">+ CREATE FOLDER</button>
+    <button onclick="renameFolder()">RENAME CURRENT</button>
+    <button class="danger" onclick="deleteFolder()">DELETE CURRENT</button>
+
+    <hr style="border-color:#145b2c;margin:15px 0">
+
+    <h3>RECURSIVE GENERATOR</h3>
+
+    <label>NUMBER OF NESTED DIRECTORIES</label>
+    <input id="folderAmount" type="number" value="50" min="1" max="500">
+
+    <label>DIRECTORY PREFIX</label>
+    <input id="folderPrefix" value="Mission_Level">
+
+    <button onclick="generateRecursive()">GENERATE NESTED FOLDERS</button>
+    <button onclick="generateBranch()">GENERATE 10 BRANCHES</button>
+  </div>
+</div>
+
+<!-- FILE EXPLORER -->
+
+<div>
+
+  <div class="panel">
+    <h3>USS ENTERPRISE FILE MANAGER</h3>
+
+    <div class="breadcrumb" id="breadcrumb"></div>
+
+    <div class="toolbar">
+      <button onclick="navigateUp()">↑ UP</button>
+      <button onclick="createFile()">+ NEW FILE</button>
+      <button onclick="refresh()">REFRESH</button>
+      <button onclick="exportSystem()">EXPORT JSON</button>
+    </div>
+
+    <div class="table-wrap" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>NAME</th>
+            <th>TYPE</th>
+            <th>SIZE</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody id="fileTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>FILE EDITOR / VIEWER</h3>
+    <label>FILE NAME</label>
+    <input id="editName" placeholder="Select a file">
+
+    <label>FILE CONTENT</label>
+    <textarea id="editContent" placeholder="File contents..."></textarea>
+
+    <button onclick="saveFile()">SAVE FILE</button>
+    <button onclick="clearEditor()">CLEAR</button>
+
+    <h3>FILE PREVIEW</h3>
+    <div id="fileViewer">Awaiting file selection...</div>
+  </div>
+
+  <div class="panel">
+    <h3>SEARCH ENGINE</h3>
+
+    <input id="searchInput" placeholder="Search for a file or directory...">
+
+    <button onclick="searchDFS()">SEARCH USING DFS</button>
+    <button onclick="searchBFS()">SEARCH USING BFS</button>
+
+    <div id="searchResults" class="tree"></div>
+  </div>
+
+  <div class="panel">
+    <h3>COMPUTER TERMINAL</h3>
+    <div id="terminal"></div>
+
+    <div class="terminal-input">
+      <input id="commandInput" placeholder="Enter command...">
+      <button onclick="runCommand()">EXECUTE</button>
+    </div>
+
+    <div class="small">
+      Commands: ls, pwd, mkdir NAME, touch NAME,
+      cd NAME, up, tree, stats, clear
+    </div>
+  </div>
+
+</div>
+</div>
+
+<footer>
+  STARFLEET COMPUTER SYSTEMS • DIRECTORY ENGINE V1.0
+  <br>SIMULATED FILE SYSTEM • JAVASCRIPT RECURSION LAB
+</footer>
+</div>
+
+<script>
+
+// =============================================
+// 1. FILE SYSTEM DATA STRUCTURE
+// =============================================
+
+// Every directory is a node.
+// Directories contain children.
+// Files contain content.
+
+let nextId = 1;
+
+function createDirectory(name, parent = null) {
+  return {
+    id: nextId++,
+    name,
+    type: "directory",
+    parent,
+    children: [],
+    created: new Date().toISOString()
+  };
+}
+
+function createFileNode(name, content = "") {
+  return {
+    id: nextId++,
+    name,
+    type: "file",
+    content,
+    created: new Date().toISOString()
+  };
+}
+
+// Root directory.
+
+const root = createDirectory("USS_ENTERPRISE");
+
+let current = root;
+let selectedFile = null;
+
+// =============================================
+// 2. INITIAL STARSHIP DIRECTORY STRUCTURE
+// =============================================
+
+function initialSetup() {
+
+  const directories = [
+    "SYSTEM",
+    "ENGINEERING",
+    "NAVIGATION",
+    "SCIENCE",
+    "PERSONNEL",
+    "MISSIONS",
+    "COMMUNICATIONS",
+    "SECURITY",
+    "MEDICAL",
+    "ARCHIVES"
+  ];
+
+  directories.forEach(name => {
+    current = root;
+    createFolderNode(name);
+  });
+
+  current = root;
+
+  createFileNodeDirect("computer_config.txt",
+    "STARFLEET COMPUTER CORE\nSYSTEM VERSION: 1.0");
+
+  createFileNodeDirect("captains_log.txt",
+    "Captain's log.\nThe USS Enterprise is operational.");
+
+  const engineering = findChild(root, "ENGINEERING");
+  const navigation = findChild(root, "NAVIGATION");
+  const science = findChild(root, "SCIENCE");
+  const missions = findChild(root, "MISSIONS");
+
+  current = engineering;
+  createFolderNode("WARP_CORE");
+  createFolderNode("IMPULSE_ENGINES");
+  createFileNodeDirect("engine_status.txt","Warp core: Operational");
+
+  current = navigation;
+  createFolderNode("STAR_MAPS");
+  createFolderNode("PLANETARY_COORDINATES");
+
+  current = science;
+  createFolderNode("PLANETARY_RESEARCH");
+  createFolderNode("ALIEN_SPECIES");
+
+  current = missions;
+  createFolderNode("MARS_EXPEDITION");
+  createFolderNode("JUPITER_EXPEDITION");
+  createFolderNode("SATURN_EXPEDITION");
+
+  current = root;
+}
+
+function createFolderNode(name) {
+  if(findChild(current,name)){
+    log("ERROR: DIRECTORY ALREADY EXISTS.");
+    return null;
+  }
+
+  const node = createDirectory(name,current);
+  current.children.push(node);
+  return node;
+}
+
+function createFileNodeDirect(name,content="") {
+  const node = createFileNode(name,content);
+  current.children.push(node);
+  return node;
+}
+
+// =============================================
+// 3. FIND CHILD DIRECTORY
+// =============================================
+
+function findChild(parent,name) {
+  return parent.children.find(node =>
+    node.name.toLowerCase() === name.toLowerCase()
+  );
+}
+
+// =============================================
+// 4. DIRECTORY TREE VISUALIZATION
+// =============================================
+
+function renderTree() {
+  const container = document.getElementById("directoryTree");
+  container.innerHTML = "";
+
+  function draw(node,depth) {
+
+    const div = document.createElement("div");
+    div.className = "tree-item " +
+      (node.type === "directory" ? "folder" : "file");
+
+    if(node === current) div.classList.add("selected");
+
+    div.style.paddingLeft = (depth * 13 + 5) + "px";
+
+    const icon = node.type === "directory" ? "📁" : "📄";
+
+    div.textContent = icon + " " + node.name;
+
+    div.onclick = () => {
+      if(node.type === "directory"){
+        current = node;
+        selectedFile = null;
+        renderAll();
+      } else {
+        openFile(node);
+      }
+    };
+
+    container.appendChild(div);
+
+    if(node.type === "directory"){
+      node.children.forEach(child => draw(child,depth+1));
+    }
+  }
+
+  draw(root,0);
+}
+
+// =============================================
+// 5. DIRECTORY PATH
+// =============================================
+
+function getPath(node) {
+  let parts = [];
+  let pointer = node;
+
+  while(pointer){
+    parts.unshift(pointer.name);
+    pointer = pointer.parent;
+  }
+
+  return "/" + parts.join("/");
+}
+
+function getDepth(node) {
+  let depth = 0;
+  let pointer = node;
+
+  while(pointer.parent){
+    depth++;
+    pointer = pointer.parent;
+  }
+
+  return depth;
+}
+
+// =============================================
+// 6. FILE AND FOLDER LIST
+// =============================================
+
+function renderFiles() {
+
+  document.getElementById("breadcrumb").textContent =
+    "LOCATION: " + getPath(current);
+
+  const tbody = document.getElementById("fileTable");
+  tbody.innerHTML = "";
+
+  current.children.forEach(node => {
+
+    const tr = document.createElement("tr");
+
+    const name = document.createElement("td");
+    name.textContent =
+      (node.type === "directory" ? "📁 " : "📄 ") + node.name;
+
+    const type = document.createElement("td");
+    type.textContent = node.type.toUpperCase();
+
+    const size = document.createElement("td");
+    size.textContent = node.type === "file"
+      ? node.content.length + " B"
+      : node.children.length + " ITEMS";
+
+    const action = document.createElement("td");
+
+    if(node.type === "directory"){
+      const open = document.createElement("button");
+      open.textContent = "OPEN";
+      open.onclick = () => {
+        current = node;
+        renderAll();
+      };
+      action.appendChild(open);
+    } else {
+      const view = document.createElement("button");
+      view.textContent = "VIEW";
+      view.onclick = () => openFile(node);
+      action.appendChild(view);
+    }
+
+    const del = document.createElement("button");
+    del.textContent = "DELETE";
+    del.className = "danger";
+    del.onclick = () => deleteNode(node);
+    action.appendChild(del);
+
+    tr.append(name,type,size,action);
+    tbody.appendChild(tr);
+  });
+}
+
+// =============================================
+// 7. CREATE FOLDER
+// =============================================
+
+function createFolder() {
+  const input = document.getElementById("folderName");
+  const name = input.value.trim();
+
+  if(!name){
+    alert("Enter a directory name.");
+    return;
+  }
+
+  if(findChild(current,name)){
+    alert("This directory already exists.");
+    return;
+  }
+
+  createFolderNode(name);
+
+  input.value = "";
+  log("DIRECTORY CREATED: " + name);
+  renderAll();
+}
+
+// =============================================
+// 8. CREATE FILE
+// =============================================
+
+function createFile() {
+  const name = prompt("Enter file name:");
+
+  if(!name) return;
+
+  if(findChild(current,name)){
+    alert("An item with this name already exists.");
+    return;
+  }
+
+  const content = prompt("Enter file content:") || "";
+
+  current.children.push(createFileNode(name,content));
+
+  log("FILE CREATED: " + name);
+  renderAll();
+}
+
+// =============================================
+// 9. OPEN AND SAVE FILE
+// =============================================
+
+function openFile(node) {
+  selectedFile = node;
+
+  document.getElementById("editName").value = node.name;
+  document.getElementById("editContent").value = node.content;
+
+  document.getElementById("fileViewer").textContent =
+    node.content || "[EMPTY FILE]";
+
+  log("FILE OPENED: " + node.name);
+}
+
+function saveFile() {
+  if(!selectedFile){
+    alert("Select a file first.");
+    return;
+  }
+
+  const name = document.getElementById("editName").value.trim();
+
+  if(!name){
+    alert("File name cannot be empty.");
+    return;
+  }
+
+  selectedFile.name = name;
+  selectedFile.content =
+    document.getElementById("editContent").value;
+
+  document.getElementById("fileViewer").textContent =
+    selectedFile.content;
+
+  log("FILE SAVED: " + name);
+  renderAll();
+}
+
+function clearEditor() {
+  selectedFile = null;
+  document.getElementById("editName").value = "";
+  document.getElementById("editContent").value = "";
+  document.getElementById("fileViewer").textContent =
+    "Awaiting file selection...";
+}
+
+// =============================================
+// 10. DELETE FILE OR DIRECTORY
+// =============================================
+
+function deleteNode(node) {
+  if(!confirm("Permanently delete " + node.name + "?")) return;
+
+  const parent = node.parent || current;
+
+  parent.children = parent.children.filter(child =>
+    child.id !== node.id
+  );
+
+  if(selectedFile === node) clearEditor();
+
+  log("DELETED: " + node.name);
+  renderAll();
+}
+
+function deleteFolder() {
+  if(current === root){
+    alert("Cannot delete root directory.");
+    return;
+  }
+
+  const parent = current.parent;
+
+  if(!confirm("Delete directory and all nested contents?")) return;
+
+  parent.children = parent.children.filter(node =>
+    node.id !== current.id
+  );
+
+  current = parent;
+  log("DIRECTORY REMOVED.");
+  renderAll();
+}
+
+// =============================================
+// 11. RENAME DIRECTORY
+// =============================================
+
+function renameFolder() {
+  if(current === root){
+    alert("Root cannot be renamed.");
+    return;
+  }
+
+  const name = prompt("New directory name:",current.name);
+
+  if(!name || !name.trim()) return;
+
+  if(findChild(current.parent,name.trim())){
+    alert("A sibling directory already uses that name.");
+    return;
+  }
+
+  current.name = name.trim();
+  log("DIRECTORY RENAMED.");
+  renderAll();
+}
+
+// =============================================
+// 12. NAVIGATE UP
+// =============================================
+
+function navigateUp() {
+  if(current.parent){
+    current = current.parent;
+    renderAll();
+  }
+}
+
+// =============================================
+// 13. RECURSIVE FOLDER GENERATOR
+// =============================================
+
+function generateRecursive() {
+
+  const amount = Number(
+    document.getElementById("folderAmount").value
+  );
+
+  const prefix =
+    document.getElementById("folderPrefix").value.trim()
+    || "Mission_Level";
+
+  if(!Number.isInteger(amount) || amount < 1 || amount > 500){
+    alert("Enter a number between 1 and 500.");
+    return;
+  }
+
+  if(!confirm("Generate " + amount +
+    " nested directories inside " + current.name + "?")) return;
+
+  const start = current;
+  let pointer = start;
+
+  // Recursive folder creation.
+  function buildFolder(index) {
+
+    if(index > amount) return;
+
+    const name = prefix + "_" +
+      String(index).padStart(3,"0");
+
+    const folder = createDirectory(name,pointer);
+    pointer.children.push(folder);
+
+    const previous = pointer;
+    pointer = folder;
+
+    buildFolder(index + 1);
+
+    pointer = previous;
+  }
+
+  buildFolder(1);
+
+  current = start;
+
+  log("RECURSIVE GENERATION COMPLETE.");
+  log(amount + " NESTED DIRECTORIES CREATED.");
+
+  renderAll();
+}
+
+// =============================================
+// 14. GENERATE MULTIPLE BRANCHES
+// =============================================
+
+function generateBranch() {
+
+  const amount = 10;
+
+  for(let i=1;i<=amount;i++){
+
+    const branch = createFolderNode("BRANCH_" + i);
+
+    if(!branch) continue;
+
+    const old = current;
+    current = branch;
+
+    for(let j=1;j<=10;j++){
+      createFolderNode("SUBSYSTEM_" + j);
+    }
+
+    current = old;
+  }
+
+  log("10 BRANCHES WITH 10 SUBDIRECTORIES CREATED.");
+  renderAll();
+}
+
+// =============================================
+// 15. DEPTH FIRST SEARCH
+// =============================================
+
+function searchDFS() {
+
+  const query = document.getElementById("searchInput")
+    .value.toLowerCase();
+
+  if(!query) return;
+
+  const results = [];
+
+  function dfs(node,path) {
+
+    if(node.name.toLowerCase().includes(query)){
+      results.push({
+        name:node.name,
+        type:node.type,
+        path:path
+      });
+    }
+
+    if(node.type === "directory"){
+      node.children.forEach(child => {
+        dfs(child,path + "/" + child.name);
+      });
+    }
+  }
+
+  dfs(root,"");
+
+  showSearchResults("DEPTH FIRST SEARCH",results);
+}
+
+// =============================================
+// 16. BREADTH FIRST SEARCH
+// =============================================
+
+function searchBFS() {
+
+  const query = document.getElementById("searchInput")
+    .value.toLowerCase();
+
+  if(!query) return;
+
+  const results = [];
+  const queue = [{node:root,path:""}];
+
+  while(queue.length > 0){
+
+    const item = queue.shift();
+    const node = item.node;
+
+    if(node.name.toLowerCase().includes(query)){
+      results.push({
+        name:node.name,
+        type:node.type,
+        path:item.path
+      });
+    }
+
+    if(node.type === "directory"){
+      node.children.forEach(child => {
+        queue.push({
+          node:child,
+          path:item.path + "/" + child.name
+        });
+      });
+    }
+  }
+
+  showSearchResults("BREADTH FIRST SEARCH",results);
+}
+
+function showSearchResults(method,results) {
+
+  const output = document.getElementById("searchResults");
+
+  output.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent = method + " | " +
+    results.length + " RESULTS";
+
+  output.appendChild(heading);
+
+  results.forEach(result => {
+    const div = document.createElement("div");
+    div.className = "tree-item";
+    div.textContent =
+      (result.type === "directory" ? "📁 " : "📄 ") +
+      result.path;
+
+    output.appendChild(div);
+  });
+
+  log(method + " COMPLETED: " + results.length + " MATCHES.");
+}
+
+// =============================================
+// 17. RECURSIVE STATISTICS
+// =============================================
+
+function getStatistics() {
+
+  let folders = 0;
+  let files = 0;
+  let storage = 0;
+
+  function traverse(node) {
+
+    if(node.type === "file"){
+      files++;
+      storage += node.content.length;
+      return;
+    }
+
+    folders++;
+
+    node.children.forEach(child => traverse(child));
+  }
+
+  traverse(root);
+
+  return {folders,files,storage};
+}
+
+function updateMetrics() {
+
+  const stats = getStatistics();
+
+  document.getElementById("folderCount").textContent =
+    stats.folders;
+
+  document.getElementById("fileCount").textContent =
+    stats.files;
+
+  document.getElementById("depthCount").textContent =
+    getDepth(current);
+
+  document.getElementById("storageCount").textContent =
+    (stats.storage / 1024).toFixed(2) + " KB";
+}
+
+// =============================================
+// 18. TERMINAL
+// =============================================
+
+function log(message) {
+
+  const terminal = document.getElementById("terminal");
+
+  const line = document.createElement("div");
+
+  line.textContent = "> " + message;
+
+  terminal.appendChild(line);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+function runCommand() {
+
+  const input = document.getElementById("commandInput");
+  const command = input.value.trim();
+
+  if(!command) return;
+
+  log("USS@ENTERPRISE: " + command);
+
+  const parts = command.split(" ");
+  const action = parts[0].toLowerCase();
+  const argument = parts.slice(1).join(" ");
+
+  switch(action){
+
+    case "ls":
+      current.children.forEach(node =>
+        log(node.type + " : " + node.name)
+      );
+      break;
+
+    case "pwd":
+      log(getPath(current));
+      break;
+
+    case "mkdir":
+      if(argument){
+        if(!createFolderNode(argument)){
+          log("DIRECTORY CREATION FAILED.");
+        }
+        renderAll();
+      } else log("USAGE: mkdir DIRECTORY_NAME");
+      break;
+
+    case "touch":
+      if(argument){
+        if(findChild(current,argument)){
+          log("ITEM ALREADY EXISTS.");
+        } else {
+          createFileNodeDirect(argument,"");
+          renderAll();
+        }
+      } else log("USAGE: touch FILE_NAME");
+      break;
+
+    case "cd":
+      if(argument === ".."){
+        navigateUp();
+      } else {
+        const folder = findChild(current,argument);
+
+        if(folder && folder.type === "directory"){
+          current = folder;
+          renderAll();
+        } else {
+          log("DIRECTORY NOT FOUND.");
+        }
+      }
+      break;
+
+    case "up":
+      navigateUp();
+      break;
+
+    case "tree":
+      renderTree();
+      log("DIRECTORY TREE REFRESHED.");
+      break;
+
+    case "stats":
+      const s = getStatistics();
+      log("FOLDERS: " + s.folders);
+      log("FILES: " + s.files);
+      log("STORAGE: " + s.storage + " BYTES");
+      break;
+
+    case "clear":
+      document.getElementById("terminal").innerHTML="";
+      break;
+
+    default:
+      log("UNKNOWN COMMAND.");
+  }
+
+  input.value = "";
+}
+
+document.getElementById("commandInput")
+  .addEventListener("keydown",e=>{
+    if(e.key === "Enter") runCommand();
+  });
+
+// =============================================
+// 19. EXPORT FILE SYSTEM
+// =============================================
+
+function exportSystem() {
+
+  const data = JSON.stringify(root,null,2);
+
+  const blob = new Blob([data],{
+    type:"application/json"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "USS-Enterprise-File-System.json";
+  a.click();
+
+  URL.revokeObjectURL(url);
+
+  log("FILE SYSTEM EXPORTED.");
+}
+
+// =============================================
+// 20. REFRESH
+// =============================================
+
+function refresh() {
+  renderAll();
+  log("FILE SYSTEM REFRESHED.");
+}
+
+function renderAll() {
+  renderTree();
+  renderFiles();
+  updateMetrics();
+}
+
+// =============================================
+// INITIALIZE COMPUTER
+// =============================================
+
+initialSetup();
+renderAll();
+
+log("STARFLEET COMPUTER BOOT SEQUENCE COMPLETE.");
+log("ROOT DIRECTORY: USS_ENTERPRISE");
+log("RECURSIVE ENGINE: READY.");
+log("DFS SEARCH ENGINE: READY.");
+log("BFS SEARCH ENGINE: READY.");
+log("AWAITING COMMANDS.");
+
+</script>
+</body>
+</html>
